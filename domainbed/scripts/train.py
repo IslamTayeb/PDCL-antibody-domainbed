@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.utils.data
 
-from domainbed import algorithms, datasets, hparams_registry
+from domainbed import algorithms, datasets, hparams_registry, streams
 from domainbed.lib import misc
 
 if __name__ == "__main__":
@@ -31,6 +31,8 @@ if __name__ == "__main__":
     parser.add_argument('--checkpoint_freq', type=int, default=datasets.AbRosetta.CHECKPOINT_FREQ)
     parser.add_argument('--test_envs', type=int, nargs='*', default=[0],
                         help='Held-out rounds. Pass the flag with no value to train on all four.')
+    parser.add_argument('--stream', default='rounds',
+                        help='how the examples are grouped into tasks (see domainbed/streams.py)')
     parser.add_argument('--output_dir', default="outputs/example")
     parser.add_argument('--holdout_fraction', type=float, default=0.2)
     args = parser.parse_args()
@@ -55,6 +57,15 @@ if __name__ == "__main__":
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     dataset = datasets.AbRosetta(args.data_dir)
+    if args.stream != 'rounds':
+        # Regroup the examples into the tasks of the stream. Inside a task the
+        # examples keep the order they have in the dataset (round by round).
+        df = streams.frame(args.data_dir)
+        task = streams.task_ids(args.data_dir, args.stream)
+        dataset.datasets = [datasets.SingleRound(df[task == k], dataset.max_target_len)
+                            for k in range(int(task.max()) + 1)]
+        print(f"stream {args.stream}: sizes {[len(env) for env in dataset]}, binder rate "
+              f"{[round(float(env.df['is_binder'].mean()), 3) for env in dataset]}")
 
     # Each round is split into a training part ('in') and a validation part ('out').
     in_splits, out_splits = [], []
