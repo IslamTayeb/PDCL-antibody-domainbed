@@ -22,6 +22,12 @@ task can be varied while data, model and methods stay fixed.
                       of about equal numbers of examples; seeds ordered by the first
                       design round they appear in, ties by name (no seed antibody
                       shared between tasks; labels not used)
+    seed:rev          the tasks of 'seed' in the reverse order (S3)
+    seed:random       whole seed antibodies dealt to four tasks at random (fixed
+                      assignment seed 0), with the task sizes of 'seed': the seed
+                      antibodies are put in a random order and the list is cut
+                      where the running count of examples passes the cumulative
+                      task sizes of 'seed' (S3; labels not used)
     family            whole antigen families in four groups of about equal numbers of
                       examples; families ordered by the first design round they appear
                       in, ties by name (no family, so no antigen, shared between tasks;
@@ -144,7 +150,18 @@ def task_ids(data_dir, stream):
         # data; tasks 0 and 2 are rich in binders and task 3 is poor in them.
         return split_by_shares(labels, (.35, .25, .35, .05), (.15, .25, .15, .45))
     if name == 'seed':
-        return group_tasks(seed_antibody(df), df['env'])
+        group = seed_antibody(df)
+        task = group_tasks(group, df['env'])
+        if args == ['rev']:
+            return task.max() - task
+        if args == ['random']:
+            counts = group.value_counts()
+            order = np.random.RandomState(0).permutation(sorted(counts.index))
+            mid = counts[order].cumsum() - counts[order] / 2
+            cuts = np.cumsum(np.bincount(task))[:-1]         # the task sizes of 'seed'
+            return group.map(pd.Series(np.searchsorted(cuts, mid.values, side='right'), index=order)).values
+        assert not args, stream
+        return task
     if name == 'family':
         return group_tasks(df['ag'].map(antigen_families(df['ag'].unique())), df['env'])
     if name in ('target', 'aglen', 'agrate'):
