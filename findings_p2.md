@@ -156,3 +156,96 @@ In all four rounds: 56 of 943. Examples of rounds 1, 2, 3 whose seed antibody oc
 | 1 | 0 | 1000 | 69.1 | 7954 | 0.520 | 67.2 | 0.738 | 0.481 | 0.754 | 0.403 |
 | 2 | 0, 1 | 2000 | 74.0 | 5302 | 0.403 | 62.3 | 0.662 | 0.187 | 0.515 | 0.290 |
 
+
+## 5. Results
+
+50 runs (`results/p2_sweeps.json`, spec run as one process on GPU 6): joint ERM,
+fine-tuning, fine-tuning with `balanced_loss: true`, ER and PDCL_RS, memory 200, seeds
+0-9, 4,000 steps (1,000 per round). Raw logs: `results/runs_p2.tar.xz`. Tables below are
+the output of `python -m domainbed.scripts.p2_analysis` (`results/p2_tables.md`).
+
+### Main table
+
+| Method | Final accuracy (%) | Forgetting (points) | Minus fine-tuning (points) |
+|---|---|---|---|
+| Joint (ERM) | 70.21 +/- 0.24 | n/a | **+2.80 +/- 0.26** |
+| Fine-tuning | 67.41 +/- 0.30 | 2.20 +/- 0.46 | - |
+| Fine-tuning, balanced loss | 66.00 +/- 0.19 | 2.40 +/- 0.35 | **-1.41 +/- 0.36** |
+| ER | 67.33 +/- 0.42 | 2.26 +/- 0.34 | -0.08 +/- 0.41 |
+| PDCL | 67.94 +/- 0.28 | 1.65 +/- 0.43 | **+0.53 +/- 0.16** |
+
+### Answer
+
+**No: a realistic, model-chosen stream does not move the benchmark off the easy end of the
+dial.** Fine-tuning forgets 2.20 +/- 0.46 points on `active`, about what it forgets on the
+real design rounds (3.80 +/- 0.67) and a quarter of what it forgets at the same swing on
+the constructed gradual dial (`drift:0.4`, swing 0.40: 9.50 +/- 0.90). With nothing to
+recover, ER is a null (-0.08 +/- 0.41), PDCL's gain is real but a third of a point
+(+0.53 +/- 0.16), and the class-balanced loss, which recovered all of replay's gain on
+`skew` and `drift`, costs 1.41 +/- 0.36 points here. The share of ER's gain recovered by
+balancing is not defined, because ER has no real gain to recover.
+
+So swing alone does not place a stream on the dial. `active` has swing 0.464 and the
+gradual shape that made `drift:0.4` costly, and yet it behaves like `rounds`. The
+difference is in how the rounds are built: `drift` deals a fixed binder share of the whole
+dataset to each task, so each task's inputs are a random sample and only the label balance
+moves, while `active` picks examples by antigen (section 2: each round's binder rate is
+within 0.02 of what its antigen mix predicts), and almost every antigen and seed antibody
+of the later rounds already appears in the random first round. Each round is therefore a
+reweighting of a distribution the model has already seen rather than a new one, and the
+head that fits the last round keeps most of its accuracy on the earlier ones.
+
+Three more things the runs show:
+
+- **Balanced fine-tuning is harmful here, and in a readable way.** It loses
+  5.34 +/- 0.74 points on the last round (binder rate 0.29, where the majority class is
+  worth 71.0% on its own) and is level on the other three. Where the last round's label
+  balance is informative about its own validation set, removing the incentive to use it
+  costs accuracy. This is the same mechanism as the gains in H2 with the sign reversed.
+- **PDCL's gain is real but tiny, and it comes from forgetting** (-0.55 +/- 0.22 points of
+  forgetting against fine-tuning, +0.85 +/- 0.40 on round 2). PDCL is above ER by
+  0.61 +/- 0.40, a null, which is the opposite order from the streams where memory pays.
+- **The dual variables stay near zero** (mean after a round's phase: 0.0037, 0.0050,
+  0.0056; largest over all seeds and rounds 0.024), with replay losses at or just below
+  their constraint levels. PDCL is close to fine-tuning by construction here, which is why
+  it costs so little and gains so little. This is the `rounds` and `agrate` picture of
+  `findings_e1.md`, not the `skew:0.9` one.
+
+### Every registered prediction
+
+"0e": registered in findings.md before the stream existed. "step 2": registered in findings_p2.md after the stream was measured and before any method was run.
+
+| Registered | Prediction | Observed | Outcome |
+|---|---|---|---|
+| 0e | Binder rate falls from round 1 to round 3 | 0.754 → 0.515 → 0.290 | held |
+| 0e | Swing at least 0.40 | 0.464 | held |
+| 0e | ER gains over fine-tuning | -0.08 ± 0.41 | **failed** |
+| 0e | PDCL gains over fine-tuning | +0.53 ± 0.16 | held |
+| 0e | Balanced fine-tuning recovers at least half of ER's gain | not defined (ER − fine-tuning is not above two standard errors) | not tested (no real ER gain) |
+| step 2 | Fine-tuning forgets 8 to 18 points | 2.20 ± 0.46 | **failed** |
+| step 2 | Fine-tuning ends 3 to 7 points below joint training | -2.80 ± 0.26 | **failed** |
+| step 2 | ER − fine-tuning: real, +1.5 to +4 | -0.08 ± 0.41 | **failed** (null, outside the range) |
+| step 2 | PDCL − fine-tuning: real, +0.5 to +2.5 | +0.53 ± 0.16 | held (positive and real, inside the range) |
+| step 2 | PDCL is below ER (0 to 2 points; no claim that the gap is real) | +0.61 ± 0.40 | **failed** |
+| step 2 | Balanced − fine-tuning: real, +1 to +3.5 | -1.41 ± 0.36 | **failed** (negative and real, outside the range) |
+| step 2 | Share recovered between 0.5 and 1.5 (below the 1.8 to 3.0 of `drift`) | not defined (ER − fine-tuning is not above two standard errors) | not tested (no real ER gain) |
+| step 2 | PDCL's dual variables stay below 0.1 (mean after the phase, every round) | largest round mean 0.0056 | held |
+
+
+## 6. Limits
+
+- One stream, built once, with a single scoring seed. The build is deterministic given
+  seed 0; a different seed, a different scoring budget or a different acquisition rule
+  (uncertainty rather than predicted binding) would give another grouping, and none was
+  run.
+- The acquisition rule is greedy top-scored, the extreme of exploitation. An
+  active-learning campaign that balanced exploration would shift the rounds less, not
+  more, so this is close to the worst case for a stream chosen this way.
+- The scoring model is the benchmark's own network at its own accuracy (about 70%). A
+  stronger scorer would separate the rounds further; whether that is enough to create
+  forgetting is untested.
+- 1,000 steps per round, memory 200, default hyperparameters, ten seeds. No budget or
+  memory sweep on this stream, so the nulls are nulls at this setting.
+- The predictions of section 4 were made from swing and shape alone. Their failure is the
+  result: swing is not sufficient to place a stream on the dial, and nothing in sections 2
+  and 3 told me so before the runs.
