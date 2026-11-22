@@ -16,7 +16,10 @@ further runs, designs in sections 0e and 0f, reports `findings_v1.md`, `_v2`, `_
 `_a5`, `_a7`, `_a8`, `_p1`, `_p2`, tables `results/v3_tables.md`,
 `results/a1_tables.md`. Still running or on hold when this was written: A2, A3, A4, A6,
 G1. The follow-up S1–S3 on the seed-antibody stream (section 0g; `findings_s1.md`,
-`_s2`, `_s3`; about 500 runs) is folded in as well. What this round changed in earlier claims is listed in section 9.
+`_s2`, `_s3`; about 500 runs) is folded in as well, and so are A4 (regression labels),
+A6 (masked memory) and M1–M4 (the memorised-antibody hypothesis; section 0h;
+`findings_a4.md`, `_a6`, `_m1`, `_m2`, `_m4`; about 1,200 runs). Still running: A2 (the
+paper's metric; partial results in its own branch, not used here) and A3. What this round changed in earlier claims is listed in section 9.
 
 Conventions: whole stream of four tasks, 1,000 steps per task, memory of 200 stored
 examples, ten seeds, unless stated. Final accuracy is validation accuracy at the last
@@ -32,8 +35,12 @@ similar inputs, and the design rounds do not do that; nor does a stream chosen b
 model's own predictions (P2). One natural grouping does: when whole seed antibodies
 arrive task by task, fine-tuning forgets 9.8 points and ends 4.7 below joint training,
 although the binder rate barely moves (swing 0.12). The forgetting comes from keeping
-seed antibodies whole, not from their order (S3), and the explanation first offered for
-it was refuted (S1). Memory size decides whether it is repaired: with 200 stored
+seed antibodies whole, not from their order (S3); it falls step by step as an
+antibody's designs are spread over tasks (M2). Its cause is unknown: two explanations
+were tested and neither is supported, conflicting neighbours (S1, refuted) and loss of
+memorised antibodies (M1: on antibodies never trained on, fine-tuning still forgets 4
+to 6 points and ends 2 to 4 below joint training; M3: the antigen groupings memorise as
+much and forget half as much). Memory size decides whether it is repaired: with 200 stored
 examples nothing closes a third of the gap, with every earlier example stored replay
 closes all of it and PDCL 85% (A7, S2). On the rounds, with a small memory, there is nothing
 for PDCL to protect, and it correctly does nothing. That restraint is PDCL's real merit
@@ -102,6 +109,50 @@ slightly negative on average (V2). On the paper's own MNIST benchmark our PDCL w
   features; the explanation is refuted. Described after the fact, not tested: among
   close neighbours agreement exceeds conflict by 0.05 on `seed` and by 0.29 on the
   rounds; and 60% of the label variance lies between seed antibodies.
+- **Is it loss of memorised antibodies? Not supported by the registered bar** (M1; the
+  user's hypothesis). With 20% of seed antibodies held out of all training (validation
+  *unseen*) and 20% of the remaining designs held out per task (validation *seen*):
+
+  | Stream | Fine-tuning forgets, seen | unseen | ratio [95%] | Joint − fine-tuning, seen | unseen | ratio [95%] |
+  |---|---|---|---|---|---|---|
+  | `seed` | 7.9 ± 0.6 | 5.7 ± 1.0 | 0.72 [0.49, 1.05] | +3.70 ± 0.48 | +2.30 ± 0.64 | 0.62 [0.32, 1.00] |
+  | `seed:random` | 15.6 ± 0.7 | 4.4 ± 1.0 | 0.28 [0.15, 0.40] | +5.56 ± 0.50 | +3.88 ± 0.70 | 0.70 [0.49, 0.90] |
+
+  Bar: holds if the forgetting ratio is at most 0.40 and the gap ratio at most 0.50;
+  refuted if the forgetting ratio is at least 0.70. `seed`: refuted, narrowly (0.72; the
+  seen − unseen difference in forgetting, +2.2 ± 1.3, is not real). `seed:random`: the
+  forgetting part holds clearly (seen − unseen +11.1 ± 1.3) but the gap part fails. So
+  memorisation is real and large on `seed:random`, but on antibodies the model never
+  trained on fine-tuning still forgets 4.4 to 5.7 points and ends 2.3 to 3.9 below joint
+  training; that part cannot be memorised antibodies. My expectation (it would hold on
+  both) failed. Full-memory replay's gain survives on unseen antibodies on
+  `seed:random` (+4.36 ± 0.74), `rounds`, `family` and `target`; on `seed` it is
+  +1.53 ± 0.83, not real, and on `aglen` +0.65 ± 0.62. PDCL at memory 200 has no real
+  gain on unseen antibodies on any stream.
+- **The hypothesis does not explain the streams that forget less** (M3). At the end of
+  a task's own phase fine-tuning's accuracy is 8.1 to 9.1 points higher on seen than on
+  unseen antibodies on `seed`, `rounds`, `aglen`, `family` and `target` alike (16.4 on
+  `seed:random`). `aglen` and `family` memorise as much as `seed` (0.90 and 0.96 of its
+  gap) and forget 0.47 and 0.39 as much on validation-seen. The amount memorised does
+  not predict the amount forgotten.
+- **Rehearsal dose-response** (M2, the user's prediction, held). Starting from
+  `seed:random` and moving a fraction R of each antibody's designs to random tasks,
+  fine-tuning forgets 14.7, 8.6, 3.6, 1.1, 0.5 points at R = 0, 0.25, 0.5, 0.75, 1 (the
+  first three steps real, the last a null). Accuracy at the end of a task's own phase
+  falls from 75.7% to 67.9%, and joint − fine-tuning from +4.9 to +1.9, where it stays
+  from R = 0.5 on. At R = 0.25, 83% of early examples already have their seed antibody
+  coming back, yet forgetting falls by only 42%: it follows how many designs come back,
+  not whether the antibody recurs. ER goes from +0.9 ± 0.4 to −1.8 ± 0.3 against
+  fine-tuning as R rises; PDCL from +0.5 ± 0.2 to a null.
+- **Validation accuracy is about 8 points higher on seen antibodies than on unseen ones,
+  for every method** (M1: joint 70.6% against 62.5% on `seed`). The usual validation
+  split shares seed antibodies with training, so every final accuracy in this study
+  contains that advantage. It does not explain the paper's first finding (M4, the
+  user's prediction, refuted): on `rounds`, joint ERM from step 1,501 to 15,000, the
+  held-out round falls 2.95 ± 0.20, validation on *unseen* antibodies does not fall
+  (+0.60 ± 0.51) and validation on seen antibodies falls 1.15 ± 0.43. The held-out
+  round (66.2% at its peak) sits between the two validation sets (70.7 and 61.8),
+  because 814 of the 943 seed antibodies occur in more than one round.
 - **The forgetting comes from the grouping, not the order** (S3, prediction held).
   Reversing the task order: fine-tuning forgets 8.6 ± 0.2 and ends 4.1 ± 0.2 below
   joint. Assigning whole seed antibodies to tasks at random: swing 0.03, forgets
@@ -153,6 +204,18 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   `drift` streams, where examples are dealt to tasks by label alone. It misplaces
   natural streams in both directions: `active` has a swing of 0.46 and forgets 2.2
   points (P2); `seed` has a swing of 0.115 and forgets 9.8 (A7).
+- **A conflict measure on the continuous label does not place streams either** (A4,
+  prediction failed). Regression on the ΔΔG value (clipped at the 1% and 99% quantiles,
+  standardised), conflict = between-task shift in mean ΔΔG for similar inputs as
+  registered: `rounds` 0.53, `agrate` 0.39, `seed` 0.12, `target` 0.08, `aglen` 0.06;
+  fine-tuning's forgetting in MSE: `agrate` 0.79, `target` 0.28, `seed` 0.22, `aglen`
+  0.19, `rounds` 0.13. `agrate` forgets most as predicted, but the order does not match
+  (`rounds` has the largest conflict and forgets least), also after correcting for
+  small-group noise. Four streams were a weak test. With the continuous label PDCL has
+  a lower error than fine-tuning on all five streams (−0.013 to −0.25 MSE, all real)
+  and ER is worse than fine-tuning on `aglen` and `seed`; the gains are small outside
+  `agrate`, mostly vanish in sign accuracy, and the regression model is weak (joint sign
+  accuracy about 60%, against 70% for the classifier).
 - With a small memory the benchmark is therefore at the easy end. It is not at the easy
   end for memory in general: replaying 1,000 stored examples gains +2.0 ± 0.5 on the
   rounds and replaying every earlier example +3.9 ± 0.5, which reaches joint training
@@ -266,6 +329,15 @@ inputs (`agrate`).
 - Revisiting stored examples less often does not help: replaying 2 instead of 32 per
   task leaves the loss on `aglen` unchanged (−2.7 against −2.8), and the stored examples
   are still fitted to 99–100% (F2, prediction failed). Weight decay does not help either.
+- Masking the stored examples makes it worse (A6, both of the user's predictions failed
+  in the wrong direction). With 15% or 30% of a stored example's residues replaced by
+  padding at each replay, ER on `aglen` is 0.71 ± 0.19 and 1.21 ± 0.22 below plain ER,
+  and PDCL's shortfall to the split-seed best weight on `skew:0.9` grows from
+  −1.40 ± 0.44 to −2.65 ± 0.67 and −2.36 ± 0.52. The stored examples are still fitted
+  on `aglen` (accuracy 99 to 100%); on `skew:0.9` the model fits the masked versions and
+  fails on the unmasked ones. The one gain is PDCL with 15% masking on `aglen`
+  (+0.36 ± 0.12), not repeated at 30%. Three regularisers have now failed (smaller
+  replay batches, weight decay, masking); only a larger memory removes the harm.
 
 **PDCL's timidity at small memory.**
 - On `skew:0.95` the loss on task 0's stored examples ends below its constraint level
@@ -339,6 +411,12 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | The long-training loss is not an output bias | A8 | pre-registered, held |
 | The seed-antibody forgetting comes from the grouping, not the order | S3 | pre-registered, held (one part failed narrowly) |
 | "Antigens recur with opposite labels" explains it | S1 | pre-registered test; **refuted** |
+| "Loss of memorised antibodies" explains it | M1, M3 | pre-registered bar; **not supported**: refuted narrowly on `seed`, half-met on `seed:random`; does not explain `aglen`, `family` |
+| Forgetting falls as an antibody's designs are spread over tasks | M2 | pre-registered, held |
+| Validation is 8 points higher on seen than on unseen antibodies | M1 | observed in a pre-registered design; not itself predicted |
+| Unseen antibodies explain the paper's over-training finding | M4 | pre-registered; **refuted** |
+| Regularising the memory removes replay's harm | F2, A6 | pre-registered; failed three times |
+| Forgetting tracks label conflict for similar inputs (continuous label) | A4 | pre-registered; failed |
 | On `seed`, memory size decides; PDCL is never above tuned replay but loses nothing on the newest task | S2 | pre-registered; 3 of 5 predictions held |
 | Trade-off curve, next-round accuracy, validation constraints | G1–G3 | exploratory |
 
@@ -403,6 +481,14 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | S2 (d) | Oracle above default PDCL at memory 200; split not | **Failed**: oracle −0.55 ± 0.51, split −1.15 ± 0.62 |
 | S2 (e) | ER's loss on the newest task persists at 1,000 and is smaller at full | Held with caveats: it grows to 3,000 (−3.4, −4.7), and "smaller at full" (−2.8) holds at the point estimate only |
 | S3 | Reversed and random variants: fine-tuning forgets at least 6 points and ends 3 below joint; ER and PDCL gain less than 1 | Held on reversed; on random ER **failed** narrowly (+1.05 ± 0.37) |
+| A4 | Regression: `agrate` has by far the largest conflict and the largest forgetting; rank order of the four streams by forgetting equals that by conflict | Forgetting part held (0.79 MSE against at most 0.28); conflict part **failed** (`rounds` 0.53 above `agrate` 0.39); rank order **failed** |
+| A6 | Masked ER above plain ER on `aglen` (the user's) | **Failed, reversed** (−0.71 ± 0.19, −1.21 ± 0.22) |
+| A6 | Masked PDCL's shortfall to the best weight on `skew:0.9` smaller than plain's (the user's) | **Failed, reversed** (−1.40 to −2.65 and −2.36) |
+| A6 | My expectation: less than half of the harm and shortfall removed | Held in the letter only; I expected a small help and masking hurt |
+| M1 | Memorised antibodies (the user's): forgetting on unseen at most 0.40 of seen, and joint − fine-tuning on unseen at most half of seen, on `seed` and `seed:random` | **Not supported**: `seed` refuted narrowly (0.72 [0.49, 1.05]); `seed:random` 0.28 on forgetting but 0.70 on the gap. My expectation that it would hold **failed** |
+| M2 | Forgetting falls monotonically with R (the user's) | Held (14.7, 8.6, 3.6, 1.1, 0.5) |
+| M3 | The hypothesis explains `aglen`, `family`, `target` only if they memorise less or forget as much on seen | **Not explained** for `aglen` and `family` (same memorisation, 0.47 and 0.39 of the forgetting); neither clause met for `target` |
+| M4 | Validation-seen flat or rising while validation-unseen falls with test accuracy (the user's) | **Refuted**: seen −1.15 ± 0.43, unseen +0.60 ± 0.51, test −2.95 ± 0.20 |
 | P1 | Held-out constraints close at least half of the oracle's gain on `skew:0.9`, `skew:0.95`, `agrate` | **Failed as stated**: held on `agrate` (100%, 74%); failed on `skew:0.9` at 1,000 (−90%); three skew cells had no oracle gain to close |
 | P1 | Held-out constraints keep safety on `aglen` | Held (−0.1 ± 0.3, +0.5 ± 0.4) |
 | P2 | The model-chosen stream's binder rate falls from round 1 to 3, swing at least 0.40 | Held (0.75, 0.52, 0.29; swing 0.46) |
@@ -473,8 +559,19 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
   S1. On it the same seeds give PDCL − fine-tuning of +0.59 (A7), +1.03 (S2) and +0.86
   (a repeat), depending on which runs share a batch; S2's memory-200 numbers are the
   most favourable of the three. S2 ran on GPU 0, not GPU 6 as its registration says.
-- Not yet in: the paper's metric (A2), a stronger encoder (A3), regression labels (A4),
-  masked memory (A6).
+- Every final accuracy in this study is measured on a validation split that shares seed
+  antibodies with training and is about 8 points above accuracy on unseen antibodies
+  (M1). Differences between methods on unseen antibodies were measured only in M1, with
+  full-memory ER and PDCL at memory 200.
+- M1's split trains on about 64% of a task, so its absolute numbers differ from other
+  experiments; its verdict on `seed` is at the edge of the bar. M2 has one stream
+  assignment per R.
+- A4 clips ΔΔG at the 1% and 99% quantiles (decided before any run), tunes nothing for
+  regression, and tests its rank prediction on four streams.
+- A6 masks residues independently (the fraction varies per example) and PDCL's dual
+  update sees the masked loss while its constraint level comes from the unmasked loss.
+- Not yet in: the paper's metric (A2; partial results so far reverse or weaken several
+  comparisons on held-out tasks) and a stronger encoder (A3).
 - The oracle in F1 uses validation data during training. It shows what honest
   measurement would buy; it is not a method.
 
@@ -500,6 +597,13 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
   (S2), which also qualifies "no setting where memory methods help on natural streams".
 - "PDCL's shortfall at small memory is memorised constraints" holds on the skew streams
   only: on `seed` at memory 200 the oracle does not beat default PDCL (S2).
+- Why the seed-antibody streams forget is reported as an effect with cause unknown:
+  neither conflicting neighbours (S1) nor memorised antibodies (M1, M3) is supported,
+  although spreading an antibody's designs over tasks removes it (M2).
+- New and affecting everything above: validation accuracy is about 8 points higher on
+  seen than on unseen seed antibodies (M1), so absolute accuracies here are optimistic
+  about new antibodies; this does not account for the paper's over-training finding
+  (M4).
 - "Allocation is a null" is limited to the default setting (A1).
 - The safety count is 2 below fine-tuning of 103 (157 with later experiments), not of
   101 (A1).
@@ -1057,8 +1161,8 @@ errors).
 
 ## Five-line summary
 
-1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order), and why the seed-antibody stream forgets is open, since the explanation we tested was refuted.
+1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
 2. PDCL's merit is restraint: across 157 settings it is below fine-tuning in 2, fewer than chance gives, while replay with a small memory loses 2 to 2.5 points on new-antigen streams and no fixed replay weight is safe everywhere; on the paper's own MNIST benchmark our PDCL works, so this is not a broken implementation.
 3. PDCL's limit: it does not beat replay that is tuned, given a larger memory or trained longer, and at memory 200 it ends 1 to 2 points below tuned replay where forgetting is strongest; on the seed-antibody stream memory size decides (tuned replay closes 30% of the gap at memory 200 and all of it with full memory, PDCL 22% and 85%), and PDCL's one advantage there is that it never costs accuracy on the newest task; allocation at the default setting is a null, and sample-level selection by the paper's own rule is a null in 13 of 16 cells, slightly negative on average.
 4. Memorisation explains the small-memory picture and input-tied shift, not everything: a 200-example memory is memorised, so replaying it hurts and PDCL's constraints look satisfied, and an oracle on unseen data closes the gap; but from a memory of about 600 on the skewed streams PDCL is level with tuned replay, the oracle stops helping, and held-out constraints help only on `agrate`.
-5. Where only the label balance shifts, a class-balanced loss with no memory beats both methods, so memory is needed only when the shift is tied to the inputs (`agrate`) or when the memory is large enough to stand for the past.
+5. Where only the label balance shifts, a class-balanced loss with no memory beats both methods, so memory is needed only when the shift is tied to the inputs or the memory is large enough to stand for the past; regularising a small memory does not help (smaller replay batches, weight decay and masking all failed); and all accuracies here are measured on a validation split that shares seed antibodies with training, about 8 points above accuracy on unseen antibodies.
