@@ -20,6 +20,13 @@ task can be varied while data, model and methods stay fixed.
                       uses the labels, so a stress test rather than a natural stream)
     hetero            four equal tasks with binder shares that make tasks 0 and 2
                       costly to retain and task 1 free (see task_ids)
+    active            a simulated active-learning campaign: round 0 is a random
+                      quarter; each later round is the quarter of the remaining
+                      pool that a model trained on the rounds so far scores highest
+                      for binding; the last round is the remainder. The grouping
+                      is read from active_stream.txt, written once by
+                      scripts/p2_build_stream.py (labels train the scoring model
+                      but never group examples).
 
 The grouping never depends on the run's seed; a seed still fixes the
 train/validation split inside each task, the initialization and the batches.
@@ -28,6 +35,7 @@ train/validation split inside each task, the initialization and the batches.
 import contextlib
 import io
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -63,6 +71,10 @@ def task_ids(data_dir, stream):
         rounds = np.unique(df['env'].values, return_inverse=True)[1]
         order = [int(c) for c in args[0]] if args else sorted(set(rounds))
         return np.argsort(order)[rounds]
+    if name == 'active':
+        text = (Path(__file__).parent / 'active_stream.txt').read_text().strip()
+        assert len(text) == len(df), (len(text), len(df))
+        return np.array([int(c) for c in text])
     if name == 'skew':
         q, T = float(args[0]), int(args[1]) if len(args) > 1 else 4
         pos = np.array([q if k % 2 == 0 else 1 - q for k in range(T)])

@@ -1,0 +1,5 @@
+[
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "active", "output_root": "outputs/p2/active", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "active", "output_root": "outputs/p2/active", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "active", "output_root": "outputs/p2/active", "algorithms": ["Finetune"], "tag": "bal", "hparams": {"balanced_loss": true}}
+]
