@@ -184,11 +184,18 @@ def head(P, h_ab, h_ag):
     return feats, torch.baddbmm(P['cb'].unsqueeze(1), feats, P['cw'].transpose(1, 2))
 
 
-def forward(P, data, rows):
-    """rows: [M, B] example indices -> (features [M, B, 256], logits [M, B, 2])."""
+def forward(P, data, rows, tok=None):
+    """rows: [M, B] example indices -> (features [M, B, 256], logits [M, B, 2]).
+
+    tok, if given, replaces the tokens of the rows (hparam replay_mask). It may
+    only turn tokens into padding, so the stored antigen lengths stay upper
+    bounds and the trimming in antigen_branch remains exact.
+    """
     if 'x' in data:                                    # sequential MNIST
+        assert tok is None
         return seqmnist.forward(P, data, rows)
-    tok = data['tok'][rows]
+    if tok is None:
+        tok = data['tok'][rows]
     return head(P, branch(P, 'emb_ab', tok[:, :, :AB_LEN]),
                 antigen_branch(P, tok[:, :, AB_LEN:], data['ag_len'][rows]))
 
@@ -452,6 +459,20 @@ def run_group(jobs, data, device, code_hash):
                 src_idx[j, d, :len(keys_out)] = torch.as_tensor(keys_out, device=device) + int(offsets[e])
                 src_n[j, d] = len(keys_out)
         src_gen = torch.Generator(device=device).manual_seed((group_seed + 1) % (2 ** 31))
+        # Masking of stored examples (hparam replay_mask, a fraction; absent or 0 =
+        # off, the behaviour of every run before A6). Each time a stored example is
+        # replayed, each of its residues (heavy chain, light chain and antigen;
+        # tokens 1-19, i.e. not padding and not an alignment gap, token 20) is replaced
+        # by the padding token 0 with this probability, drawn afresh. Token 0 is also
+        # methionine, which the network cannot tell from padding, so it has nothing to
+        # mask. Current-task examples and every evaluation (checkpoints, mem_loss,
+        # mem_acc) see the full input; replay_loss_k and, for PDCL, the dual update
+        # are computed on the replayed batch, i.e. on the masked input.
+        mask_p = torch.tensor([float(job.hparams.get('replay_mask', 0) or 0) for job in jobs],
+                              device=device).view(M, 1, 1)
+        any_mask = bool((mask_p > 0).any())
+        assert not any_mask or 'x' not in data
+        mask_gen = torch.Generator(device=device).manual_seed((group_seed + 2) % (2 ** 31))
         # Class-balanced loss on the current task's batch (hparam balanced_loss, off by
         # default): each class present gets half of the weight; no memory involved.
         balanced = torch.tensor([bool(job.hparams.get('balanced_loss', False)) for job in jobs],
@@ -820,7 +841,14 @@ def run_group(jobs, data, device, code_hash):
                          < torch.minimum(mem_n[:, :n_rep, None], replay_batch)).float()
                 rep_rows = mem_idx[:, :n_rep].gather(2, pick)
                 rows = torch.cat([cur_rows, rep_rows.flatten(1)], dim=1)
-            ce = -(F.log_softmax(forward(P, data, rows)[1], dim=2) * y1h[rows]).sum(2)
+            tok = None
+            if n_rep and any_mask:
+                tok = data['tok'][rows]                                  # a copy: [M, bs + n_rep * bs, L]
+                stored = tok[:, bs:]
+                drop = torch.rand(stored.shape, device=device, generator=mask_gen) < mask_p
+                drop &= (stored >= 1) & (stored <= 19)
+                tok[:, bs:] = stored.masked_fill(drop, 0)
+            ce = -(F.log_softmax(forward(P, data, rows, tok)[1], dim=2) * y1h[rows]).sum(2)
             cur = ce[:, :bs].mean(1)
             if any_balanced:
                 pos = label[cur_rows].float()                            # [M, bs]
