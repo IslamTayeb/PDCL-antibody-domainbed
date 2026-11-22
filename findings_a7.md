@@ -269,7 +269,7 @@ tests.
 - Within a design round the order of seed antibodies and families is alphabetical, which
   is label-free but arbitrary; another tie-break would give other tasks. One ordering was
   run.
-- A seed antibody is the pair of heavy and light seed chain; 3 to 8% of the examples of
+- A seed antibody is the pair of heavy and light seed chain; up to 8% of the examples of
   later tasks share a heavy chain with an earlier task, up to 10% a light chain.
 - Section 7 is post hoc.
 - A sweep was started by mistake seconds before the registration was committed; it was
