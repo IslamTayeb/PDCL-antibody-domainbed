@@ -1,0 +1,12 @@
+[
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0", "output_root": "outputs/m2/r0", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0", "output_root": "outputs/m2/r0", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.25", "output_root": "outputs/m2/r025", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.25", "output_root": "outputs/m2/r025", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.5", "output_root": "outputs/m2/r05", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.5", "output_root": "outputs/m2/r05", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.75", "output_root": "outputs/m2/r075", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:0.75", "output_root": "outputs/m2/r075", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:1", "output_root": "outputs/m2/r1", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rehearse:1", "output_root": "outputs/m2/r1", "algorithms": ["Finetune", "ER", "PDCL_RS"]}
+]
