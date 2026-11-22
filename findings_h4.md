@@ -1,4 +1,4 @@
-# H4. Sample-level dual variables
+# H4 (our variant). Sample-level dual variables
 
 Branch `claude/pdcl-h4-sample-duals-b71bb7`. Design: `findings.md`, section 0c, H4,
 followed without change. 360 runs under `outputs/h4` (spec `results/h4_sweeps.json`), ten
@@ -9,8 +9,11 @@ paired by seed, and a difference is called real only above two standard errors.
 
 ## Answer
 
-**Not a null: choosing stored examples by their dual variables is worse than choosing
-them at random in all 16 cells**, by 1.6 to 15.7 points of final accuracy, every cell
+This is a result about **our variant** of the rule, which differs from the paper's in
+three ways (next section). It does not show that the paper's sample selection is harmful.
+
+**Not a null: choosing stored examples by their dual variables, in our variant, is worse
+than choosing them at random in all 16 cells**, by 1.6 to 15.7 points of final accuracy, every cell
 beyond four standard errors. The pre-registered prediction (a null in at least 12 of 16
 cells) **fails**: 0 nulls, 0 wins, 16 losses. On `agrate`, `aglen` and `rounds` the
 memory selected this way makes PDCL and replay equal to or worse than fine-tuning
@@ -18,9 +21,11 @@ without any memory.
 
 ## The rule, and how far it was checked against the paper
 
-Source: Elenter et al. 2023, arXiv 2310.00154v2, HTML version, Section 4 ("sample
-level") read in full on 2026-11-21; the appendices (proofs, experimental settings,
-hyperparameters) were **not** read.
+Source: Elenter et al. 2023, arXiv 2310.00154. Section 4 was read on 2026-11-21 (HTML
+version); Section 4 again and Appendices A.1 to A.11 were read on 2026-11-22 (PDF, 25
+pages). Only Appendix A.10 adds anything about the sample level: "The per-sample upper
+bound ε(x, y) ... is set 10 % larger than ε_k." A.8 only refers Corollary 1 to another
+paper; the other appendices are proofs, related work and the task-level partition.
 
 What the paper states:
 
@@ -52,14 +57,31 @@ default PDCL_RS and ER runs are bit-identical before and after the change):
 - The replay loss is weighted as before (task-level duals for PDCL, weight 1 for ER),
   so the runs differ from their controls only in which examples are stored.
 
-Fidelity: **points 2 and 3 match the paper's text; two choices are mine and
-unverified.** (a) The paper's Section 4 does not say how examples of the *current* task
-get a dual before they are first stored (at the task level it uses an "artificial"
-dual). Here they follow the same update during their own phase, with ε = 1.1 × the mean
-training loss of the last 200 steps, the level the task would be given at that moment.
-(b) ε(x, y) is taken equal to the task's ε_k; the paper gives no formula in the part I
-read. The paper's variant with sample selection (PDCL-S) also weights each stored
-example's loss by its own dual; that is not done here, by design of H4.
+Fidelity, after reading the appendices: **the dual update (point 2) and the draw
+(point 3) match; the rule as a whole does not. It is our variant, for three reasons.**
+
+(a) *Constraint level.* The paper sets ε(x, y) = 1.1 ε_k (Appendix A.10). Ours is
+ε(x, y) = ε_k, so our per-example constraints are tighter and more duals are positive.
+
+(b) *Current-task examples.* The paper's problem (S_t) constrains only examples already
+in the memory, and its Fill Buffer formula draws from "the vector of dual variables
+associated to the samples in the k-th partition of the memory buffer". Neither Section 4
+nor any appendix says how examples of a new task are first chosen, or gives them a dual.
+Ours gives every example of the current task a dual during its own phase, with ε = 1.1 ×
+the mean training loss of the last 200 steps, and makes the first choice from those.
+This is our invention, and it is the step that fills the memory with examples the model
+gets wrong at the end of the phase (table 3).
+
+(c) *Weights.* The paper's PDCL-S has one constraint and one dual per stored example, so
+each stored example's loss is weighted by its own dual. Ours keeps the task-level
+weights (by design of H4, to change only which examples are stored).
+
+Also ours: when fewer examples have a positive dual than there are places, the rest is
+filled at random.
+
+A reading of the paper that draws a new task's examples at random and applies the dual
+draw only when an earlier task's share is cut down was **not run**; the harm measured
+here may well come from (b) alone.
 
 Sanity check on a short run before the sweep: 10 to 35% of a task's candidates had a
 positive dual (so the duals are not all equal), and the stored examples had a mean loss
@@ -128,7 +150,8 @@ there; it does not.
 
 ## Limits
 
-- The two unverified choices above (duals of current-task examples, ε per example).
+- The three differences from the paper above (ε per example, duals of current-task
+  examples, task-level weights), so this is our variant and not the paper's rule.
   A different convention for the current task, for example duals that only start once
   the example is in memory, would select differently; it was not run.
 - Selection only. The paper's full sample-level variant also weights each stored

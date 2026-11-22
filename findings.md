@@ -27,8 +27,8 @@ It measures its constraints on those memorised examples, so when retention does 
 expensive its dual variables stay too small and it ends 1 to 2 points below replay.
 Measuring the constraints on unseen data removes that shortfall; no deployable variant we
 tried does. PDCL never beats replay with a tuned weight, a larger memory or longer
-training, its memory allocation is a null, and its sample selection, as we implemented
-it, is harmful.
+training, its memory allocation is a null, and its sample selection in our variant (not the paper's exact
+rule, see section 3) is worse than random selection.
 
 ## 1. Why the rounds are easy
 
@@ -116,10 +116,18 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   variables rank streams by retention cost (rank correlation 0.84 on stream means) but
   not tasks within a stream (0.23); these two correlations are the E3 thread's and were
   not recomputed by me.
-- Choosing stored examples by sample-level dual variables is worse than random selection
-  in 16 of 16 cells, by 1.6 to 15.7 points (H4). The rule follows Section 4 of the paper;
-  two details are our choices and the paper's appendices were not read, so this is a
-  result about our implementation on this data.
+- **H4 (our variant).** Choosing stored examples by sample-level dual variables, in our
+  variant of the rule, is worse than random selection in 16 of 16 cells, by 1.6 to 15.7
+  points. Checked on 2026-11-22 against Section 4 and Appendices A.1 to A.11 of the paper
+  (arXiv 2310.00154, PDF): the dual update and the draw without replacement in proportion
+  to the duals match; three things differ. (1) The paper sets the per-example level 10%
+  above the task's (ε(x, y) = 1.1 ε_k, Appendix A.10); ours equals ε_k. (2) The paper
+  defines per-example constraints, duals and the draw only for examples already in the
+  memory, and nowhere says how a new task's examples are first chosen; ours gives every
+  example of the current task a dual during its own phase, which is what picks the
+  misclassified examples. (3) The paper's PDCL-S also weights each stored example's loss
+  by its own dual; ours keeps the task-level weights. So H4 says nothing about whether the
+  paper's sample selection is harmful; the paper's rule was not run.
 - On held-out tasks the paper's pattern does not carry over: ER is 0.8 and 1.2 points
   above PDCL on `aglen` and `skew:0.9` (E2, secondary).
 
@@ -177,7 +185,7 @@ for the earlier tasks, the same refusal costs up to 2 points.
 | Allocation is a null | E3 | pre-registered |
 | Replay's harm is a too-small memory | R1 | pre-registered, held |
 | PDCL under-reacts because of memorised constraints | F1 (oracle) | pre-registered, held in part |
-| Sample-level selection is harmful | H4 | pre-registered null failed; fidelity to the paper unverified |
+| Sample-level selection, our variant, is worse than random | H4 (our variant) | pre-registered null failed; the rule differs from the paper's in three ways (section 3), so no claim about the paper's rule |
 | Trade-off curve, next-round accuracy, validation constraints | G1–G3 | exploratory |
 
 ## 6. Every pre-registered prediction and its outcome
@@ -212,7 +220,7 @@ for the earlier tasks, the same refusal costs up to 2 points.
 | H2 | No effect on `rounds`, `aglen` | `rounds` held; `aglen` **failed** (−1.0 ± 0.4) |
 | H3 | Init 1 within two SE of fine-tuning on `aglen`, `rounds` | **Failed** on `aglen` at memory 200 (−1.4 ± 0.4) |
 | H3 | Init 1 closes less than half the gap to ER | Held (−13% to 34%) |
-| H4 | Null in at least 12 of 16 cells | **Failed**: worse than random in 16 of 16 |
+| H4 (our variant) | Null in at least 12 of 16 cells | **Failed**: worse than random in 16 of 16 |
 | R1 | ER's cost gone by memory 1,000, ER above fine-tuning at full memory | Held on `aglen` and `target` |
 
 ## 7. Proposed story and figures for the paper
@@ -231,7 +239,7 @@ Keep the paper's three findings and add one section, "How far does the idea go?"
    and on `agrate`.
 
 Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
-`fig_h4_selection`, `fig_g1_tradeoff`.
+`fig_h4_selection` (H4, our variant), `fig_g1_tradeoff`.
 
 ## 8. Limits
 
@@ -468,10 +476,106 @@ fine-tuning at full memory, on `aglen` and `target` (cause a). Cause (b) is supp
 ER is still more than two standard errors below fine-tuning at full memory. Open, no
 prediction: whether PDCL stays at fine-tuning or follows ER upward.
 
+## 0e. Fifth round: designs V1–V4, P1, P2, G1, fixed before any of their runs existed
+
+Written on 2026-11-22. No run of this round existed. What I had seen: everything above,
+and the paper's Section 4 and Appendices A.1 to A.11 (read today for H4). Rules as
+before: ten seeds unless stated (never fewer than five), differences paired by seed, real
+= beyond two standard errors, everything else a null. GPUs 5 and 6 only. V1–V4 decide
+whether the earlier results stand; **if V1 fails, P1, P2 and G1 are not started** until
+the user has seen the report.
+
+**V1. Positive control (not this data).** Benchmark: sequential MNIST, the smallest in
+Elenter et al. 2023 (five tasks of two classes, class-incremental, online = one pass,
+three-layer MLP, memory 100). Their stated settings: primal step 0.01, dual step 0.1,
+ε = 0.005, α = 0.5, Adam, tasks in class order (0,1), (2,3), ..., model carried over
+between tasks. Whatever the paper leaves open (batch size, hidden width, replay batch)
+is taken from the Mammoth defaults it cites and listed in the report. Methods: our
+`Finetune`, `ER`, `PDCL_RS` with the dual update, constraint and memory code of this
+repo unchanged (only dataset and network are added); ten seeds. Before any run the
+thread reads the paper's reported accuracy and forgetting for ER and PDCL on this
+benchmark off its figure and writes them into its report.
+*Criteria.* **Reproduced** if (i) fine-tuning ends near 20% (class-incremental collapse),
+(ii) ER is more than 20 points above fine-tuning, (iii) PDCL_RS is not more than two
+standard errors below ER, and (iv) ER and PDCL_RS are each within 5 points of the
+paper's values. **Partly** if (i)–(ii) hold and PDCL_RS is well above fine-tuning but
+(iii) or (iv) fails. **Not reproduced** if PDCL_RS is within 5 points of fine-tuning or
+its dual variables stay near zero while the constraints are violated. If not
+reproduced: look for a bug in our PDCL (dual update, constraint level, replay weighting,
+memory) and list every earlier result it touches.
+*Prediction:* reproduced or partly; PDCL_RS is far above fine-tuning. I do not predict
+that PDCL_RS beats ER.
+
+**V2. H4 with the paper's rule.** The check against the appendices is done (section 3):
+our H4 rule differs in three ways. Fixed rule: (a) ε(x, y) = 1.1 ε_k; (b) only stored
+examples have a constraint and a dual, starting at 0 when stored and updated when
+replayed; (c) the dual-proportional draw without replacement is used when an earlier
+task's share is cut down. The paper does not say how a new task's examples are first
+chosen; they are drawn uniformly at random (the paper's unbiased default), and this
+remaining assumption is stated wherever V2 is reported. Two arms: *selection only*
+(replay loss weighted as before) and *PDCL-S* (each stored example's loss weighted by
+its own dual; PDCL only). Same 16 cells as H4 (`skew:0.9`, `agrate`, `aglen`, `rounds`
+× memory 50, 200 × PDCL, ER), ten seeds, against random selection rerun alongside.
+Outcome: final accuracy, fixed rule minus random.
+*Prediction:* selection only is a null in at least 12 of 16 cells and nowhere worse than
+random by more than 1 point. PDCL-S: no prediction. Until V2 is in, H4 is "our variant".
+
+**V3. Split-seed weight selection (re-analysis, no runs).** For every comparison of
+PDCL (or a PDCL variant) with the "best fixed weight" in E2, F1 and H1: pick the weight
+with the highest mean final accuracy on seeds 0–4 and score PDCL minus that weight on
+seeds 5–9, and the reverse; report the mean and standard error over the ten paired
+differences so obtained, next to the old same-seed number.
+*Prediction:* no comparison changes sign. The two real gaps of E2 (`skew:0.8` +1.1,
+`skew:0.95` +2.2 for replay) shrink by less than 0.5 and `skew:0.95` stays real. The H1
+gaps on `aglen` (−0.9 ± 0.5) and `target` (−0.7 ± 0.3) are borderline and at least one
+becomes a null. F1: the oracle stays within two standard errors of the split-seed best
+weight everywhere.
+
+**V4. Reference-trainer cross-check.** `domainbed/scripts/train.py`, one run per
+process: `aglen` and `skew:0.9`, fine-tuning, ER and PDCL_RS, memory 200, 1,000 steps
+per task, seeds 0–4 (six cells, 30 runs), against the batched runs of the same seeds.
+*Criteria.* Agreement if, in every cell, the paired difference reference − batched in
+final accuracy is within two standard errors of zero or below 0.5 points, and the four
+headline differences keep sign and significance class: ER − fine-tuning on `aglen`
+(negative), PDCL − fine-tuning on `aglen` (null), ER and PDCL − fine-tuning on
+`skew:0.9` (positive, ER above PDCL).
+*Prediction:* agreement.
+
+**P1. Held-out constraints at larger memory.** Default PDCL, split (`dual_source:
+split`) and oracle (`dual_source: val`) at memory 1,000 and 3,000 on `skew:0.9`,
+`skew:0.95`, `agrate`, `aglen`; ER with weights 0.01 to 3 as in E2, compared at the
+split-seed best weight (V3's procedure); fine-tuning; ten seeds.
+*Prediction (the user's, adopted):* on each of the three streams with forgetting, split
+closes at least half of the oracle's gain over default PDCL, and on `aglen` split is not
+more than two standard errors below fine-tuning. *Caveat written now:* F1 found that at
+memory 1,000 the oracle adds nothing over default PDCL on the skew streams. Where the
+oracle's gain is not beyond two standard errors the "half" criterion is undefined and
+the cell is reported as "no gain to close", not as a pass.
+
+**P2. Simulated active-learning stream** (`active`). Round 0 is a random quarter of the
+10,606 examples. For each later round, joint ERM is trained on the rounds chosen so far
+(1,000 steps per round, default settings, fixed seed 0), the remaining pool is scored by
+predicted binder probability and the top-scored quarter becomes the next round; the last
+round is the remainder. Labels are used to train the scoring model but never to group.
+Step 1, before any method is run: measure each round's binder rate, the swing, and the
+share of antigens and seed antibodies shared between rounds, and register in the
+thread's report where the stream sits on the dial and what each method should do.
+Step 2: joint ERM, fine-tuning, ER, PDCL_RS, balanced fine-tuning; memory 200; ten seeds.
+*Prediction registered now, before the stream exists:* the binder rate falls from round
+1 to round 3 (top-scored first, leftovers last), a gradual drift with swing of at least
+0.40; so ER and PDCL gain over fine-tuning and balanced fine-tuning recovers at least
+half of ER's gain.
+
+**G1. Second backbone (only if time remains; may use another trainer, stated in the
+write-up).** Frozen protein-language-model embeddings with a small head; three results:
+ER − fine-tuning on `aglen` at memory 200, PDCL − fine-tuning there, and the F1 oracle
+against default PDCL on `skew:0.9`; ten seeds. *Prediction:* same signs as with the
+SeqCNN; replay's harm on `aglen` is smaller because a small head memorises less.
+
 ## Five-line summary
 
 1. The design rounds are easy because their labels never conflict: forgetting on this data needs a shifting binder rate, and the rounds' swing of 0.20 is far below the 0.70 at which a 200-example memory starts to matter.
 2. PDCL's merit is restraint: across 101 settings it is never meaningfully below fine-tuning, while replay with a small memory loses 2 to 2.5 points on new-antigen streams and no fixed replay weight is safe everywhere.
-3. PDCL's limit is the same restraint: it never beats replay that is tuned, given a larger memory or trained longer, and it ends 1 to 2 points below replay where forgetting is real; allocation is a null and sample-level selection is harmful.
+3. PDCL's limit is the same restraint: it never beats replay that is tuned, given a larger memory or trained longer, and it ends 1 to 2 points below replay where forgetting is real; allocation is a null, and sample-level selection in our variant (not the paper's exact rule) is worse than random.
 4. One mechanism explains both: a small memory is memorised, so replaying it hurts the tasks it came from and PDCL's constraints on it look satisfied; an oracle that measures constraints on unseen data closes PDCL's gap, and no deployable variant we tried does.
 5. Where only the label balance shifts, a class-balanced loss with no memory beats both methods, so memory is needed only when the shift is tied to the inputs (`agrate`) or when the memory is large enough to stand for the past.
