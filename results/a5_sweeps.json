@@ -1,0 +1,15 @@
+[
+ {"algorithms": ["Finetune"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9"},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf200", "hparams": {"replay_weight": 1, "buffer_size": 200}},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf400", "hparams": {"replay_weight": 1, "buffer_size": 400}},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf600", "hparams": {"replay_weight": 1, "buffer_size": 600}},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf800", "hparams": {"replay_weight": 1, "buffer_size": 800}},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf1200", "hparams": {"replay_weight": 1, "buffer_size": 1200}},
+ {"algorithms": ["ER"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "w1_buf2000", "hparams": {"replay_weight": 1, "buffer_size": 2000}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf200", "hparams": {"buffer_size": 200}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf400", "hparams": {"buffer_size": 400}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf600", "hparams": {"buffer_size": 600}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf800", "hparams": {"buffer_size": 800}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf1200", "hparams": {"buffer_size": 1200}},
+ {"algorithms": ["PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 100, "stream": "skew:0.9", "output_root": "outputs/a5/skew0.9", "tag": "buf2000", "hparams": {"buffer_size": 2000}}
+]
