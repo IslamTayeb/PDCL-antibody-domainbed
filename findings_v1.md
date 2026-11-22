@@ -129,7 +129,7 @@ refill (`end_of_domain`, `select`) are the lines that ran for the antibody exper
 What was added (commit `a21c4e6`):
 
 - `domainbed/seqmnist.py` (new): data loading, the MLP and its initialization.
-- `train_batched.py`, eleven small hooks, all inactive unless the stream is `seqmnist`:
+- `train_batched.py`, a dozen small hooks, all inactive unless the stream is `seqmnist`:
   the two forward functions dispatch to the MLP; the parameter names, the number of
   tasks, the dataset loader and the initial weights come from the new module; the
   train/test split is MNIST's own; each task's batches are cut from one random order
@@ -192,7 +192,7 @@ What the dual variables do here, in contrast with the antibody data:
 - They are far from zero: 4 to 10, against weight 1 in ER and against values near zero
   in the antibody experiments. The constraint ε = 0.005 is tight, the replayed loss
   exceeds it, and λ climbs until the stored examples are fitted (stored-example loss
-  about 0.01 to 0.04, four to seven times lower than ER's).
+  about 0.01 to 0.04, 2.5 to 7.6 times lower than ER's).
 - The memory partition follows them: task 1, with the largest λ, ends with 28 of the 100
   slots and task 0, with the smallest, with 20 (per-seed range 15 to 36; always 100 in
   total). ER keeps 25 each.
@@ -273,11 +273,11 @@ not needed; the logs nevertheless answer the four points:
 - Dual update, sign and step: λ rises while the replayed loss is above ε and is clipped
   at 0; with η_d = 0.1 it reaches 4 to 10 within a phase. Correct sign, working step.
 - ε: the logged constraint level is 0.005 for every task (`epsilon_scale = 0`).
-- Replay term: PDCL_RS drives the stored-example loss four to seven times below ER's,
+- Replay term: PDCL_RS drives the stored-example loss 2.5 to 7.6 times below ER's,
   which it can only do through λ multiplying the replay term.
 - Memory: 100 slots in every run and at every task; equal shares for ER; shares that
   follow λ for PDCL_RS with the floor of rule (PB) respected (smallest share 15 ≥
-  100 · 0.5 / 5 = 10).
+  100 · 0.5 / 4 = 12.5 at the last refill, with four tasks stored).
 
 No bug found. **No earlier experiment (E1–E3, F1–F3, H1–H4, R1) is affected.**
 
