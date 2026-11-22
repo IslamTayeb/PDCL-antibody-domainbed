@@ -984,6 +984,77 @@ points in both variants and ends at least 3 points below joint training; ER and 
 gain less than 1 point over fine-tuning in both. Refuted for a variant if fine-tuning
 forgets less than 4 points there.
 
+## 0h. Why the seed-antibody streams forget: designs M1–M4, fixed before any of their runs
+
+Written on 2026-11-22 after S1 (the neighbour-conflict explanation refuted), S2 and S3
+were read. No run of M1–M4 existed. Ten seeds, GPUs 5 and 6, rules as in 0e.
+
+**Hypothesis under test (the user's, untested):** the forgetting on `seed` and
+`seed:random` is loss of memorised antibodies. A seed antibody has about nine designs;
+the usual validation split shares seed antibodies with training; so validation accuracy
+on an old task partly measures remembered antibodies, and that fades once they stop
+appearing. What I had seen that bears on it: on `seed:random` fine-tuning reaches 75.7%
+on a task at the end of its phase, above joint training's 69.5% (S3).
+
+**M1. Seen versus unseen seed antibodies.** New option of the trainer, off by default:
+per run seed, 20% of all seed antibodies are held out entirely (never in any task's
+training split); of the rest, 20% of each task's designs are held out at random. Each
+task then has train, *validation-seen* (held-out designs of antibodies that are in
+training) and *validation-unseen* (all its designs of held-out antibodies), both logged
+in the same run. The training split is about 64% of a task instead of 80%, so absolute
+numbers differ from earlier experiments. Streams `seed`, `seed:random`, `rounds`,
+`aglen`, `family`, and `target` (added for M3); joint ERM, fine-tuning, ER at weight 1
+with full memory, PDCL_RS at memory 200; 1,000 steps per task. Outcomes, separately on
+the two validation sets: forgetting, final accuracy, joint − fine-tuning, ER −
+fine-tuning, PDCL − fine-tuning.
+*Numeric bar, stated now.* The hypothesis **holds** on a stream if fine-tuning's
+forgetting on validation-unseen is at most 40% of its forgetting on validation-seen and
+joint − fine-tuning on validation-unseen is at most half of that on validation-seen. It
+is **refuted** on a stream if forgetting on validation-unseen is at least 70% of that on
+validation-seen (paired by seed, ratio of means with a bootstrap interval; if the
+interval spans both bars the outcome is "undecided"). It must hold on both `seed` and
+`seed:random` to count as supported. Also reported: whether full-memory replay's gain
+over fine-tuning survives on validation-unseen (real, beyond two standard errors) or is
+confined to validation-seen.
+*My expectation:* it holds on both streams, and replay's gain on validation-unseen is
+less than half of its gain on validation-seen.
+
+**M2. Rehearsal dose-response.** Streams `rehearse:R`, R in 0, 0.25, 0.5, 0.75, 1: seed
+antibodies assigned to four tasks at random as in `seed:random`; then for each antibody
+a fraction R of its designs (rounded at random, fixed seed 0) is moved to uniformly
+random tasks. R = 0 is `seed:random`; R = 1 is a random split by example. Before any
+run: task sizes, binder rates, swing, and the share of a task's examples whose seed
+antibody also occurs in a later task. Fine-tuning, joint, ER at weight 1 and PDCL_RS at
+memory 200, standard 80/20 split, 1,000 steps per task.
+*Prediction (the user's):* fine-tuning's forgetting falls monotonically with R.
+*Criteria:* held if each step up in R lowers forgetting or leaves it within two standard
+errors, R = 0.5 is below R = 0 beyond two standard errors, and R = 1 forgets less than 2
+points. Refuted if forgetting at R = 0.5 is not below R = 0 beyond two standard errors,
+or if any step up in R raises forgetting beyond two standard errors.
+
+**M3. The streams the hypothesis must also cover.** `aglen`, `family` and `target` share
+no seed antibodies between tasks either, yet forget about 3 points. From M1's runs: the
+validation-seen minus validation-unseen accuracy of fine-tuning at the end of each
+task's own phase, on every stream (how much is memorised), next to forgetting on each
+validation set.
+*What the hypothesis needs, stated now:* it explains the difference only if these three
+streams memorise less (own-phase seen − unseen gap less than half of `seed`'s) or their
+forgetting on validation-seen is as large as `seed`'s and was hidden before. If their
+gap is at least half of `seed`'s and they still forget less than half as much on
+validation-seen, the hypothesis does **not** explain why they forget less, and that is
+what will be written; it will not be patched.
+
+**M4. Link to the paper's first finding.** `rounds` with M1's split, leave one round
+out (all four), joint ERM for 15,000 steps, ten seeds, checkpoints as in the paper:
+validation-seen, validation-unseen and held-out-round test accuracy over training.
+*Prediction (the user's):* validation-seen stays flat or rises while validation-unseen
+falls with the test accuracy. *Criteria, from the step of best test accuracy to step
+15,000:* held if validation-seen changes by at least −0.5 points (flat or up) and
+validation-unseen falls by at least 1 point and by at least half of the fall in test
+accuracy. Refuted if validation-unseen falls by less than a third of the fall in test
+accuracy, or if validation-seen falls as much as validation-unseen (within two standard
+errors).
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order), and why the seed-antibody stream forgets is open, since the explanation we tested was refuted.
