@@ -36,7 +36,7 @@ means the mean is beyond two standard errors of zero, as everywhere in this stud
 (d) "PDCL - fine-tuning stays at or above zero at every T, and PDCL - ER rises with T."
     PDCL is PDCL_RS at the default alpha. Let p(T, M) = final_acc(PDCL) -
     final_acc(Finetune) and q(T, M) = final_acc(PDCL) - final_acc(ER) at memory M.
-    Part 1 HELDiff no cell p(T, M), over the four T and the two memories, is
+    Part 1 HELD iff no cell p(T, M), over the four T and the two memories, is
     negative and real. Part 2 HELD iff q(16, M) - q(2, M) is positive and real at
     both memories. (d) HELD iff both parts hold; each part is reported separately.
 (e) "Allocation becomes real: PDCL with the default alpha beats PDCL with alpha 0
@@ -81,9 +81,10 @@ def table(root):
         # validation loss of the same task.
         last, n = recs[-1], row['n_tasks']
         for key in ('dual', 'mem_loss', 'val_loss', 'buf', 'buf_unique', 'eps', 'mem_acc'):
-            vals = [last[f'{key}_{k}'] for k in range(n - 1) if f'{key}_{k}' in last]
+            vals = [v for k in range(n - 1) if f'{key}_{k}' in last
+                    for v in [last[f'{key}_{k}']] if v == v]      # drop NaN (empty memory)
             if vals:
-                row[f'{key}_mean'] = float(np.nanmean(vals))
+                row[f'{key}_mean'] = float(np.mean(vals))
         if 'dual_mean' in row:
             duals = np.array([last[f'dual_{k}'] for k in range(n - 1)])
             # How uneven the allocation is: the dual share of the largest task
