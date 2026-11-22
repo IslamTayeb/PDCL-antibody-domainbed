@@ -1159,6 +1159,35 @@ accuracy. Refuted if validation-unseen falls by less than a third of the fall in
 accuracy, or if validation-seen falls as much as validation-unseen (within two standard
 errors).
 
+## 0i. Memory methods scored on unseen antibodies: design U1, fixed before any of its runs
+
+Written on 2026-11-22 after M1–M4 were read. Started on my own initiative to keep the
+GPUs busy, as the user asked; no run of U1 existed. Ten seeds, rules as in 0e.
+What I had seen: with M1's split, validation accuracy is about 8 points higher on seen
+than on unseen seed antibodies; full-memory ER's gain over fine-tuning survives on
+unseen antibodies on `seed:random` (+4.4 ± 0.7) and is not real on `seed`
+(+1.5 ± 0.8); PDCL at memory 200 has no real gain on unseen antibodies. M1 had only
+those two memory settings, and S2's comparison of PDCL with tuned replay was scored on
+the usual validation split.
+
+**U1.** Streams `seed` and `seed:random`, M1's split (`unseen_split`), 1,000 steps per
+task: joint ERM, fine-tuning, ER with weights 0.03, 0.3 and 1, and default PDCL_RS, at
+memory 200, 1,000, 3,000 and full. ER is scored at the split-seed best weight, chosen
+on validation-seen (what a practitioner could do) and, separately, on
+validation-unseen. Outcomes on validation-unseen and validation-seen: each method minus
+fine-tuning; the share of the joint − fine-tuning gap closed; PDCL minus ER at the best
+weight; and each method's accuracy on the newest task.
+*Predictions.* (a) On validation-unseen, ER at the best weight has no real gain over
+fine-tuning at memory 200 on either stream. (b) Its gain on validation-unseen grows
+with memory and at full memory closes at least half of the joint − fine-tuning gap on
+`seed:random`; on `seed` I make no prediction (M1's estimate was not real). (c) At every
+memory size the share of the gap closed is smaller on validation-unseen than on
+validation-seen. (d) PDCL minus ER at the best weight on validation-unseen is within
+two standard errors of zero at memory 200 to 3,000 and negative beyond two standard
+errors at full memory on `seed:random`, as S2 found on the usual split. (e) PDCL does
+not lose accuracy on the newest task on either validation set at any memory size, and
+ER at weight 1 does from memory 1,000 on. Each can fail and will be reported as such.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
