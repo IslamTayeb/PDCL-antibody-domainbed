@@ -19,8 +19,8 @@ G1. The follow-up S1–S3 on the seed-antibody stream (section 0g; `findings_s1.
 `_s2`, `_s3`; about 500 runs) is folded in as well, and so are A4 (regression labels),
 A6 (masked memory) and M1–M4 (the memorised-antibody hypothesis; section 0h;
 `findings_a4.md`, `_a6`, `_m1`, `_m2`, `_m4`; about 1,200 runs), and A2 (the paper's
-metric, 3,320 runs, `findings_a2.md`; section 10). Still running: A3 and U1
-(section 0i). What this round changed in earlier claims is listed in section 9.
+metric, 3,320 runs, `findings_a2.md`; section 10) and U1 (unseen antibodies, 360 runs,
+`findings_u1.md`). Still running: A3 and U2 (section 0j). What this round changed in earlier claims is listed in section 9.
 
 Conventions: whole stream of four tasks, 1,000 steps per task, memory of 200 stored
 examples, ten seeds, unless stated. Final accuracy is validation accuracy at the last
@@ -161,6 +161,22 @@ slightly negative on average (V2). On the paper's own MNIST benchmark our PDCL w
   (+0.60 ± 0.51) and validation on seen antibodies falls 1.15 ± 0.43. The held-out
   round (66.2% at its peak) sits between the two validation sets (70.7 and 61.8),
   because 814 of the 943 seed antibodies occur in more than one round.
+- **Memory repairs the seed-antibody streams on unseen antibodies too** (U1; one of my
+  five predictions held). Scored on antibodies never trained on, the gap between joint
+  training and fine-tuning is +2.3 ± 0.6 on `seed` and +3.9 ± 0.7 on `seed:random`.
+  ER at weight 1 with every earlier example stored closes all of it (+2.25 ± 0.65 and
+  +3.90 ± 0.81; shares 0.98 and 1.00), about the same proportion as on seen antibodies.
+  PDCL gains from memory 1,000 on `seed` (up to +1.40 ± 0.43, 61% of the gap) and from
+  3,000 on `seed:random` (up to +2.83 ± 0.79, 73%). Against ER at the split-seed best
+  weight chosen on validation-seen, PDCL is level on `seed` at every size (+0.33, +0.39,
+  +0.06, +0.07, all nulls) and 1.1 to 1.5 points behind on `seed:random` at every size.
+  At memory 200 nothing gains on `seed`; on `seed:random` tuned replay already gains
+  +1.45 ± 0.54, against my prediction. Replay's cost on the newest task is mostly a
+  seen-antibody effect: ER at weight 1 loses 3 to 5.6 points there on validation-seen
+  in all 8 cells and has a real loss on unseen antibodies in 1 of 8, so the advantage
+  S2 gave PDCL on the newest task largely disappears on unseen antibodies. Only three
+  replay weights were run, and standard errors on unseen antibodies are about twice
+  those on seen ones.
 - **The forgetting comes from the grouping, not the order** (S3, prediction held).
   Reversing the task order: fine-tuning forgets 8.6 ± 0.2 and ends 4.1 ± 0.2 below
   joint. Assigning whole seed antibodies to tasks at random: swing 0.03, forgets
@@ -503,6 +519,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | A2 (b) | Gains of ER and PDCL on the skew dial smaller than in final accuracy, real only from swing 0.80 | **Failed**: about twice as large, real from 0.60 (ER) and 0.40 (PDCL); a label-prior effect |
 | A2 (c) | ER above PDCL on held-out tasks where forgetting is real | **Failed**: 1 of 3 streams (`skew:0.9` +1.22 ± 0.47; `skew:0.95` a null; `agrate` −1.52 ± 0.70) |
 | A2 (d) | Oracle's gain over default PDCL smaller than in final accuracy, maybe a null | **Failed**: +1.9 ± 0.5 and +2.7 ± 0.5 on `skew:0.9`, `0.95`; newly real on `skew:0.8` |
+| U1 (a) | On unseen antibodies, tuned replay has no real gain at memory 200 on either seed-antibody stream | **Failed** on `seed:random` (+1.45 ± 0.54); held on `seed` (+0.00 ± 0.36) |
+| U1 (b) | Its gain on unseen antibodies grows with memory and closes at least half of the gap on `seed:random` at full memory | Held (+1.45, +2.07, +3.15, +3.90; share 1.00 [0.88, 1.10]) |
+| U1 (c) | The share of the gap closed is smaller on unseen than on seen antibodies at every size | **Failed**: smaller in 7 of 8 cells but the shares are about equal; one difference excludes zero |
+| U1 (d) | PDCL level with tuned replay on unseen antibodies up to memory 3,000, behind at full on `seed:random` | **Failed**: behind at every size on `seed:random` (−1.1 to −1.5); level at every size on `seed` |
+| U1 (e) | PDCL never loses on the newest task; ER at weight 1 does from memory 1,000 | **Failed**: PDCL loses in 3 of 16 cells (`seed:random`, seen); ER loses in all 8 seen cells and 1 of 8 unseen |
 | P1 | Held-out constraints close at least half of the oracle's gain on `skew:0.9`, `skew:0.95`, `agrate` | **Failed as stated**: held on `agrate` (100%, 74%); failed on `skew:0.9` at 1,000 (−90%); three skew cells had no oracle gain to close |
 | P1 | Held-out constraints keep safety on `aglen` | Held (−0.1 ± 0.3, +0.5 ± 0.4) |
 | P2 | The model-chosen stream's binder rate falls from round 1 to 3, swing at least 0.40 | Held (0.75, 0.52, 0.29; swing 0.46) |
@@ -591,8 +612,8 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
   last task trained, and on new-antigen streams it is below 50% for every method, so
   neither says much there. A2's oracle reads validation splits that also select the
   checkpoint.
-- Not yet in: a stronger encoder (A3) and memory methods scored on unseen antibodies
-  (U1).
+- Not yet in: a stronger encoder (A3) and the paper's metric on the later natural
+  streams (U2).
 - The oracle in F1 uses validation data during training. It shows what honest
   measurement would buy; it is not a method.
 
