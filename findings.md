@@ -1358,6 +1358,36 @@ antibodies). (d) PDCL is not below fine-tuning beyond two standard errors in any
 binder rate differs from the last trained task's. Each can fail and will be reported as
 such.
 
+## 0k. How many tasks? Design T1, fixed before any of its runs
+
+Written on 2026-11-22 after U1 and U2 were read. Started on my own initiative to keep
+the GPUs busy, as the user asked; no run of T1 existed. Ten seeds, rules as in 0e.
+
+Every stream in this study has four tasks, because the benchmark has four design rounds.
+The paper's own benchmarks have five (MNIST) to ten (Tiny-ImageNet) tasks, and two of
+PDCL's three claims are about *allocating* a memory between earlier tasks, which with
+four tasks makes at most three decisions (E3 found a null at the default setting; A1's
+recount found the alpha-1 variant real in 4 of 8 cells, in both directions). A longer
+stream is the setting where PDCL's idea has the most room, and we have not tested it on
+data that actually forgets.
+
+**T1.** Stream `seed:random` (whole seed antibodies dealt to tasks at random; the
+natural grouping that forgets most, 14.7 points) cut into T = 2, 4, 8 and 16 tasks of
+equal size, same 10,606 examples, assignment fixed by seed 0 as in `seed:random`;
+1,000 steps per task, so a longer stream trains longer in total. Arms: joint ERM,
+`Finetune`, `ER` (weight 1), `PDCL_RS`, and `PDCL_RS` with alpha 0 (uniform memory
+partition) to isolate allocation, at memory 200 and 1,000; ten seeds. Before any run:
+task sizes and binder rates for each T.
+*Predictions.* (a) Fine-tuning's forgetting grows with T. (b) The gap joint −
+fine-tuning grows with T. (c) ER − fine-tuning at memory 200 falls as T grows and is
+negative at T = 16 (the memory is split over more tasks, so each stored sample stands
+for its task less well, as R1 and A5 found). (d) PDCL − fine-tuning stays at or above
+zero at every T, and PDCL − ER rises with T (PDCL's restraint is worth more when replay
+is spread thin). (e) Allocation becomes real: PDCL with the default alpha beats PDCL
+with alpha 0 beyond two standard errors at T = 8 or T = 16 at memory 200. Prediction
+(e) is the one that would give PDCL's third claim a setting where it works; if it fails
+at both T, the claim is a null on this data at every stream length we tried.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
