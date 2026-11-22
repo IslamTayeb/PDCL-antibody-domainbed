@@ -1,0 +1,8 @@
+[
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/a7/seed", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/a7/seed", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/a7/seed", "algorithms": ["Finetune"], "tag": "bal", "hparams": {"balanced_loss": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "family", "output_root": "outputs/a7/family", "algorithms": ["ERM"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "family", "output_root": "outputs/a7/family", "algorithms": ["Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "family", "output_root": "outputs/a7/family", "algorithms": ["Finetune"], "tag": "bal", "hparams": {"balanced_loss": true}}
+]

@@ -1,0 +1,5 @@
+[
+ {"seeds": [0, 1], "envs": [-1], "steps": 400, "checkpoint_freq": 50, "stream": "aglen", "output_root": "outputs/a6_check/run/aglen", "algorithms": ["ERM", "Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1], "envs": [-1], "steps": 400, "checkpoint_freq": 50, "stream": "skew:0.9", "output_root": "outputs/a6_check/run/skew0.9", "algorithms": ["ERM", "Finetune", "ER", "PDCL_RS"]},
+ {"seeds": [0, 1], "envs": [-1], "steps": 400, "checkpoint_freq": 50, "stream": "aglen", "output_root": "outputs/a6_check/run/aglen", "algorithms": ["ER"], "tag": "w0.1", "hparams": {"replay_weight": 0.1}}
+]

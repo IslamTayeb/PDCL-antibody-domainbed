@@ -18,6 +18,16 @@ task can be varied while data, model and methods stay fixed.
     agrate            antigens sorted by their binder rate, cut into four groups
                       (no antigen shared, and the binder rate rises task by task;
                       uses the labels, so a stress test rather than a natural stream)
+    seed              whole seed antibodies (heavy and light seed chain) in four groups
+                      of about equal numbers of examples; seeds ordered by the first
+                      design round they appear in, ties by name (no seed antibody
+                      shared between tasks; labels not used)
+    family            whole antigen families in four groups of about equal numbers of
+                      examples; families ordered by the first design round they appear
+                      in, ties by name (no family, so no antigen, shared between tasks;
+                      labels not used). The metadata has no family column ('target' has
+                      two values), so a family is a set of antigens linked by sequence:
+                      see antigen_families.
     hetero            four equal tasks with binder shares that make tasks 0 and 2
                       costly to retain and task 1 free (see task_ids)
     active            a simulated active-learning campaign: round 0 is a random
@@ -63,6 +73,50 @@ def split_by_shares(labels, pos_shares, neg_shares, seed=0):
     return task
 
 
+def antigen_families(antigens, k=4, threshold=0.3):
+    """Families of antigens by sequence, as {antigen: name of its family}.
+
+    Two antigens are linked when the 4-mers they share are at least 30% of the
+    distinct 4-mers of the shorter one (fragments and variants of one protein);
+    a family is a connected group of linked antigens, named by the alphabetically
+    first of its sequences. Unrelated antigens share almost no 4-mers, so the
+    families change little with k (3 to 5) and the threshold (0.2 to 0.5).
+    """
+    antigens = sorted(antigens)
+    kmers = [{a[i:i + k] for i in range(len(a) - k + 1)} for a in antigens]
+    root = list(range(len(antigens)))                    # union-find; the root is the smallest index
+    def find(i):
+        while root[i] != i:
+            i = root[i]
+        return i
+    for i in range(len(antigens)):
+        for j in range(i):
+            if len(kmers[i] & kmers[j]) >= threshold * min(len(kmers[i]), len(kmers[j])):
+                a, b = sorted((find(i), find(j)))
+                root[b] = a
+    return {a: antigens[find(i)] for i, a in enumerate(antigens)}
+
+
+def seed_antibody(df):
+    """The seed antibody of each example: its heavy and its light seed chain."""
+    return df['fv_heavy_aho_seed'] + '|' + df['fv_light_aho_seed']
+
+
+def group_tasks(group, env, tasks=4):
+    """Whole groups dealt to tasks of about equal numbers of examples.
+
+    Groups are ordered by the first design round they appear in (ties by name)
+    and the ordered list is cut where the running count of examples passes each
+    quarter (a group goes to the task its middle example falls in).
+    """
+    first = env.groupby(group.values).min()
+    counts = group.value_counts()
+    order = sorted(counts.index, key=lambda g: (first[g], g))
+    mid = counts[order].cumsum() - counts[order] / 2
+    task = np.minimum(tasks - 1, (tasks * mid / len(group)).astype(int))
+    return group.map(task).values
+
+
 def task_ids(data_dir, stream):
     df = frame(data_dir)
     labels = df['is_binder'].values.astype(bool)
@@ -89,6 +143,10 @@ def task_ids(data_dir, stream):
         # Binder shares of the four tasks: task 1 is a random quarter of the
         # data; tasks 0 and 2 are rich in binders and task 3 is poor in them.
         return split_by_shares(labels, (.35, .25, .35, .05), (.15, .25, .15, .45))
+    if name == 'seed':
+        return group_tasks(seed_antibody(df), df['env'])
+    if name == 'family':
+        return group_tasks(df['ag'].map(antigen_families(df['ag'].unique())), df['env'])
     if name in ('target', 'aglen', 'agrate'):
         # Whole antigens are kept together, so no antigen (and no seed antibody)
         # is shared between tasks. Antigens are ordered by a property and cut
