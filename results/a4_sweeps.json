@@ -1,0 +1,12 @@
+[
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rounds", "output_root": "outputs/a4/rounds", "algorithms": ["ERM"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "rounds", "output_root": "outputs/a4/rounds", "algorithms": ["Finetune", "ER", "PDCL_RS"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "aglen", "output_root": "outputs/a4/aglen", "algorithms": ["ERM"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "aglen", "output_root": "outputs/a4/aglen", "algorithms": ["Finetune", "ER", "PDCL_RS"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "target", "output_root": "outputs/a4/target", "algorithms": ["ERM"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "target", "output_root": "outputs/a4/target", "algorithms": ["Finetune", "ER", "PDCL_RS"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "agrate", "output_root": "outputs/a4/agrate", "algorithms": ["ERM"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "agrate", "output_root": "outputs/a4/agrate", "algorithms": ["Finetune", "ER", "PDCL_RS"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/a4/seed", "algorithms": ["ERM"], "hparams": {"regression": true}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/a4/seed", "algorithms": ["Finetune", "ER", "PDCL_RS"], "hparams": {"regression": true}}
+]
