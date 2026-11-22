@@ -28,6 +28,15 @@ task can be varied while data, model and methods stay fixed.
                       antibodies are put in a random order and the list is cut
                       where the running count of examples passes the cumulative
                       task sizes of 'seed' (S3; labels not used)
+    rehearse:R        'seed:random' with a fraction R of every seed antibody's designs
+                      moved to uniformly random tasks (M2). Fixed seed 0: every seed
+                      antibody has a fixed random order of its designs and a fixed
+                      uniform number u; with n designs the first floor(R n + u) in
+                      that order are moved (R n rounded at random), each to a fixed
+                      task drawn uniformly from the four (its own included). So the
+                      designs moved at a smaller R are a subset of those moved at a
+                      larger R and go to the same tasks; R=0 is 'seed:random' and
+                      R=1 is a random split by example (labels not used)
     family            whole antigen families in four groups of about equal numbers of
                       examples; families ordered by the first design round they appear
                       in, ties by name (no family, so no antigen, shared between tasks;
@@ -162,6 +171,20 @@ def task_ids(data_dir, stream):
             return group.map(pd.Series(np.searchsorted(cuts, mid.values, side='right'), index=order)).values
         assert not args, stream
         return task
+    if name == 'rehearse':
+        r = float(args[0])
+        assert 0 <= r <= 1 and len(args) == 1, stream
+        base = task_ids(data_dir, 'seed:random')
+        group = seed_antibody(df)
+        names = sorted(group.unique())
+        rng = np.random.RandomState(0)
+        rng.permutation(len(names))                          # the draws 'seed:random' made; continue after them
+        u = pd.Series(rng.random_sample(len(names)), index=names)
+        key, dest = rng.random_sample(len(df)), rng.randint(0, base.max() + 1, len(df))
+        rank = pd.Series(key).groupby(group.values).rank(method='first').values - 1   # order of a design within its antibody
+        size = group.map(group.value_counts()).values
+        moved = rank < np.floor(r * size + group.map(u).values)
+        return np.where(moved, dest, base)
     if name == 'family':
         return group_tasks(df['ag'].map(antigen_families(df['ag'].unique())), df['env'])
     if name in ('target', 'aglen', 'agrate'):
