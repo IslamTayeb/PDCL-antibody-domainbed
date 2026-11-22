@@ -1,0 +1,74 @@
+[
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 5630,
+  "checkpoint_freq": 50,
+  "stream": "seqmnist",
+  "output_root": "outputs/v1/b10",
+  "algorithms": [
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "batch_size": 10,
+   "primal_lr": 0.01,
+   "dual_lr": 0.1,
+   "buffer_size": 100,
+   "epsilon_scale": 0,
+   "epsilon": 0.005,
+   "alpha": 0.5,
+   "weight_decay": 0.0
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 875,
+  "checkpoint_freq": 25,
+  "stream": "seqmnist",
+  "output_root": "outputs/v1/b64",
+  "algorithms": [
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "batch_size": 64,
+   "primal_lr": 0.01,
+   "dual_lr": 0.1,
+   "buffer_size": 100,
+   "epsilon_scale": 0,
+   "epsilon": 0.005,
+   "alpha": 0.5,
+   "weight_decay": 0.0
+  }
+ }
+]

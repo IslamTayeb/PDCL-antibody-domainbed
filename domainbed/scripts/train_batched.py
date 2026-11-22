@@ -33,7 +33,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from domainbed import algorithms, datasets, hparams_registry, streams
+from domainbed import algorithms, datasets, hparams_registry, seqmnist, streams
 from domainbed.lib import misc
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -186,6 +186,8 @@ def head(P, h_ab, h_ag):
 
 def forward(P, data, rows):
     """rows: [M, B] example indices -> (features [M, B, 256], logits [M, B, 2])."""
+    if 'x' in data:                                    # sequential MNIST
+        return seqmnist.forward(P, data, rows)
     tok = data['tok'][rows]
     return head(P, branch(P, 'emb_ab', tok[:, :, :AB_LEN]),
                 antigen_branch(P, tok[:, :, AB_LEN:], data['ag_len'][rows]))
@@ -200,6 +202,8 @@ def forward_reference(P, data, rows):
 @torch.no_grad()
 def forward_all(P, data, rows_per_chunk=20000):
     """Logits of every run on every example of the dataset: [M, N, 2]."""
+    if 'x' in data:                                    # sequential MNIST
+        return seqmnist.forward_all(P, data)
     M = P['cb'].size(0)
     uniq, uniq_len = data['ag_unique'], data['ag_unique_len']
     step = max(16, rows_per_chunk // (2 * M))
@@ -300,7 +304,8 @@ class Job:
     def args_record(self, code_hash):
         return {
             'algorithm': self.algorithm, 'batched': True, 'checkpoint_freq': self.freq_arg,
-            'code_hash': code_hash, 'data_dir': self.data_dir, 'dataset': 'AbRosetta',
+            'code_hash': code_hash, 'data_dir': self.data_dir,
+            'dataset': 'SeqMNIST' if self.stream == seqmnist.STREAM else 'AbRosetta',
             'holdout_fraction': HOLDOUT_FRACTION, 'hparams': self.hparams_json,
             'hparams_seed': 0, 'output_dir': str(self.out), 'seed': self.seed,
             'steps': self.steps_arg, 'stream': self.stream, 'task': 'domain_generalization',
@@ -309,6 +314,8 @@ class Job:
 
     def initial_weights(self, input_shape):
         """The weights train.py would start this run from."""
+        if self.stream == seqmnist.STREAM:
+            return seqmnist.initial_weights(self.seed)
         random.seed(self.seed)
         np.random.seed(self.seed)
         torch.manual_seed(self.seed)
@@ -340,7 +347,9 @@ def partition_sizes(duals, adaptive, alpha, buffer_size):
 def run_group(jobs, data, device, code_hash):
     kind, D, n_steps, freq, bs, domain_steps, variant, _ = jobs[0].group
     T = len(data['sizes'])                              # tasks in the stream
-    M, N = len(jobs), data['tok'].size(0)
+    M, N = len(jobs), data['y'].size(0)
+    params = data.get('params', PARAMS)
+    one_pass = data.get('one_pass', False)             # sequential MNIST only
     sizes, offsets = data['sizes'], data['offsets']
     ar = torch.arange(M, device=device)
 
@@ -348,7 +357,8 @@ def run_group(jobs, data, device, code_hash):
     split_cache = {}
     def split(seed, e):
         if (seed, e) not in split_cache:
-            split_cache[seed, e] = split_keys(sizes[e], seed, e)
+            split_cache[seed, e] = (data['splits'][e] if 'splits' in data
+                                    else split_keys(sizes[e], seed, e))
         return split_cache[seed, e]
 
     in_len = torch.zeros(M, D, dtype=torch.long)
@@ -372,13 +382,19 @@ def run_group(jobs, data, device, code_hash):
     # ---- weights, optimizer, random streams ------------------------------
     init = [job.initial_weights(data['input_shape']) for job in jobs]
     P = {k: torch.stack([w[k].detach() for w in init]).to(device).requires_grad_()
-         for k in PARAMS}
+         for k in params}
     lr_key = 'lr' if kind == 'erm' else 'primal_lr'
     opt = Adam(P, torch.tensor([job.hparams[lr_key] for job in jobs], device=device),
                torch.tensor([job.hparams['weight_decay'] for job in jobs],
                             dtype=torch.float32, device=device))
     batch_gen = [torch.Generator(device=device).manual_seed(job.seed) for job in jobs]
     np_rng = [np.random.RandomState(job.seed) for job in jobs]
+    if one_pass:
+        # One pass over each task: a random order of its examples, cut into batches.
+        assert kind != 'erm' and domain_steps * bs <= int(in_len.min())
+        order = torch.stack([torch.stack([
+            torch.randperm(int(in_len[j, d]), device=device, generator=batch_gen[j])[:domain_steps * bs]
+            for d in range(D)]) for j in range(M)])                      # [M, D, steps * bs]
     group_seed = int(hashlib.md5(','.join(str(j.out) for j in jobs).encode()).hexdigest(), 16)
     gen = torch.Generator(device=device).manual_seed(group_seed % (2 ** 31))
 
@@ -683,9 +699,13 @@ def run_group(jobs, data, device, code_hash):
     for step in range(n_steps):
         # The minibatch stream of train.py: one index batch per training env,
         # drawn in env order from the run's own generator.
-        idx = torch.stack([torch.stack([
-            torch.randint(int(in_len[j, d]), (bs,), device=device, generator=batch_gen[j])
-            for d in range(D)]) for j in range(M)])                      # [M, D, bs]
+        if one_pass:
+            at = (step % domain_steps) * bs
+            idx = order[:, :, at:at + bs]
+        else:
+            idx = torch.stack([torch.stack([
+                torch.randint(int(in_len[j, d]), (bs,), device=device, generator=batch_gen[j])
+                for d in range(D)]) for j in range(M)])                  # [M, D, bs]
         rows_env = in_tab.gather(2, idx)                                 # [M, D, bs]
 
         if not sequential:
@@ -789,7 +809,9 @@ def run_group(jobs, data, device, code_hash):
                     t += 1
                     ring_count = 0
             n_acc += 1
-            if step % freq == 0 or step == n_steps - 1:
+            phase_end = (data.get('phase_checkpoints', False) and sequential
+                         and (step + 1) % domain_steps == 0)
+            if step % freq == 0 or step == n_steps - 1 or phase_end:
                 checkpoint(step)
 
     for job in jobs:
@@ -800,7 +822,10 @@ def run_group(jobs, data, device, code_hash):
 def build_jobs(spec, data_dir):
     jobs = []
     stream = spec.get('stream') or 'rounds'
-    n_tasks = 4 if stream == 'rounds' else len(streams.task_order(data_dir, stream)[1])
+    if stream == seqmnist.STREAM:
+        n_tasks = seqmnist.N_TASKS
+    else:
+        n_tasks = 4 if stream == 'rounds' else len(streams.task_order(data_dir, stream)[1])
     envs = spec.get('envs', [0, 1, 2, 3])
     for alg, env, seed in itertools.product(spec['algorithms'], envs, spec.get('seeds', [0, 1, 2])):
         tag = spec.get('tag')
@@ -859,11 +884,15 @@ def main():
     code_files = sorted(f for f in root.rglob('*.py')
                         if f.parent != root / 'scripts' or f.name in ('train.py', 'train_batched.py'))
     code_hash = hashlib.sha256(b''.join(f.read_bytes() for f in code_files)).hexdigest()[:12]
-    tokens, data, loaded = load_tokens(args.data_dir, device), None, None
+    tokens, data, loaded = None, None, None
     for i, chunk in enumerate(chunks):
         if chunk[0].stream != loaded:
             loaded = chunk[0].stream
-            data = load_data(args.data_dir, device, loaded, tokens)
+            if loaded == seqmnist.STREAM:
+                data = seqmnist.load_data(args.data_dir, device)
+            else:
+                tokens = tokens or load_tokens(args.data_dir, device)
+                data = load_data(args.data_dir, device, loaded, tokens)
         start = time.time()
         print(f"batch {i + 1}/{len(chunks)}: {len(chunk)} runs {chunk[0].group}", flush=True)
         run_group(chunk, data, device, code_hash)
