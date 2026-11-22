@@ -1,0 +1,902 @@
+[
+ {
+  "block": "main",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.03",
+  "hparams": {
+   "replay_weight": 0.03
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.3",
+  "hparams": {
+   "replay_weight": 0.3
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed",
+  "output_root": "outputs/u2/seed"
+ },
+ {
+  "block": "main",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.03",
+  "hparams": {
+   "replay_weight": 0.03
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.3",
+  "hparams": {
+   "replay_weight": 0.3
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "family",
+  "output_root": "outputs/u2/family"
+ },
+ {
+  "block": "main",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.03",
+  "hparams": {
+   "replay_weight": 0.03
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.3",
+  "hparams": {
+   "replay_weight": 0.3
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "seed:random",
+  "output_root": "outputs/u2/seed_random"
+ },
+ {
+  "block": "main",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.03",
+  "hparams": {
+   "replay_weight": 0.03
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "weights",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "w0.3",
+  "hparams": {
+   "replay_weight": 0.3
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "buf1000",
+  "hparams": {
+   "buffer_size": 1000
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true,
+   "replay_weight": 1
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ },
+ {
+  "block": "memory",
+  "algorithms": [
+   "PDCL_RS"
+  ],
+  "tag": "full",
+  "hparams": {
+   "full_memory": true
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "active",
+  "output_root": "outputs/u2/active"
+ }
+]
