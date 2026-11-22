@@ -1,0 +1,20 @@
+[
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["Finetune"]},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["ER"], "tag": "m200", "hparams": {"buffer_size": 200, "replay_weight": 1.0}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "m200", "hparams": {"buffer_size": 200}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "split_m200", "hparams": {"buffer_size": 200, "dual_source": "split"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "val_m200", "hparams": {"buffer_size": 200, "dual_source": "val"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["ER"], "tag": "m1000", "hparams": {"buffer_size": 1000, "replay_weight": 1.0}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "m1000", "hparams": {"buffer_size": 1000}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "split_m1000", "hparams": {"buffer_size": 1000, "dual_source": "split"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed:random:4", "output_root": "outputs/t2/T4", "algorithms": ["PDCL_RS"], "tag": "val_m1000", "hparams": {"buffer_size": 1000, "dual_source": "val"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["Finetune"]},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["ER"], "tag": "m200", "hparams": {"buffer_size": 200, "replay_weight": 1.0}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "m200", "hparams": {"buffer_size": 200}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "split_m200", "hparams": {"buffer_size": 200, "dual_source": "split"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "val_m200", "hparams": {"buffer_size": 200, "dual_source": "val"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["ER"], "tag": "m1000", "hparams": {"buffer_size": 1000, "replay_weight": 1.0}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "m1000", "hparams": {"buffer_size": 1000}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "split_m1000", "hparams": {"buffer_size": 1000, "dual_source": "split"}},
+ {"seeds": [4, 5, 6], "envs": [-1], "steps": 16000, "checkpoint_freq": 250, "stream": "seed:random:16", "output_root": "outputs/t2/T16", "algorithms": ["PDCL_RS"], "tag": "val_m1000", "hparams": {"buffer_size": 1000, "dual_source": "val"}}
+]
