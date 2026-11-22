@@ -20,7 +20,8 @@ G1. The follow-up S1–S3 on the seed-antibody stream (section 0g; `findings_s1.
 A6 (masked memory) and M1–M4 (the memorised-antibody hypothesis; section 0h;
 `findings_a4.md`, `_a6`, `_m1`, `_m2`, `_m4`; about 1,200 runs), and A2 (the paper's
 metric, 3,320 runs, `findings_a2.md`; section 10) and U1 (unseen antibodies, 360 runs,
-`findings_u1.md`). Still running: A3 and U2 (section 0j). What this round changed in earlier claims is listed in section 9.
+`findings_u1.md`) and U2 (the paper's metric on the later natural streams, 1,600 runs,
+`findings_u2.md`). Still running: A3. What this round changed in earlier claims is listed in section 9.
 
 Conventions: whole stream of four tasks, 1,000 steps per task, memory of 200 stored
 examples, ten seeds, unless stated. Final accuracy is validation accuracy at the last
@@ -524,6 +525,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | U1 (c) | The share of the gap closed is smaller on unseen than on seen antibodies at every size | **Failed**: smaller in 7 of 8 cells but the shares are about equal; one difference excludes zero |
 | U1 (d) | PDCL level with tuned replay on unseen antibodies up to memory 3,000, behind at full on `seed:random` | **Failed**: behind at every size on `seed:random` (−1.1 to −1.5); level at every size on `seed` |
 | U1 (e) | PDCL never loses on the newest task; ER at weight 1 does from memory 1,000 | **Failed**: PDCL loses in 3 of 16 cells (`seed:random`, seen); ER loses in all 8 seen cells and 1 of 8 unseen |
+| U2 (a) | Paper's metric: at memory 200 no method gains a real point on `seed`, `seed:random`, `family` | **Failed**: 3 of 12 cells real (`family` ER w=1 +1.74 ± 0.32 and w=0.3 +1.85 ± 0.46; `seed:random` ER w=0.03 +0.45 ± 0.16) |
+| U2 (b) | Held-out accuracy on the seed streams is at M1's unseen level (58–63%) | **Failed** on `seed` (51–52%, 9–10 points below); held on `seed:random` |
+| U2 (c) | Larger memory gains for PDCL on no stream; for full-memory ER only on `seed:random` | **Failed**: PDCL gains on `seed:random` and `active`; ER also gains on `active` |
+| U2 (d) | PDCL nowhere really below fine-tuning | Held (0 of 60 cells) |
+| U2 (e) | On `active` the differences sit on held-out tasks whose binder rate differs from the last trained task's | **Failed as worded**: 7 of 12 by-task differences real, two with the wrong sign, and the largest on held-out task 0, not the furthest-rate task |
 | P1 | Held-out constraints close at least half of the oracle's gain on `skew:0.9`, `skew:0.95`, `agrate` | **Failed as stated**: held on `agrate` (100%, 74%); failed on `skew:0.9` at 1,000 (−90%); three skew cells had no oracle gain to close |
 | P1 | Held-out constraints keep safety on `aglen` | Held (−0.1 ± 0.3, +0.5 ± 0.4) |
 | P2 | The model-chosen stream's binder rate falls from round 1 to 3, swing at least 0.40 | Held (0.75, 0.52, 0.29; swing 0.46) |
@@ -612,8 +618,10 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
   last task trained, and on new-antigen streams it is below 50% for every method, so
   neither says much there. A2's oracle reads validation splits that also select the
   checkpoint.
-- Not yet in: a stronger encoder (A3) and the paper's metric on the later natural
-  streams (U2).
+- U2's `active` gains and A2's skew gains are label-prior effects; `seed`'s held-out
+  accuracy is near chance-plus, so that stream says nothing under this metric. One
+  in-flight batch of 96 U2 runs was retrained after a GPU resplit.
+- Not yet in: a stronger encoder (A3).
 - The oracle in F1 uses validation data during training. It shows what honest
   measurement would buy; it is not a method.
 
@@ -675,6 +683,33 @@ final accuracy.
   (not smaller; newly real on `skew:0.8`).
 - About 200 differences are tested here; roughly 8% would cross two standard errors by
   chance.
+
+**The later natural streams on the same metric** (U2; four of my five predictions
+failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
+
+| Stream | Fine-tuning, held-out | ER w=1, memory 200 | PDCL, memory 200 | ER w=1, full | PDCL, full | (old: ER w=1, 200) |
+|---|---|---|---|---|---|---|
+| `seed` | 51.3 | −0.34 ± 0.46 | +0.30 ± 0.27 | +0.35 ± 0.31 | +0.33 ± 0.21 | +0.75 ± 0.48 |
+| `seed:random` | 59.0 | **−0.61 ± 0.20** | +0.30 ± 0.18 | **+1.52 ± 0.21** | **+1.41 ± 0.25** | **+1.05 ± 0.37** |
+| `family` | 48.1 | **+1.74 ± 0.32** | +0.17 ± 0.37 | +0.81 ± 0.48 | +0.08 ± 0.39 | **−1.95 ± 0.45** |
+| `active` | 64.8 | +0.14 ± 0.34 | **+1.27 ± 0.19** | **+3.27 ± 0.20** | **+2.01 ± 0.13** | −0.08 ± 0.41 |
+
+- **A memory method does beat fine-tuning on natural streams under this metric**, which
+  A2's four streams had not shown: on `active` every memory arm gains (+0.9 to +3.3), on
+  `family` replay at memory 200 gains +1.7 ± 0.3 (where it *lost* 2.0 in final
+  accuracy), and on `seed:random` from memory 1,000 on (+0.8 to +1.5).
+- **The `active` gains are a label prior again**, not retention: they sit on the
+  held-out task whose binder rate (0.54) the last trained task (0.29) mispredicts, where
+  fine-tuning drops to 60.2% and joint training gains +9.8.
+- **On `seed`, the stream that forgets most in retention, held-out accuracy is flat**
+  (51 to 52% for all ten arms, joint only +1.06 ± 0.42 above fine-tuning) and 9 to 10
+  points below M1's unseen-antibody accuracy: its tasks are ordered by first design
+  round, so a held-out task is systematically unlike the trained ones. `seed:random`
+  matches M1's unseen accuracy within a point.
+- **PDCL is below fine-tuning in none of the 60 cells**, and beats replay where replay
+  overshoots (`active` and `seed:random` at memory 200, +0.9 to +1.1); it is 1.6 below
+  replay on `family` and 1.3 below full-memory replay on `active`. Restraint again, not
+  retention.
 
 ## 9. What the fifth round changed in earlier claims
 
