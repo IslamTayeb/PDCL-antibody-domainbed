@@ -1,0 +1,634 @@
+[
+ {
+  "part": "check",
+  "model": "seqcnn",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "output_root": "outputs/a3/check/rounds"
+ },
+ {
+  "part": "search_esm_mlp",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr1e-05",
+  "hparams": {
+   "lr": 1e-05
+  },
+  "output_root": "outputs/a3/search/esm_mlp"
+ },
+ {
+  "part": "search_esm_mlp",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr3e-05",
+  "hparams": {
+   "lr": 3e-05
+  },
+  "output_root": "outputs/a3/search/esm_mlp"
+ },
+ {
+  "part": "search_esm_mlp",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/search/esm_mlp"
+ },
+ {
+  "part": "search_esm_mlp",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0003",
+  "hparams": {
+   "lr": 0.0003
+  },
+  "output_root": "outputs/a3/search/esm_mlp"
+ },
+ {
+  "part": "search_esm_mlp",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.001",
+  "hparams": {
+   "lr": 0.001
+  },
+  "output_root": "outputs/a3/search/esm_mlp"
+ },
+ {
+  "part": "search_esm_conv",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr3e-05",
+  "hparams": {
+   "lr": 3e-05
+  },
+  "output_root": "outputs/a3/search/esm_conv"
+ },
+ {
+  "part": "search_esm_conv",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/search/esm_conv"
+ },
+ {
+  "part": "search_esm_conv",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0003",
+  "hparams": {
+   "lr": 0.0003
+  },
+  "output_root": "outputs/a3/search/esm_conv"
+ },
+ {
+  "part": "search_esm_conv",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.001",
+  "hparams": {
+   "lr": 0.001
+  },
+  "output_root": "outputs/a3/search/esm_conv"
+ },
+ {
+  "part": "search_esm_ft",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 200,
+  "tag": "lr1e-05",
+  "hparams": {
+   "lr": 1e-05
+  },
+  "output_root": "outputs/a3/search/esm_ft"
+ },
+ {
+  "part": "search_esm_ft",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 200,
+  "tag": "lr3e-05",
+  "hparams": {
+   "lr": 3e-05
+  },
+  "output_root": "outputs/a3/search/esm_ft"
+ },
+ {
+  "part": "search_esm_ft",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/search/esm_ft"
+ },
+ {
+  "part": "search_esm_ft",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0003",
+  "hparams": {
+   "lr": 0.0003
+  },
+  "output_root": "outputs/a3/search/esm_ft"
+ },
+ {
+  "part": "main",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4400,
+  "checkpoint_freq": 275,
+  "hparams": {
+   "lr": 1e-05,
+   "primal_lr": 1e-05
+  },
+  "output_root": "outputs/a3/main/rounds"
+ },
+ {
+  "part": "main",
+  "model": "esm_mlp",
+  "stream": "aglen",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4400,
+  "checkpoint_freq": 275,
+  "hparams": {
+   "lr": 1e-05,
+   "primal_lr": 1e-05
+  },
+  "output_root": "outputs/a3/main/aglen"
+ },
+ {
+  "part": "main",
+  "model": "esm_mlp",
+  "stream": "target",
+  "algorithms": [
+   "ERM",
+   "Finetune",
+   "ER",
+   "PDCL_RS"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4400,
+  "checkpoint_freq": 275,
+  "hparams": {
+   "lr": 1e-05,
+   "primal_lr": 1e-05
+  },
+  "output_root": "outputs/a3/main/target"
+ },
+ {
+  "part": "final",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4400,
+  "checkpoint_freq": 200,
+  "tag": "lr1e-05",
+  "hparams": {
+   "lr": 1e-05
+  },
+  "output_root": "outputs/a3/final/esm_mlp"
+ },
+ {
+  "part": "final",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4400,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/final/esm_conv"
+ },
+ {
+  "part": "final",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 2800,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/final/esm_ft"
+ },
+ {
+  "part": "loo",
+  "model": "esm_mlp",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 8000,
+  "checkpoint_freq": 200,
+  "tag": "lr1e-05",
+  "hparams": {
+   "lr": 1e-05
+  },
+  "output_root": "outputs/a3/loo/esm_mlp"
+ },
+ {
+  "part": "loo",
+  "model": "esm_conv",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 6000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/loo/esm_conv"
+ },
+ {
+  "part": "loo",
+  "model": "esm_ft",
+  "stream": "rounds",
+  "algorithms": [
+   "ERM"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 2000,
+  "checkpoint_freq": 200,
+  "tag": "lr0.0001",
+  "hparams": {
+   "lr": 0.0001
+  },
+  "output_root": "outputs/a3/loo/esm_ft"
+ }
+]
