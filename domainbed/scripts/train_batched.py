@@ -42,6 +42,7 @@ AB_LEN = 298                       # heavy + light chain positions
 RECENT = 200                       # losses averaged for the constraint level
 ERM_FAMILY = ('ERM', 'IRM', 'VREx', 'GroupDRO', 'CORAL', 'SD')   # joint training
 PARAMS = ('emb_ab', 'emb_ag', 'c1w', 'c1b', 'c2w', 'c2b', 'fw', 'fb', 'cw', 'cb')
+REGRESSION_CLIP = (0.01, 0.99)     # quantiles ddG is clipped at before standardising (A4)
 
 
 # --------------------------------------------------------------------------
@@ -72,13 +73,33 @@ def load_tokens(data_dir, device='cpu'):
     return d
 
 
-def load_data(data_dir, device, stream='rounds', d=None):
+def regression_target(data_dir, labels=None):
+    """The continuous label (hparam 'regression', A4), in the row order of the token
+    cache: ddG clipped at fixed quantiles of the whole dataset, then centred and scaled
+    by the mean and standard deviation of the clipped values. Returns (target [N],
+    the value ddG = 0 maps to); a target below that value means 'binder'."""
+    ddg = streams.frame(data_dir)['ddG'].values.astype(np.float64)
+    lo, hi = np.quantile(ddg, REGRESSION_CLIP)
+    clipped = np.clip(ddg, lo, hi)
+    mean, sd = clipped.mean(), clipped.std()
+    z = torch.as_tensor((clipped - mean) / sd, dtype=torch.float32)
+    zero = float((0 - mean) / sd)
+    if labels is not None:                             # same rows as the token cache
+        assert torch.equal(z < zero, labels.argmax(1) == 1)
+    return z, zero
+
+
+def load_data(data_dir, device, stream='rounds', d=None, regression=False):
     """The dataset on the device, grouped into the tasks of the given stream."""
     d = d or load_tokens(data_dir, device)
+    if regression:
+        z, zero = regression_target(data_dir, d['y'])
     if stream != 'rounds':
         order, sizes = streams.task_order(data_dir, stream)
         order = torch.as_tensor(order)
         d = {'tok': d['tok'][order], 'y': d['y'][order], 'sizes': sizes}
+        if regression:
+            z = z[order]
         rate = [round(float(c.argmax(1).float().mean()), 3) for c in d['y'].split(sizes)]
         print(f"stream {stream}: sizes {sizes}, binder rate {rate}", flush=True)
     sizes = d['sizes']
@@ -89,6 +110,8 @@ def load_data(data_dir, device, stream='rounds', d=None):
         'env': torch.cat([torch.full((n,), e) for e, n in enumerate(sizes)]).to(device),
         'input_shape': (tok.size(1), 22),
     }
+    if regression:
+        data['z'], data['z_zero'] = z.to(device), zero
     # Antigens repeat (a few hundred distinct ones), so at evaluation their
     # branch of the network is computed once per distinct antigen.
     data['ag_unique'], data['ag_inverse'] = torch.unique(
@@ -289,6 +312,13 @@ class Job:
         self.train_envs = [e for e in range(n_tasks) if e not in self.test_envs]
         cls = algorithms.get_algorithm_class(algorithm)
         self.variant = algorithm if algorithm in ERM_FAMILY else ''
+        # hparam 'regression' (A4, off by default): one output, mean squared error on
+        # the standardised ddG in place of cross-entropy; everything else unchanged.
+        self.regression = bool(self.hparams.get('regression', False))
+        assert not self.regression or (algorithm in ('ERM', 'Finetune', 'ER', 'PDCL_RS', 'PDCL', 'ER_FF')
+                                       and stream != seqmnist.STREAM), algorithm
+        assert not self.regression or self.hparams.get('selection') not in ('dual', 'dual_stored')
+        assert not self.regression or not self.hparams.get('balanced_loss', False)
         if algorithm in ERM_FAMILY:
             self.kind = 'erm'
         else:
@@ -317,7 +347,7 @@ class Job:
     def group(self):
         return (self.kind, len(self.train_envs), self.n_steps, self.freq,
                 self.hparams['batch_size'], getattr(self, 'domain_steps', 0), self.variant,
-                self.stream)
+                self.stream, self.regression)
 
     def args_record(self, code_hash):
         return {
@@ -339,7 +369,8 @@ class Job:
         torch.manual_seed(self.seed)
         cls = algorithms.get_algorithm_class(self.algorithm)
         with contextlib.redirect_stdout(io.StringIO()):
-            algo = cls(input_shape, 2, len(self.train_envs), dict(self.hparams))
+            algo = cls(input_shape, 1 if self.regression else 2, len(self.train_envs),
+                       dict(self.hparams))
         f, c = algo.network[0], algo.network[1]
         return {'emb_ab': f.emb_ab.weight, 'emb_ag': f.emb_ag.weight,
                 'c1w': f.conv_layers[0].weight, 'c1b': f.conv_layers[0].bias,
@@ -363,7 +394,7 @@ def partition_sizes(duals, adaptive, alpha, buffer_size):
 # one group of runs that share a schedule
 # --------------------------------------------------------------------------
 def run_group(jobs, data, device, code_hash):
-    kind, D, n_steps, freq, bs, domain_steps, variant, _ = jobs[0].group
+    kind, D, n_steps, freq, bs, domain_steps, variant, _, regression = jobs[0].group
     T = len(data['sizes'])                              # tasks in the stream
     M, N = len(jobs), data['y'].size(0)
     params = data.get('params', PARAMS)
@@ -396,6 +427,15 @@ def run_group(jobs, data, device, code_hash):
         1, part, torch.ones(M, N, device=device))
     steps_per_epoch = min(len(split(jobs[0].seed, e)[0]) for e in range(T)) / bs
     label = data['y'].argmax(1)
+    if regression:
+        z = data['z']
+        def example_loss(logits, rows):
+            """Squared error of the single output on the standardised ddG."""
+            return (logits[..., 0] - z[rows]) ** 2
+    else:
+        def example_loss(logits, rows):
+            """Cross-entropy; logits [..., B, 2], rows [..., B]."""
+            return -(F.log_softmax(logits, dim=-1) * data['y'][rows]).sum(-1)
 
     # ---- weights, optimizer, random streams ------------------------------
     init = [job.initial_weights(data['input_shape']) for job in jobs]
@@ -593,7 +633,7 @@ def run_group(jobs, data, device, code_hash):
         """Mean loss of run j on the given examples."""
         Pj = {k: v[j:j + 1] for k, v in P.items()}
         logits = torch.cat([forward(Pj, data, c.unsqueeze(0))[1][0] for c in rows.split(256)])
-        return float(-(F.log_softmax(logits, dim=1) * data['y'][rows]).sum(1).mean())
+        return float(example_loss(logits, rows).mean())
 
     def end_of_domain(t):
         """Phase t is over: set its constraint level and refill each memory."""
@@ -715,8 +755,14 @@ def run_group(jobs, data, device, code_hash):
         torch.cuda.synchronize()
         step_time = (time.time() - t_acc) / max(n_acc, 1)
         logits = forward_all(P, data)
-        correct = (logits.argmax(2) == label).float()
-        ce = -(F.log_softmax(logits, dim=2) * data['y']).sum(2)
+        if regression:
+            # 'acc' is the accuracy of the sign of the predicted ddG (binder = below zero)
+            # and 'loss' the mean squared error on the standardised ddG.
+            correct = ((logits[..., 0] < data['z_zero']) == (label == 1)).float()
+            ce = (logits[..., 0] - z) ** 2
+        else:
+            correct = (logits.argmax(2) == label).float()
+            ce = -(F.log_softmax(logits, dim=2) * data['y']).sum(2)
         acc = (torch.zeros(M, 2 * T, device=device).scatter_add_(1, part, correct)
                / part_count).cpu().numpy()
         loss = (torch.zeros(M, 2 * T, device=device).scatter_add_(1, part, ce)
@@ -775,6 +821,9 @@ def run_group(jobs, data, device, code_hash):
                 r[f'env{e}_out_acc'] = float(acc[j, 2 * e + 1])
                 r[f'env{e}_in_loss'] = float(loss[j, 2 * e])
                 r[f'env{e}_out_loss'] = float(loss[j, 2 * e + 1])
+                if regression:                     # the same numbers under their own names
+                    r[f'env{e}_out_mse'], r[f'env{e}_out_sign_acc'] = r[f'env{e}_out_loss'], r[f'env{e}_out_acc']
+                    r[f'env{e}_in_mse'], r[f'env{e}_in_sign_acc'] = r[f'env{e}_in_loss'], r[f'env{e}_in_acc']
             val = [2 * e + 1 for e in job.train_envs]
             r['agg_val_acc'] = float(acc[j, val].sum() / (len(val) + 1e-9))
             r['agg_val_loss'] = float(loss[j, val].mean())
@@ -806,7 +855,8 @@ def run_group(jobs, data, device, code_hash):
         if not sequential:
             rows = rows_env.flatten(1)
             feats, logits = forward(P, data, rows)
-            ce = -(F.log_softmax(logits, dim=2) * y1h[rows]).sum(2)
+            ce = (example_loss(logits, rows) if regression
+                  else -(F.log_softmax(logits, dim=2) * y1h[rows]).sum(2))
             loss, shown, penalty = joint_loss(step, feats, logits, y1h[rows], ce)
         else:
             last = t + 1 == D
@@ -848,7 +898,10 @@ def run_group(jobs, data, device, code_hash):
                 drop = torch.rand(stored.shape, device=device, generator=mask_gen) < mask_p
                 drop &= (stored >= 1) & (stored <= 19)
                 tok[:, bs:] = stored.masked_fill(drop, 0)
-            ce = -(F.log_softmax(forward(P, data, rows, tok)[1], dim=2) * y1h[rows]).sum(2)
+            if regression:
+                ce = example_loss(forward(P, data, rows, tok)[1], rows)
+            else:
+                ce = -(F.log_softmax(forward(P, data, rows, tok)[1], dim=2) * y1h[rows]).sum(2)
             cur = ce[:, :bs].mean(1)
             if any_balanced:
                 pos = label[cur_rows].float()                            # [M, bs]
@@ -890,7 +943,8 @@ def run_group(jobs, data, device, code_hash):
                         pick = (pick * n_src[:, :, None]).long().clamp(max=src_idx.size(2) - 1)
                         src_rows = src_idx[honest, :n_rep].gather(2, pick).flatten(1)
                         logits = forward({k: v[honest] for k, v in P.items()}, data, src_rows)[1]
-                        src_ce = -(F.log_softmax(logits, dim=2) * y1h[src_rows]).sum(2)
+                        src_ce = (example_loss(logits, src_rows) if regression
+                                  else -(F.log_softmax(logits, dim=2) * y1h[src_rows]).sum(2))
                         measured, has_src = rep.clone(), has.clone()
                         measured[honest] = src_ce.view(-1, n_rep, bs).mean(2)
                         has_src[honest] = (n_src > 0).float()
@@ -994,13 +1048,13 @@ def main():
     code_hash = hashlib.sha256(b''.join(f.read_bytes() for f in code_files)).hexdigest()[:12]
     tokens, data, loaded = None, None, None
     for i, chunk in enumerate(chunks):
-        if chunk[0].stream != loaded:
-            loaded = chunk[0].stream
-            if loaded == seqmnist.STREAM:
+        if (chunk[0].stream, chunk[0].regression) != loaded:
+            loaded = (chunk[0].stream, chunk[0].regression)
+            if loaded[0] == seqmnist.STREAM:
                 data = seqmnist.load_data(args.data_dir, device)
             else:
                 tokens = tokens or load_tokens(args.data_dir, device)
-                data = load_data(args.data_dir, device, loaded, tokens)
+                data = load_data(args.data_dir, device, loaded[0], tokens, loaded[1])
         start = time.time()
         print(f"batch {i + 1}/{len(chunks)}: {len(chunk)} runs {chunk[0].group}", flush=True)
         run_group(chunk, data, device, code_hash)
