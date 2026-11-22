@@ -11,6 +11,7 @@ Methods: ERM (joint), Finetune, Finetune__bal (class-balanced loss, hparam balan
 ER, PDCL_RS; memory 200; seeds 0-9; 4,000 steps (1,000 per task). "a ± b" is mean ± standard
 error over the ten seeds; differences are paired by seed; bold = beyond two standard errors.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -251,6 +252,57 @@ def run_tables(df, name, rate):
     return '\n'.join(out), {'forget': ftf, 'gain': repaired, 'jf': jf}
 
 
+def posthoc(df, runs):
+    """Not registered: looked at after the results, to say why `seed` forgets and `family` does not."""
+    y = df['is_binder'].astype(float)
+    rows = []
+    for col, label in (('env', 'design round'), ('target', 'target label'), ('family', 'antigen family'),
+                       ('ag', 'antigen'), ('seed_ab', 'seed antibody')):
+        r, n = y.groupby(df[col]).transform('mean'), y.groupby(df[col]).transform('size')
+        loo = (r * n - y) / (n - 1).clip(lower=1)        # the group's rate without the example itself
+        rows.append([label, df[col].nunique(), f'{((r - y.mean()) ** 2).mean() / y.var(ddof=0):.3f}',
+                     f'{100 * ((loo > 0.5) == (y > 0.5))[n > 1].mean():.1f}'])
+    out = ['## X1. How much of the label each grouping carries (dataset only)\n\n' + md(
+        ['Grouping', 'Groups', 'Share of the label variance between groups',
+         'Accuracy of "the majority label of the example\'s group, the example left out" (%)'], rows)]
+    rows = []
+    for name in STREAMS + ['aglen', 'rounds']:
+        task = streams.task_ids(DATA_DIR, name)
+        cells = []
+        for col in ('ag', 'family'):
+            share, conflict = [], []
+            for k in range(T - 1):
+                a, b = df[task == k], df[task > k]
+                both = a[col].isin(set(b[col]))
+                share.append(both.mean())
+                if both.any():
+                    ra, rb = a.groupby(col)['is_binder'].mean(), b.groupby(col)['is_binder'].mean()
+                    conflict.append((a.loc[both, col].map(ra) - a.loc[both, col].map(rb)).abs().mean())
+            cells += [f'{np.mean(share):.2f}', f'{np.mean(conflict):.3f}' if conflict else 'n/a']
+        ft = runs[(runs['group'] == name) & (runs['method'] == FT)]['forgetting'] if name in STREAMS else None
+        rows.append([f'`{name}`'] + cells + [pm((ft.mean(), ft.std(ddof=1) / np.sqrt(len(ft)))) if ft is not None
+                                             else {'aglen': '3.18 (E1)', 'rounds': '3.80 (E1)'}[name]])
+    out.append('## X2. Inputs that come back with other labels\n\nFor each task k but the last: the share of its '
+               'examples whose antigen (or family) occurs again in a later task, and, over those examples, the mean '
+               'absolute difference between that antigen\'s (family\'s) binder rate in task k and in the later tasks. '
+               'Averaged over k = 0, 1, 2.\n\n' + md(
+                   ['Stream', 'Antigen occurs later (share)', 'Binder-rate gap on those antigens',
+                    'Family occurs later (share)', 'Binder-rate gap on those families', 'Fine-tuning forgets'], rows))
+    rows = []
+    for name in STREAMS:
+        for m in (FT, ER, PDCL):
+            acc = []
+            for d in sorted((ROOT / name / m).glob('env-1_seed*')):
+                recs = {r['step']: r for r in map(json.loads, open(d / 'results.jsonl'))}
+                acc.append([[100 * recs[s][f'env{e}_out_acc'] for e in range(T)] for s in (1000, 2000, 3000, 3999)])
+            acc = np.mean(acc, 0)
+            for i in range(T):
+                rows.append([f'`{name}`', LABEL[m], f'end of phase {i}'] + [f'{v:.1f}' for v in acc[i]])
+    out.append('## X3. Validation accuracy of every task at the end of every phase (%, mean over seeds)\n\n' + md(
+        ['Stream', 'Method', 'When', 'Task 0', 'Task 1', 'Task 2', 'Task 3'], rows))
+    return '# Not registered: why `seed` forgets\n\n' + '\n'.join(out)
+
+
 def main():
     df = load()
     stream_text, rates = all_streams(df)
@@ -286,7 +338,7 @@ def main():
     text = ('# A7 tables\n\nWritten by `python -m domainbed.scripts.a7_analysis` from the raw runs under '
             f'`outputs/a7` ({len(runs)} runs: five methods, seeds 0-9, 4,000 steps, memory 200, streams `seed` and '
             '`family`). Mean ± standard error over seeds; differences are paired by seed; bold = beyond two standard '
-            'errors.\n\n' + verdict + '\n' + '\n'.join(parts))
+            'errors.\n\n' + verdict + '\n' + '\n'.join(parts) + '\n' + posthoc(df, runs))
     Path('results/a7_tables.md').write_text(text)
     print(text)
 
