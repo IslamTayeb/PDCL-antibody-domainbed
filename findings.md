@@ -525,6 +525,8 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | The retention results carry over to held-out accuracy (the paper's metric) | A2 | pre-registered; **all four predictions failed**. Survives: PDCL never above tuned replay, no weight fits all streams, the oracle on strong skew, PDCL = fine-tuning on easy streams. Does not: replay's harm and PDCL's safety on new antigens, gains from larger memory |
 | On the real rounds, replay is below fine-tuning and PDCL at fine-tuning on a held-out round | A2 | agrees with the paper's finding 3 |
 | On `seed`, memory size decides; PDCL is never above tuned replay but loses nothing on the newest task | S2 | pre-registered; 3 of 5 predictions held |
+| A longer stream makes the problem harder but changes no conclusion; allocation is a null to sixteen tasks | T1 | pre-registered; (a) and (b) held, (c), (d) and (e) failed, two of them reversed |
+| PDCL's deficit against replay on a long stream has no account | T1, T2 | pre-registered remedy (constraints measured off the memory) tested and failed; the cause is unknown |
 | Trade-off curve, next-round accuracy, validation constraints | G1–G3 | exploratory |
 
 ## 6. Every pre-registered prediction and its outcome
@@ -631,7 +633,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 
 ## 7. Proposed story and figures for the paper
 
-Keep the paper's three findings and add one section, "How far does the idea go?":
+Keep the paper's three findings and add one section, "How far does the idea go?".
+The honest arc is: the benchmark sits at the easy end of a retention dial; PDCL's merit
+there is restraint, not repair; its own two further claims (allocation, sample-level
+selection) are nulls on this data; and where forgetting is real and the stream is long,
+it is replay, not PDCL, that repairs it — for a reason we could not find.
 
 1. **Figure A, the dial** (`fig_f3_dial`): gain of ER and PDCL over fine-tuning against
    binder-rate swing, alternating and gradual, with the real rounds marked at 0.20.
@@ -641,11 +647,25 @@ Keep the paper's three findings and add one section, "How far does the idea go?"
    memory size on `aglen`, `target`, `rounds`.
 4. **Figure D, honest constraints** (`fig_f1_differences`, `fig_f1_duals`): default PDCL,
    oracle and split against the best fixed weight.
-5. **Table, bias against memory** (H2): ER, PDCL and balanced fine-tuning on the dial
+5. **Figure E, stream length** (`fig_t1_tasks`, drawn): fine-tuning's forgetting and the
+   joint gap against the number of tasks, then replay's and PDCL's gains at memory 200
+   and 1,000. It carries the negative result that matters most for the idea: the gains
+   do not grow with stream length, and PDCL's deficit against replay does.
+6. **Figure F, the account that failed** (`fig_t2_constraints`, drawn): replay, default
+   PDCL, held-out constraints and the oracle against fine-tuning at 4 and 16 tasks. The
+   deployable variant sits at the default; even the oracle only reaches replay.
+7. **Table, bias against memory** (H2): ER, PDCL and balanced fine-tuning on the dial
    and on `agrate`.
 
+Two things any draft must state rather than bury. First, the metric: everything above
+is retention on tasks trained on, and on the paper's own held-out metric much of it
+reverses or vanishes (A2, U2, section 10). Second, the one natural stream that forgets
+(whole seed antibodies, 9.8 points) has no explanation: conflicting neighbours and loss
+of memorised antibodies were both tested and neither is supported (S1, M1, M3), while
+spreading an antibody's designs over tasks removes the forgetting (M2, `fig_m2_rehearse`).
+
 Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
-`fig_h4_selection` (H4, our variant), `fig_g1_tradeoff`.
+`fig_h4_selection` (H4, our variant), `fig_g1_tradeoff`, `fig_m4_seen_unseen`.
 
 ## 8. Limits
 
