@@ -572,6 +572,107 @@ ER − fine-tuning on `aglen` at memory 200, PDCL − fine-tuning there, and the
 against default PDCL on `skew:0.9`; ten seeds. *Prediction:* same signs as with the
 SeqCNN; replay's harm on `aglen` is smaller because a small head memorises less.
 
+## 0f. Additional items A1–A8, fixed before any of their runs existed
+
+Written on 2026-11-22, after section 0e and before any result of V1–V4 was read. To be
+run after V1–V4 (and not at all before the user has seen the report if V1 fails). Rules
+as in 0e. Where an item needs a measurement before its prediction can be made (A7), the
+thread registers the second half in its own report, committed before any method is run.
+
+**A1. Chance count (re-analysis).** For every experiment, count the paired differences
+that findings.md and the per-experiment tables test against two standard errors, and
+how many crossed. Expected by chance under no effect: the two-sided rate of |t| > 2 with
+n − 1 degrees of freedom (7.7% at ten seeds, 11.6% at five), times the number of cells.
+*Expectation:* E1, F3, H2, H4 and R1 are far above chance; E3 and the count of "PDCL
+below fine-tuning" are at chance.
+
+**A2. The paper's metric.** Leave-one-task-out test accuracy, checkpoint of lowest
+validation loss inside the final phase, three training tasks of 1,000 steps, averaged
+over the four held-out tasks, ten seeds. Headline results redone: E1 dial (joint,
+fine-tuning, ER, PDCL on `rounds`, `aglen`, `target`, `agrate`, `skew:0.6` to `0.95`),
+E2 weights (0.01 to 3 on E2's five streams), R1 memory sizes (200, 1,000, 3,000, full on
+`aglen`, `target`, `rounds`), F1 oracle (default, oracle, split on F1's six streams,
+memory 200). Existing runs are reused where they exist (E2 secondary); the rest are new.
+*Predictions:* (a) `aglen`, `target`: ER below fine-tuning and PDCL at memory 200, as
+in final accuracy, and the cost shrinks with memory size; (b) on the skew dial the gains
+of ER and PDCL over fine-tuning are smaller than in final accuracy and real only from
+swing 0.80; (c) ER is above PDCL on held-out tasks where forgetting is real, as E2's
+secondary result found; (d) the oracle's gain over default PDCL is smaller than in final
+accuracy and may be a null. The held-out task of a skew stream shares its binder rate
+with one training task, so this metric mixes retention with label-shift transfer; that
+is stated wherever A2 is reported.
+
+**A3. Stronger model, same data** (also serves G1). Target, registered now: joint ERM
+reaches at least 70% leave-one-round-out test accuracy (now 66.5%), or, failing that,
+at least 75% whole-stream final accuracy on `rounds` (now 70.1%). Candidates, in order:
+a small head on frozen ESM-2 embeddings, then a fine-tuned small ESM-2; at most these
+two, each with a short search over learning rate and length on seeds 0–4. If neither
+reaches the target, A3 is reported as "no stronger model found" and the continual runs
+are still made with the better one, labelled as such. Then fine-tuning, ER, PDCL_RS and
+joint on `rounds`, `aglen`, `target`, memory 200, ten seeds, at the length where joint
+accuracy peaks. May use a trainer other than `train_batched.py`; said in the write-up.
+*Prediction:* the real rounds still show little forgetting (fine-tuning forgets less
+than 6 points, against 3.8 now), because forgetting here follows label conflict and not
+model strength; ER and PDCL stay within two standard errors of fine-tuning on `rounds`.
+
+**A4. Continuous labels.** Regression on the ΔΔG value (standardised over the whole
+dataset; mean squared error; the thread first confirms the column exists and reports
+its distribution) with fine-tuning, ER, PDCL_RS and joint on `rounds`, `aglen`,
+`target`, `agrate`; memory 200; ten seeds; ε = 1.1 × training loss as before.
+Forgetting = rise of a task's validation error from its best value at the end of a
+phase to the end of training, averaged over earlier tasks. *Conflict, defined now:* for
+each earlier task k and later task l, the absolute difference in mean ΔΔG, in units of
+the overall standard deviation, computed within groups of similar inputs (same antigen
+and same seed antibody) where the two tasks share groups and over the whole tasks where
+they share none; a stream's conflict is the mean over its pairs k < l. Measured before
+any run. *Prediction:* forgetting tracks conflict: `agrate` has by far the largest
+conflict and the largest forgetting, the other three are small and close, and the rank
+order of the four streams by forgetting equals that by conflict (four points only, so
+this is a weak test and will be reported as such).
+
+**A5. Predicted crossover.** Account: a stored example is memorised when it is replayed
+far more often than a current-task example is seen (about 15 times per phase). With 32
+replayed examples per earlier task and step, a memory of M over three earlier tasks
+gives each stored example about 96,000 / M views in the last phase: 480 at M = 200, 96
+at M = 1,000. *Already seen (so not blind):* at 200 PDCL's dual variables decay to zero
+by the end of training on `skew:0.9`; at 1,000 they end slightly positive and PDCL
+matches the best fixed weight (F1). *Prediction:* the crossover, defined as the smallest
+memory at which the mean dual variable of the earlier tasks at the last step is at least
+0.1 in a majority of seeds, is at about M = 600 (160 views); below it the final duals
+are zero, above it they grow with M. Grid: 200, 400, 600, 800, 1,200, 2,000 on
+`skew:0.9`, PDCL_RS, ER and fine-tuning, ten seeds. The prediction fails if the
+crossover is below 400 or above 1,200, or if the final duals do not increase with M.
+
+**A6. Regularised memory.** Token masking on stored examples only: each time a stored
+example is replayed, a fraction of its residues (0.15 and 0.30, two arms) is replaced by
+the padding token; current-task examples and evaluation are untouched. Dropout is not
+run unless masking cannot be implemented cleanly. ER and PDCL_RS with and without
+masking, fine-tuning, and ER with weights 0.01 to 3 (unmasked) on `aglen` and
+`skew:0.9`; memory 200; ten seeds. *Predictions (the user's, as the test):* on `aglen`
+masked ER is above plain ER beyond two standard errors (replay's harm shrinks); on
+`skew:0.9` masked PDCL's shortfall to the split-seed best fixed weight is smaller than
+plain PDCL's beyond two standard errors. *My expectation:* a partial effect at best,
+less than half of the harm and of the shortfall, because F2's weight decay and smaller
+replay batches changed nothing.
+
+**A7. More natural streams.** Group whole seed antibodies (`seed`) and whole antigen
+families (`family`) into four tasks of equal size with no group shared, ordered by a
+property that does not use the labels (first appearance in the design rounds; ties by
+name); and by design method (`method`) if the metadata has it. Step 1, before any
+method is run: for each stream the binder rate of each task, the swing, the share of
+antigens and seeds shared between tasks, and the registered position on the dial with
+a prediction for each method. Step 2: joint, fine-tuning, ER, PDCL_RS (and balanced
+fine-tuning), memory 200, ten seeds. *Prediction registered now:* streams with swing
+below 0.40 behave like `aglen` (ER below fine-tuning, PDCL at fine-tuning); streams with
+swing of 0.40 or more behave like the gradual dial at that swing.
+
+**A8. Balanced loss at long training.** Class-balanced fine-tuning (no memory) at 5,000
+steps per task on `rounds`, `rounds:3210`, `aglen`, `target`, ten seeds, paired with
+H1's fine-tuning and ER (rerun alongside if seeds or code differ). *Prediction:* it does
+not repair the over-training loss: balanced minus plain fine-tuning is within two
+standard errors of zero or below 1 point on `aglen` and `target`, where ER gains about
+3, because that loss is over-fitting of the last task and not an output bias.
+
 ## Five-line summary
 
 1. The design rounds are easy because their labels never conflict: forgetting on this data needs a shifting binder rate, and the rounds' swing of 0.20 is far below the 0.70 at which a 200-example memory starts to matter.
