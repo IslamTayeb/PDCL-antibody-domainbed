@@ -95,11 +95,42 @@ def fig_t2(d):
     pa.save(fig, "fig_t2_constraints")
 
 
+WEIGHTS = ("0.01", "0.03", "0.1", "0.3", "1", "3")
+
+
+def fig_t3(d):
+    fig, (a, b) = pa.panels(2, h=62)
+    x = np.arange(len(WEIGHTS))
+    for ax, T in ((a, 4), (b, 16)):
+        for mem, color, dash in ((200, pa.CYAN, "-"), (1000, pa.NIGHT, "--")):
+            line(ax, x, [paired(d, f"ER__w{w}_m{mem}", "Finetune", T) for w in WEIGHTS], color,
+                 f"Replay, memory {mem:,}", linestyle=dash)
+            p = paired(d, f"PDCL_RS__m{mem}", "Finetune", T)
+            ax.axhline(p[0], color=pa.RED if mem == 200 else pa.ORANGE, linewidth=1.0,
+                       linestyle=dash, label=f"PDCL, memory {mem:,}")
+            ax.fill_between([-0.4, len(WEIGHTS) - 0.6], p[0] - p[1], p[0] + p[1],
+                            color=pa.RED if mem == 200 else pa.ORANGE, alpha=0.15, zorder=0)
+        ax.axhline(0, color=pa.GREY, linewidth=0.6)
+        ax.set_xticks(x)
+        ax.set_xticklabels(WEIGHTS)
+        ax.set_xlim(-0.4, len(WEIGHTS) - 0.6)
+        ax.set_xlabel("Fixed Replay Weight")
+        ax.set_ylabel("Final Accuracy − Fine-tuning (points)")
+        tag(ax, f"{T} Tasks")
+    lo = min(ax.get_ylim()[0] for ax in (a, b))
+    hi = max(ax.get_ylim()[1] for ax in (a, b))
+    for ax in (a, b):
+        ax.set_ylim(lo, hi * 1.2)
+    pa.top_legend(a, ncol=2)
+    pa.save(fig, "fig_t3_dial")
+
+
 def main():
     pa.style()
     fig_t1(pd.read_csv("results/t1_runs.csv"))
     fig_t2(pd.read_csv("results/t2_runs.csv"))
-    print("wrote paper/figures/fig_t1_tasks.pdf and paper/figures/fig_t2_constraints.pdf")
+    fig_t3(pd.read_csv("results/t3_runs.csv"))
+    print("wrote fig_t1_tasks.pdf, fig_t2_constraints.pdf and fig_t3_dial.pdf in paper/figures")
 
 
 if __name__ == "__main__":
