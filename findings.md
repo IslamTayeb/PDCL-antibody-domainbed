@@ -21,7 +21,8 @@ A6 (masked memory) and M1–M4 (the memorised-antibody hypothesis; section 0h;
 `findings_a4.md`, `_a6`, `_m1`, `_m2`, `_m4`; about 1,200 runs), and A2 (the paper's
 metric, 3,320 runs, `findings_a2.md`; section 10) and U1 (unseen antibodies, 360 runs,
 `findings_u1.md`) and U2 (the paper's metric on the later natural streams, 1,600 runs,
-`findings_u2.md`). Still running: A3. What this round changed in earlier claims is listed in section 9.
+`findings_u2.md`) and A3 (a second backbone, 335 runs, `findings_a3.md`). Still
+running: T1 (section 0k). What this round changed in earlier claims is listed in section 9.
 
 Conventions: whole stream of four tasks, 1,000 steps per task, memory of 200 stored
 examples, ten seeds, unless stated. Final accuracy is validation accuracy at the last
@@ -229,6 +230,23 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   `drift` streams, where examples are dealt to tasks by label alone. It misplaces
   natural streams in both directions: `active` has a swing of 0.46 and forgets 2.2
   points (P2); `seed` has a swing of 0.115 and forgets 9.8 (A7).
+- **A stronger encoder does not make the rounds forget** (A3, prediction held in all
+  three parts). No candidate reached the registered target: on leave-one-round-out test
+  accuracy a frozen ESM-2 650M with a mean-pooled head reaches 65.3 ± 0.2 and a
+  fine-tuned ESM-2 8M 64.9 ± 0.3, against the SeqCNN's 66.5 and a target of 70; on
+  whole-stream accuracy the best is 71.4 ± 0.5 against 70.1 and a target of 75. So this
+  is "no stronger model found", and the continual runs use the best of them. With it,
+  fine-tuning forgets **2.69 ± 0.46** points on `rounds` (SeqCNN 3.80 ± 0.67) and ends
+  3.56 ± 0.59 below joint training, the same gap as the SeqCNN's at a higher level.
+  Neither memory method beats fine-tuning there (ER −0.39 ± 0.41, PDCL +0.16 ± 0.12,
+  both nulls). On `aglen` PDCL gains +0.82 ± 0.13 and ER is a null; on `target`
+  fine-tuning forgets more than with the SeqCNN (7.6 against 3.4) and both memory
+  methods gain about +2.1. PDCL's duals stay at 0.003 to 0.016, and ER again memorises
+  its stored examples (loss 0.003 to 0.017) and ends with a higher validation loss than
+  plain fine-tuning. A separate trainer was used, and the search ran three arms where
+  the registration allows two candidates (two frozen heads and one fine-tuned model);
+  the extra arm was neither chosen nor closest to the target, but "best of the
+  candidates" is slightly optimistic because of it.
 - **A conflict measure on the continuous label does not place streams either** (A4,
   prediction failed). Regression on the ΔΔG value (clipped at the 1% and 99% quantiles,
   standardised), conflict = between-task shift in mean ΔΔG for similar inputs as
@@ -508,6 +526,7 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | S2 (d) | Oracle above default PDCL at memory 200; split not | **Failed**: oracle −0.55 ± 0.51, split −1.15 ± 0.62 |
 | S2 (e) | ER's loss on the newest task persists at 1,000 and is smaller at full | Held with caveats: it grows to 3,000 (−3.4, −4.7), and "smaller at full" (−2.8) holds at the point estimate only |
 | S3 | Reversed and random variants: fine-tuning forgets at least 6 points and ends 3 below joint; ER and PDCL gain less than 1 | Held on reversed; on random ER **failed** narrowly (+1.05 ± 0.37) |
+| A3 | A stronger encoder: fine-tuning still forgets less than 6 points on `rounds`, and ER and PDCL stay within two standard errors of it there | Held in all three parts (2.69 ± 0.46; ER −0.39 ± 0.41; PDCL +0.16 ± 0.12). The accuracy target itself was **not reached** by any candidate |
 | A4 | Regression: `agrate` has by far the largest conflict and the largest forgetting; rank order of the four streams by forgetting equals that by conflict | Forgetting part held (0.79 MSE against at most 0.28); conflict part **failed** (`rounds` 0.53 above `agrate` 0.39); rank order **failed** |
 | A6 | Masked ER above plain ER on `aglen` (the user's) | **Failed, reversed** (−0.71 ± 0.19, −1.21 ± 0.22) |
 | A6 | Masked PDCL's shortfall to the best weight on `skew:0.9` smaller than plain's (the user's) | **Failed, reversed** (−1.40 to −2.65 and −2.36) |
@@ -621,7 +640,13 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
 - U2's `active` gains and A2's skew gains are label-prior effects; `seed`'s held-out
   accuracy is near chance-plus, so that stream says nothing under this metric. One
   in-flight batch of 96 U2 runs was retrained after a GPU resplit.
-- Not yet in: a stronger encoder (A3).
+- A3 found no model that clears the registered target, so "the rounds are easy for a
+  stronger model too" is shown only up to about one point of extra accuracy, with
+  frozen or small protein language models and a separate trainer. Its search ran one
+  arm more than the registration allows, and its trainer was edited during the
+  campaign (the continual runs are single-hash; the search arms mix hashes, with
+  per-hash means within seed noise).
+- Not yet in: T1 (number of tasks).
 - The oracle in F1 uses validation data during training. It shows what honest
   measurement would buy; it is not a method.
 
