@@ -28,6 +28,10 @@ task can be varied while data, model and methods stay fixed.
                       antibodies are put in a random order and the list is cut
                       where the running count of examples passes the cumulative
                       task sizes of 'seed' (S3; labels not used)
+    seed:random:T     'seed:random' with T tasks instead of four (T1). The random
+                      order of the seed antibodies is the same for every T (seed 0);
+                      only the cuts move, to the task sizes 'seed' has with T tasks.
+                      T = 4 is exactly 'seed:random'.
     rehearse:R        'seed:random' with a fraction R of every seed antibody's designs
                       moved to uniformly random tasks (M2). Fixed seed 0: every seed
                       antibody has a fixed random order of its designs and a fixed
@@ -160,17 +164,25 @@ def task_ids(data_dir, stream):
         return split_by_shares(labels, (.35, .25, .35, .05), (.15, .25, .15, .45))
     if name == 'seed':
         group = seed_antibody(df)
-        task = group_tasks(group, df['env'])
         if args == ['rev']:
+            task = group_tasks(group, df['env'])
             return task.max() - task
-        if args == ['random']:
+        if args and args[0] == 'random':
+            T = int(args[1]) if len(args) > 1 else 4
+            assert len(args) <= 2 and T >= 2, stream
+            task = group_tasks(group, df['env'], tasks=T)    # the task sizes of 'seed' with T tasks
             counts = group.value_counts()
+            # One random order of the seed antibodies, fixed by seed 0 and the same
+            # for every T; the list is cut where the running count of examples passes
+            # the cumulative task sizes of 'seed'.
             order = np.random.RandomState(0).permutation(sorted(counts.index))
             mid = counts[order].cumsum() - counts[order] / 2
-            cuts = np.cumsum(np.bincount(task))[:-1]         # the task sizes of 'seed'
+            sizes = np.bincount(task, minlength=T)
+            assert len(sizes) == T and sizes.min() > 0, (stream, sizes)
+            cuts = np.cumsum(sizes)[:-1]
             return group.map(pd.Series(np.searchsorted(cuts, mid.values, side='right'), index=order)).values
         assert not args, stream
-        return task
+        return group_tasks(group, df['env'])
     if name == 'rehearse':
         r = float(args[0])
         assert 0 <= r <= 1 and len(args) == 1, stream

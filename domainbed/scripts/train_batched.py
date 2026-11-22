@@ -1039,7 +1039,9 @@ def build_jobs(spec, data_dir):
         n_tasks = seqmnist.N_TASKS
     else:
         n_tasks = 4 if stream == 'rounds' else len(streams.task_order(data_dir, stream)[1])
-    envs = spec.get('envs', [0, 1, 2, 3])
+    # Leave one task out: by default every task of the stream, not the four of
+    # 'rounds' (T1; streams with T != 4 tasks exist since seed:random:T).
+    envs = spec.get('envs', list(range(n_tasks)))
     for alg, env, seed in itertools.product(spec['algorithms'], envs, spec.get('seeds', [0, 1, 2])):
         tag = spec.get('tag')
         out = Path(spec.get('output_root', 'outputs/sweep')) / (alg + (f"__{tag}" if tag else "")) \
