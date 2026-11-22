@@ -230,7 +230,7 @@ Binder rate of the held-out task, and of the three training tasks in training or
 | skew:0.9 | 61.60 ± 0.55 | 62.87 ± 0.31 | 62.90 ± 0.41 | 57.42 ± 0.51 | 62.84 ± 0.39 | 51.18 ± 0.43 | 53.10 ± 0.38 | 50.24 ± 0.59 | 39.66 ± 0.73 | 52.40 ± 0.43 | 0.363 ± 0.004 | 4.114 ± 0.066 | 5.797 ± 0.153 |
 | skew:0.95 | 59.94 ± 0.42 | 62.29 ± 0.55 | 60.10 ± 0.43 | 52.57 ± 0.32 | 61.62 ± 0.57 | 47.29 ± 0.74 | 50.04 ± 0.69 | 44.03 ± 0.56 | 29.44 ± 0.24 | 47.22 ± 0.68 | 0.668 ± 0.008 | 5.694 ± 0.066 | 8.778 ± 0.266 |
 | aglen | 68.13 ± 0.37 | 68.37 ± 0.38 | 66.02 ± 0.62 | 68.00 ± 0.44 | 65.53 ± 0.35 | 47.38 ± 0.35 | 47.39 ± 0.41 | 47.62 ± 0.41 | 47.53 ± 0.33 | 48.19 ± 0.32 | 0.002 ± 0.000 | 0.003 ± 0.001 | 0.069 ± 0.019 |
-| rounds | 66.87 ± 0.50 | 66.28 ± 0.75 | 66.36 ± 0.33 | 66.54 ± 0.56 | 66.60 ± 0.48 | 65.82 ± 0.21 | — | — | 65.87 ± 0.24 | 64.11 ± 0.39 | 0.020 ± 0.002 | — | — |
+| rounds | 66.87 ± 0.50 | 66.28 ± 0.75 | 66.36 ± 0.33 | 66.54 ± 0.56 | 66.60 ± 0.48 | 65.82 ± 0.21 | 65.64 ± 0.26 | 65.07 ± 0.23 | 65.87 ± 0.24 | 64.11 ± 0.39 | 0.020 ± 0.002 | 0.083 ± 0.014 | 0.416 ± 0.093 |
 
 ### F1-2. Paired differences: old next to new
 
@@ -271,12 +271,12 @@ Binder rate of the held-out task, and of the three training tasks in training or
 | aglen | PDCL − Fine-tuning | +0.13 ± 0.18 | -0.15 ± 0.13 | **+0.23 ± 0.08** | null in both |
 | aglen | PDCL oracle − ER w=1 | **+2.84 ± 0.28** | **-0.80 ± 0.26** | **+2.07 ± 0.35** | REVERSES |
 | aglen | PDCL − ER w=1 | **+2.60 ± 0.33** | **-0.81 ± 0.16** | **+2.06 ± 0.42** | REVERSES |
-| rounds | PDCL oracle − PDCL | -0.59 ± 0.55 | — | — | — |
-| rounds | PDCL split − PDCL | -0.52 ± 0.35 | — | — | — |
-| rounds | PDCL oracle − Fine-tuning | -0.27 ± 0.57 | — | — | — |
-| rounds | PDCL split − Fine-tuning | -0.19 ± 0.49 | — | — | — |
+| rounds | PDCL oracle − PDCL | -0.59 ± 0.55 | -0.17 ± 0.24 | +0.07 ± 0.24 | null in both |
+| rounds | PDCL split − PDCL | -0.52 ± 0.35 | **-0.75 ± 0.35** | -0.17 ± 0.22 | null before, real now |
+| rounds | PDCL oracle − Fine-tuning | -0.27 ± 0.57 | -0.22 ± 0.29 | +0.28 ± 0.30 | null in both |
+| rounds | PDCL split − Fine-tuning | -0.19 ± 0.49 | **-0.80 ± 0.39** | +0.04 ± 0.26 | null before, real now |
 | rounds | PDCL − Fine-tuning | +0.33 ± 0.28 | -0.05 ± 0.13 | +0.21 ± 0.12 | null in both |
-| rounds | PDCL oracle − ER w=1 | -0.33 ± 0.45 | — | — | — |
+| rounds | PDCL oracle − ER w=1 | -0.33 ± 0.45 | **+1.53 ± 0.31** | +0.32 ± 0.22 | null before, real now |
 | rounds | PDCL − ER w=1 | +0.27 ± 0.40 | **+1.71 ± 0.37** | +0.25 ± 0.38 | null before, real now |
 
 ### F1-3. Method minus ER at the split-seed best of four fixed weights (0.03, 0.3, 1, 3)
@@ -301,8 +301,8 @@ New numbers exist where the E2 block ran the weights (`rounds`, `aglen`, `skew:0
 | aglen | PDCL oracle | **+1.15 ± 0.19** | 0.03 / 0.03 | **-0.74 ± 0.22** | 3 / 1 | REVERSES |
 | aglen | PDCL split | **-1.20 ± 0.44** | 0.03 / 0.03 | **-0.51 ± 0.24** | 3 / 1 | holds |
 | rounds | PDCL | +0.20 ± 0.31 | 0.3 / 0.03 | -0.02 ± 0.15 | 0.03 / 0.03 | null in both |
-| rounds | PDCL oracle | -0.39 ± 0.56 | 0.3 / 0.03 | — | — | — |
-| rounds | PDCL split | -0.31 ± 0.32 | 0.3 / 0.03 | — | — | — |
+| rounds | PDCL oracle | -0.39 ± 0.56 | 0.3 / 0.03 | -0.19 ± 0.26 | 0.03 / 0.03 | null in both |
+| rounds | PDCL split | -0.31 ± 0.32 | 0.3 / 0.03 | **-0.77 ± 0.36** | 0.03 / 0.03 | null before, real now |
 
 ## E2. Fixed replay weights
 
@@ -378,7 +378,7 @@ New numbers exist where the E2 block ran the weights (`rounds`, `aglen`, `skew:0
 
 **(c)** ER is above PDCL on held-out tasks where forgetting is real (streams on which ER − FT is real and positive in E1's final accuracy; set fixed before the runs): **failed** (1 of 3 streams real and positive). ER − PDCL, held-out: `agrate` **-1.52 ± 0.70**; old **+4.66 ± 0.48**; `skew:0.9` **+1.22 ± 0.47** (E2's own runs, not new); old **+1.37 ± 0.39**; `skew:0.95` -0.07 ± 0.41; old **+1.46 ± 0.31**.
 
-**(d)** The oracle's gain over default PDCL is smaller than in final accuracy and may be a null: — (smaller on 0 of 2 streams where the old gain was real; a null on 0 of them). Oracle − PDCL: `skew:0.7` -0.26 ± 0.52 → +0.39 ± 0.38; `skew:0.8` +1.04 ± 0.53 → **+2.81 ± 0.39**; `skew:0.9` **+1.27 ± 0.44** → **+1.92 ± 0.49**; `skew:0.95` **+2.35 ± 0.42** → **+2.74 ± 0.48**; `aglen` +0.24 ± 0.24 → +0.01 ± 0.17.
+**(d)** The oracle's gain over default PDCL is smaller than in final accuracy and may be a null: **failed** (smaller on 0 of 2 streams where the old gain was real; a null on 0 of them). Oracle − PDCL: `skew:0.7` -0.26 ± 0.52 → +0.39 ± 0.38; `skew:0.8` +1.04 ± 0.53 → **+2.81 ± 0.39**; `skew:0.9` **+1.27 ± 0.44** → **+1.92 ± 0.49**; `skew:0.95` **+2.35 ± 0.42** → **+2.74 ± 0.48**; `aglen` +0.24 ± 0.24 → +0.01 ± 0.17; `rounds` -0.59 ± 0.55 → -0.17 ± 0.24.
 
 ## Old results by what happens to them
 
@@ -396,12 +396,12 @@ New numbers exist where the E2 block ran the weights (`rounds`, `aglen`, `skew:0
 - Holds: aglen, memory full: PDCL − ER (**-1.07 ± 0.33** → **-0.49 ± 0.22**).
 - Null before, real now: aglen, memory 1000: ER − FT (-0.65 ± 0.52 → **+0.81 ± 0.23**); aglen, memory 1000: PDCL − ER (+0.76 ± 0.39 → **-1.01 ± 0.25**); aglen, memory 3000: ER − FT (+0.05 ± 0.48 → **+0.31 ± 0.15**); aglen, memory 3000: PDCL − FT (+0.25 ± 0.18 → **-0.24 ± 0.10**); aglen, memory 3000: PDCL − ER (+0.20 ± 0.41 → **-0.55 ± 0.17**); rounds, memory 200: ER − FT (+0.15 ± 0.42 → **-1.76 ± 0.40**); rounds, memory 200: PDCL − ER (+0.41 ± 0.28 → **+1.71 ± 0.37**).
 
-**F1** (47 comparisons): holds 15, weakens to a null 5, reverses 5, null in both 10, null before and real now 12.
+**F1** (54 comparisons): holds 15, weakens to a null 5, reverses 5, null in both 13, null before and real now 16.
 
 - Reverses: skew:0.9: PDCL split − PDCL (**+1.30 ± 0.40** → **-0.94 ± 0.39**); aglen: PDCL oracle − ER w=1 (**+2.84 ± 0.28** → **-0.80 ± 0.26**); aglen: PDCL − ER w=1 (**+2.60 ± 0.33** → **-0.81 ± 0.16**); aglen: PDCL − split-seed best weight (**+0.91 ± 0.28** → **-0.75 ± 0.14**); aglen: PDCL oracle − split-seed best weight (**+1.15 ± 0.19** → **-0.74 ± 0.22**).
 - Weakens to a null: skew:0.7: PDCL split − PDCL (**-0.60 ± 0.23** → +0.02 ± 0.53); skew:0.95: PDCL − ER w=1 (**-1.67 ± 0.35** → +0.07 ± 0.41); aglen: PDCL split − PDCL (**-2.11 ± 0.46** → +0.24 ± 0.23); aglen: PDCL split − Fine-tuning (**-1.98 ± 0.56** → +0.10 ± 0.22); skew:0.95: PDCL − split-seed best weight (**-1.52 ± 0.34** → +0.36 ± 0.51).
 - Holds: skew:0.8: PDCL − ER w=1 (**-1.21 ± 0.46** → **-0.97 ± 0.42**); skew:0.9: PDCL oracle − PDCL (**+1.27 ± 0.44** → **+1.92 ± 0.49**); skew:0.9: PDCL oracle − Fine-tuning (**+5.45 ± 0.47** → **+13.45 ± 0.71**); skew:0.9: PDCL split − Fine-tuning (**+5.48 ± 0.40** → **+10.58 ± 1.03**); skew:0.9: PDCL − Fine-tuning (**+4.18 ± 0.31** → **+11.52 ± 0.82**); skew:0.9: PDCL − ER w=1 (**-1.24 ± 0.45** → **-1.22 ± 0.47**); skew:0.95: PDCL oracle − PDCL (**+2.35 ± 0.42** → **+2.74 ± 0.48**); skew:0.95: PDCL oracle − Fine-tuning (**+9.72 ± 0.61** → **+20.59 ± 0.63**); skew:0.95: PDCL split − Fine-tuning (**+7.53 ± 0.34** → **+14.58 ± 0.56**); skew:0.95: PDCL − Fine-tuning (**+7.37 ± 0.39** → **+17.85 ± 0.71**); skew:0.95: PDCL oracle − ER w=1 (**+0.67 ± 0.32** → **+2.82 ± 0.60**); skew:0.8: PDCL − split-seed best weight (**-1.06 ± 0.45** → **-1.39 ± 0.43**); skew:0.95: PDCL oracle − split-seed best weight (**+0.82 ± 0.33** → **+3.10 ± 0.77**); skew:0.95: PDCL split − split-seed best weight (**-1.37 ± 0.33** → **-2.91 ± 0.71**); aglen: PDCL split − split-seed best weight (**-1.20 ± 0.44** → **-0.51 ± 0.24**).
-- Null before, real now: skew:0.7: PDCL oracle − Fine-tuning (+0.02 ± 0.59 → **+1.33 ± 0.32**); skew:0.7: PDCL − Fine-tuning (+0.28 ± 0.20 → **+0.94 ± 0.21**); skew:0.7: PDCL oracle − ER w=1 (+0.23 ± 0.16 → **+1.02 ± 0.35**); skew:0.8: PDCL oracle − PDCL (+1.04 ± 0.53 → **+2.81 ± 0.39**); skew:0.8: PDCL split − PDCL (+0.31 ± 0.53 → **+1.15 ± 0.32**); skew:0.8: PDCL oracle − Fine-tuning (+1.03 ± 0.54 → **+6.71 ± 0.54**); skew:0.8: PDCL split − Fine-tuning (+0.30 ± 0.53 → **+5.05 ± 0.48**); skew:0.8: PDCL − Fine-tuning (-0.01 ± 0.45 → **+3.90 ± 0.52**); skew:0.8: PDCL oracle − ER w=1 (-0.17 ± 0.15 → **+1.84 ± 0.50**); skew:0.95: PDCL split − PDCL (+0.16 ± 0.33 → **-3.26 ± 0.54**); rounds: PDCL − ER w=1 (+0.27 ± 0.40 → **+1.71 ± 0.37**); skew:0.8: PDCL oracle − split-seed best weight (-0.02 ± 0.18 → **+1.42 ± 0.44**).
+- Null before, real now: skew:0.7: PDCL oracle − Fine-tuning (+0.02 ± 0.59 → **+1.33 ± 0.32**); skew:0.7: PDCL − Fine-tuning (+0.28 ± 0.20 → **+0.94 ± 0.21**); skew:0.7: PDCL oracle − ER w=1 (+0.23 ± 0.16 → **+1.02 ± 0.35**); skew:0.8: PDCL oracle − PDCL (+1.04 ± 0.53 → **+2.81 ± 0.39**); skew:0.8: PDCL split − PDCL (+0.31 ± 0.53 → **+1.15 ± 0.32**); skew:0.8: PDCL oracle − Fine-tuning (+1.03 ± 0.54 → **+6.71 ± 0.54**); skew:0.8: PDCL split − Fine-tuning (+0.30 ± 0.53 → **+5.05 ± 0.48**); skew:0.8: PDCL − Fine-tuning (-0.01 ± 0.45 → **+3.90 ± 0.52**); skew:0.8: PDCL oracle − ER w=1 (-0.17 ± 0.15 → **+1.84 ± 0.50**); skew:0.95: PDCL split − PDCL (+0.16 ± 0.33 → **-3.26 ± 0.54**); rounds: PDCL split − PDCL (-0.52 ± 0.35 → **-0.75 ± 0.35**); rounds: PDCL split − Fine-tuning (-0.19 ± 0.49 → **-0.80 ± 0.39**); rounds: PDCL oracle − ER w=1 (-0.33 ± 0.45 → **+1.53 ± 0.31**); rounds: PDCL − ER w=1 (+0.27 ± 0.40 → **+1.71 ± 0.37**); skew:0.8: PDCL oracle − split-seed best weight (-0.02 ± 0.18 → **+1.42 ± 0.44**); rounds: PDCL split − split-seed best weight (-0.31 ± 0.32 → **-0.77 ± 0.36**).
 
 **E2** (70 comparisons): holds 16, weakens to a null 9, reverses 8, null in both 21, null before and real now 16.
 
@@ -451,6 +451,8 @@ New numbers exist where the E2 block ran the weights (`rounds`, `aglen`, `skew:0
 | rounds | PDCL_RS__buf1000 | a2 | 40 | 10 | 4 |
 | rounds | PDCL_RS__buf3000 | a2 | 40 | 10 | 4 |
 | rounds | PDCL_RS__full | a2 | 40 | 10 | 4 |
+| rounds | PDCL_RS__split_buf200 | a2 | 40 | 10 | 4 |
+| rounds | PDCL_RS__val_buf200 | a2 | 40 | 10 | 4 |
 | skew:0.6 | ER | a2 | 40 | 10 | 4 |
 | skew:0.6 | ERM | a2 | 40 | 10 | 4 |
 | skew:0.6 | ER__w0.01 | a2 | 40 | 10 | 4 |
