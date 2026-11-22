@@ -1,0 +1,43 @@
+[
+ {
+  "trained_on_rounds": [
+   0
+  ],
+  "steps": 1000,
+  "train_examples": 2122,
+  "final_train_loss": 0.5802004337310791,
+  "val_acc_trained_rounds": 0.690566037735849,
+  "pool_n": 7954,
+  "pool_binder_rate": 0.5197384963540357,
+  "pool_acc": 0.6718632134774956,
+  "pool_auc": 0.7382010881541653,
+  "pool_predicted_binder_share": 0.4810158410862459,
+  "pool_mean_score": 0.5077514427140538,
+  "round_chosen": 1,
+  "chosen_n": 2652,
+  "chosen_binder_rate": 0.7537707390648567,
+  "chosen_min_score": 0.6359523669224509,
+  "left_binder_rate": 0.4026782346284421
+ },
+ {
+  "trained_on_rounds": [
+   0,
+   1
+  ],
+  "steps": 2000,
+  "train_examples": 4244,
+  "final_train_loss": 0.3566255271434784,
+  "val_acc_trained_rounds": 0.7396226415094339,
+  "pool_n": 5302,
+  "pool_binder_rate": 0.4026782346284421,
+  "pool_acc": 0.6229724632214259,
+  "pool_auc": 0.6618184157614865,
+  "pool_predicted_binder_share": 0.18709920784609582,
+  "pool_mean_score": 0.3232913064120366,
+  "round_chosen": 2,
+  "chosen_n": 2651,
+  "chosen_binder_rate": 0.5152772538664655,
+  "chosen_min_score": 0.3173103899904249,
+  "left_binder_rate": 0.2900792153904187
+ }
+]
