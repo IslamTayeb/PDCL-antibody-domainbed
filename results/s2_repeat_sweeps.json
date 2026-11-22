@@ -1,0 +1,4 @@
+[
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/s2_repeat/seed", "algorithms": ["ER"], "tag": "w1_buf200", "hparams": {"replay_weight": 1, "buffer_size": 200}},
+ {"seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [-1], "steps": 4000, "checkpoint_freq": 250, "stream": "seed", "output_root": "outputs/s2_repeat/seed", "algorithms": ["PDCL_RS"], "tag": "memory_buf200", "hparams": {"dual_source": "memory", "buffer_size": 200}}
+]

@@ -233,6 +233,15 @@ def tables(df, curves, name):
         ['Difference', 'Stored loss', 'Validation loss', 'Stored accuracy (points)', 'Validation − stored loss'], rows))
     c = curves[curves['group'] == df['group'].iloc[0]]
     steps = [1250, 2000, 2250, 3000, 3250, 3500, 3750, 3999]
+    at_end = c[c['step'] == c['step'].max()]
+    task = lambda m, key, k, scale=1: ms(scale * at_end[at_end['method'] == m].set_index('seed')[f'{key}_{k}'].sort_index())
+    out.append('By earlier task at the last step (stored examples unmasked; validation accuracy from the per-run '
+               'table):\n\n' + md(
+        ['Arm'] + [f'Stored accuracy, task {k} (%)' for k in range(T - 1)]
+        + [f'Stored loss, task {k}' for k in range(T - 1)] + [f'Validation accuracy, task {k} (%)' for k in range(T)],
+        [[LABEL[m]] + [pm(task(m, 'mem_acc', k, 100), digits=1) for k in range(T - 1)]
+         + [pm(task(m, 'mem_loss', k), digits=3) for k in range(T - 1)]
+         + [pm(stat(df, m, f'acc_{k}'), digits=1) for k in range(T)] for m in mem_arms[:6]]))
 
     def curve(m, key):
         d = c[c['method'] == m]
@@ -276,7 +285,8 @@ def tables(df, curves, name):
 def predictions(S):
     a, s = S['aglen'], S['skew0.9']
     held = lambda ok: 'held' if ok else '**failed**'
-    half = lambda r: held(r[0] < 0.5) + (' (the interval includes 0.5)' if r[1] < 0.5 <= r[2] else '')
+    half = lambda r: held(r[0] < 0.5) + (' (the interval includes 0.5)' if r[1] < 0.5 <= r[2] else '') \
+        + (', but not as a partial effect: the share is negative, masking made it worse' if r[2] < 0 else '')
     rows = []
     for m in MASKS:
         v = a['er'][m]
