@@ -63,6 +63,7 @@ from domainbed.scripts.stream_analysis import run_row
 from domainbed.scripts.v3_analysis import HALVES, pick
 
 ROOT = Path('outputs/s2')
+REPEAT = Path('outputs/s2_repeat')    # 20 runs repeated alone, for the cross-check only
 GROUP = 'seed'
 MEMORY = ['200', '1000', '3000', 'full']
 FINITE = MEMORY[:3]
@@ -224,7 +225,7 @@ def tables(df):
     add = lambda title, header, rows, note='': T.append(
         f'### T{sum(t.startswith("###") for t in T) + 1}. {title}\n\n' + md(header, rows) + note)
     head = [LABEL[m] for m in MEMORY]
-    over = lambda fn, m: [fn(mem) if m in arms(mem) or m == STAR else '—' for mem in MEMORY]
+    over = lambda fn, m: [fn(mem) if m in arms(mem) or m in (STAR, JOINT, FT) else '—' for mem in MEMORY]
     wname = lambda m: f'{float(m[5:]):g}'
 
     n = df.groupby(['method', 'memory']).size()
@@ -284,6 +285,12 @@ def tables(df):
     rows.append([f'Joint − {DEFAULT}'] + [spm(*diff(df, JOINT, DEFAULT, mem)) for mem in MEMORY])
     add('PDCL against ER, and the PDCL arms against each other (final accuracy, points, paired)',
         ['Difference'] + head, rows)
+
+    add('Default PDCL (no weight to tune) minus ER at every fixed weight (final accuracy, points, paired)',
+        ['Difference'] + head,
+        [[f'{DEFAULT} − {m}'] + [spm(*diff(df, DEFAULT, m, mem)) for mem in MEMORY] for m in ER]
+        + [['Rank of PDCL among the six weights and itself (1 = best mean)']
+           + [str(1 + sum(stat(df, m, mem)[0] > stat(df, DEFAULT, mem)[0] for m in ER)) for mem in MEMORY]])
 
     rows = []
     for a, b in zip(MEMORY[:-1], MEMORY[1:]):
@@ -386,8 +393,13 @@ def tables(df):
               + '; at ER*: ' + ', '.join(f'{LABEL[mem]}: {spm(*es[mem])}' for mem in MEMORY)])
     add('Registered predictions (findings.md, section 0g, S2)', ['#', 'Prediction', 'Outcome', 'Numbers'], P)
 
-    # ---- cross-check against A7 -----------------------------------------
+    # ---- cross-check against A7 and the repeat ---------------------------
     a7_path = Path('results/a7_runs.csv')
+    rep = {}
+    for done in sorted(REPEAT.rglob('done')):
+        recs = [json.loads(l) for l in open(done.parent / 'results.jsonl')]
+        rep.setdefault(method_of(recs), []).append(run_row(recs))
+    rep = {k: pd.DataFrame(v).set_index('seed').sort_index() for k, v in rep.items()}
     if a7_path.exists():
         a7 = pd.read_csv(a7_path)
         a7 = a7[a7.group == 'seed']
@@ -395,9 +407,32 @@ def tables(df):
         for old, m, mem in (('ERM', JOINT, ''), ('Finetune', FT, ''), ('ER', 'ER w=1', '200'), ('PDCL_RS', DEFAULT, '200')):
             for value in ('final_acc', 'forgetting'):
                 a, b = seeds(df, m, mem, value), a7[a7.method == old].set_index('seed')[value].sort_index()
-                rows.append([m, value, pm(*ms(a)), pm(*ms(b)), spm(*ms(a - b)), f'{(a - b).abs().max():.2f}'])
-        add('Cross-check: the four arms A7 also ran (same seeds and settings; batches composed differently)',
-            ['Method', 'Value', 'S2', 'A7', 'S2 − A7 (paired)', 'max abs difference'], rows)
+                r = [m, value, pm(*ms(a)), pm(*ms(b)), spm(*ms(a - b)), f'{(a - b).abs().max():.2f}']
+                if (m, mem) in rep:
+                    c = rep[m, mem][value]
+                    r += [pm(*ms(c)), spm(*ms(a - c)), spm(*ms(c - b))]
+                else:
+                    r += ['—', '—', '—']
+                rows.append(r)
+        add('Cross-check: the four arms A7 also ran, and a third run of the two memory arms '
+            '(`results/s2_repeat_sweeps.json`: the same 20 runs trained alone in one batch). Same seeds and '
+            'settings; only the composition of the training batch, and with it the random draws of replayed '
+            'examples, differs',
+            ['Method', 'Value', 'S2', 'A7', 'S2 − A7 (paired)', 'max abs difference', 'Repeat', 'S2 − repeat',
+             'Repeat − A7'], rows)
+        if rep:
+            ft = seeds(df, FT, '')
+            rows = [[name] + [spm(*ms(src[m] - ft)) for m in ('ER w=1', DEFAULT)]
+                    for name, src in (('S2', {m: seeds(df, m, '200') for m in ('ER w=1', DEFAULT)}),
+                                      ('A7', {'ER w=1': a7[a7.method == 'ER'].set_index('seed').final_acc.sort_index(),
+                                              DEFAULT: a7[a7.method == 'PDCL_RS'].set_index('seed').final_acc.sort_index()}),
+                                      ('Repeat', {m: rep[m, '200'].final_acc for m in ('ER w=1', DEFAULT)}))]
+            pooled = {m: (seeds(df, m, '200') + rep[m, '200'].final_acc
+                          + a7[a7.method == o].set_index('seed').final_acc.sort_index()) / 3
+                      for m, o in (('ER w=1', 'ER'), (DEFAULT, 'PDCL_RS'))}
+            rows.append(['Mean of the three runs per seed'] + [spm(*ms(pooled[m] - ft)) for m in ('ER w=1', DEFAULT)])
+            add('Memory 200: method minus fine-tuning in each of the three replicates (points, paired by seed)',
+                ['Replicate', 'ER w=1 − FT', 'PDCL − FT'], rows)
     return '\n'.join(T)
 
 
