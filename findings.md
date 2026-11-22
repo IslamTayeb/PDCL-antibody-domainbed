@@ -65,7 +65,8 @@ everything: from a memory of about 600 on the skewed streams PDCL's duals no lon
 vanish and it is level with tuned replay, the oracle stops helping, and held-out
 constraints help only on `agrate` (A5, P1). PDCL does not beat replay that is tuned,
 given more memory or trained longer; its memory allocation at the default setting is a
-null; and sample-level selection by the paper's own rule is a null in 13 of 16 cells and
+null at every stream length from two to sixteen tasks, where its deficit against
+replay in fact grows (T1); and sample-level selection by the paper's own rule is a null in 13 of 16 cells and
 slightly negative on average (V2). On the paper's own MNIST benchmark our PDCL works
 (V1), so none of this comes from a broken implementation.
 
@@ -259,6 +260,20 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   and ER is worse than fine-tuning on `aglen` and `seed`; the gains are small outside
   `agrate`, mostly vanish in sign accuracy, and the regression model is weak (joint sign
   accuracy about 60%, against 70% for the classifier).
+- **A longer stream makes the problem harder but changes none of the conclusions**
+  (T1). `seed:random` cut into T = 2, 4, 8 and 16 tasks of equal size (same 10,606
+  examples, no seed antibody split across tasks, binder-rate swing 0.004 to 0.085,
+  which is sampling noise): fine-tuning forgets 10.9, 14.7, 16.8 and 17.8 points, and
+  joint − fine-tuning grows from +2.20 ± 0.35 to +5.35 ± 0.99 (T1's "±" is two standard
+  errors, the pass criterion itself). Replay with a small memory does not degrade on a
+  long stream: ER − fine-tuning at memory 200 is +0.24 to +1.12 at every T and nowhere
+  negative, so the prediction built on R1 and A5 failed. PDCL is never below
+  fine-tuning (real and positive in 7 of 8 cells) but its deficit against ER *grows*
+  with T (−0.97 ± 0.96 from T = 2 to T = 16 at memory 200, real), the opposite of what
+  I predicted. The mechanism is measured, not inferred: smaller tasks are fitted
+  better, so ε falls 0.55 → 0.07 and the loss on the stored examples 0.54 → 0.04 while
+  the validation loss of those same tasks climbs 0.67 → 1.78. A longer stream
+  multiplies constraints that memorisation already satisfies.
 - With a small memory the benchmark is therefore at the easy end. It is not at the easy
   end for memory in general: replaying 1,000 stored examples gains +2.0 ± 0.5 on the
   rounds and replaying every earlier example +3.9 ± 0.5, which reaches joint training
@@ -322,6 +337,14 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   variables rank streams by retention cost (rank correlation 0.84 on stream means) but
   not tasks within a stream (0.23); these two correlations are the E3 thread's and were
   not recomputed by me.
+- **Allocation is still a null at every stream length** (T1, prediction failed). On
+  `seed:random` with 2, 4, 8 and 16 tasks, default alpha minus alpha 0 is within two
+  standard errors in all sixteen cells (eight in final accuracy, −0.43 to +0.31, and
+  eight in forgetting), at memory 200 and 1,000 — although the mechanism is alive and
+  lopsided there: the largest dual takes 0.30 to 0.70 of the partition against a
+  uniform 0.067 at T = 16. This was the prediction that would have given PDCL's third
+  claim a working setting. In the same cells PDCL forgets 2.0 to 4.6 points *more* than
+  ER, with a correspondingly higher accuracy on the task just learned.
 - **Sample-level selection by the paper's rule is a null** (V2). With per-example levels
   10% above the task's, duals only for stored examples, and the dual-proportional draw
   when a task's share is cut, selection minus random is within two standard errors in 13
@@ -554,6 +577,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | P2 | The model-chosen stream's binder rate falls from round 1 to 3, swing at least 0.40 | Held (0.75, 0.52, 0.29; swing 0.46) |
 | P2 | ER and PDCL gain over fine-tuning | ER **failed** (−0.1 ± 0.4, a null); PDCL held (+0.5 ± 0.2) |
 | P2 | Balanced fine-tuning recovers at least half of ER's gain | **Not testable** (no ER gain); balanced is −1.4 ± 0.4 below fine-tuning |
+| T1 (a) | Fine-tuning's forgetting grows with T | Held (10.9, 14.7, 16.8, 17.8; T = 16 minus T = 2 is +6.94 ± 1.56) |
+| T1 (b) | joint − fine-tuning grows with T | Held (+2.20 ± 0.35 to +5.35 ± 0.99; the difference +3.15 ± 0.89, nearly all of it between T = 2 and 4) |
+| T1 (c) | ER − fine-tuning at memory 200 falls with T and is negative at T = 16 | **Failed, reversed**: slope +0.79 ± 1.26, and +1.03 ± 1.00 at T = 16, real and positive |
+| T1 (d) | PDCL − fine-tuning at or above zero at every T; PDCL − ER rises with T | First half held (positive and real in 7 of 8 cells, negative in none); second half **failed, reversed** (−0.97 ± 0.96 at memory 200, real; −0.33 ± 1.21 at 1,000) |
+| T1 (e) | Allocation real at T = 8 or 16 at memory 200 | **Null** in all 16 cells (−0.43 to +0.31 in final accuracy); PDCL's third claim is a null at every stream length tried |
 | P2 | Registered after measuring the stream: fine-tuning forgets 8 to 18 points; ER +1.5 to +4; PDCL below ER; balanced +1 to +3.5 | All four **failed** (forgets 2.2; ER null; PDCL − ER +0.6 ± 0.4; balanced −1.4) |
 
 ## 7. Proposed story and figures for the paper
@@ -646,7 +674,11 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
   arm more than the registration allows, and its trainer was edited during the
   campaign (the continual runs are single-hash; the search arms mix hashes, with
   per-hash means within seed noise).
-- Not yet in: T1 (number of tasks).
+- T1 varies the number of tasks on one stream only (`seed:random`), keeping the total
+  data fixed, so a longer stream also means smaller tasks and more total training
+  (16,000 steps at T = 16 against 2,000 at T = 2); it does not separate stream length
+  from task size. Its "±" is two standard errors throughout, unlike the rest of this
+  file.
 - The oracle in F1 uses validation data during training. It shows what honest
   measurement would buy; it is not a method.
 
@@ -765,7 +797,14 @@ failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
   seen than on unseen seed antibodies (M1), so absolute accuracies here are optimistic
   about new antibodies; this does not account for the paper's over-training finding
   (M4).
-- "Allocation is a null" is limited to the default setting (A1).
+- "Allocation is a null" is limited to the default setting (A1). It now also covers stream
+  lengths of 2, 4, 8 and 16 tasks at two memory sizes, sixteen cells with nothing real
+  in either direction (T1).
+- "Replay with a small memory degrades as the stream lengthens" is refuted before it
+  was ever claimed: at sixteen tasks ER at memory 200 still keeps about a point of
+  final accuracy and three points of retention over fine-tuning (T1, prediction (c)
+  failed, reversed). What does grow with stream length is PDCL's deficit against
+  replay.
 - The safety count is 2 below fine-tuning of 103 (157 with later experiments), not of
   101 (A1).
 - "Replay with a small memory hurts on new-antigen streams and PDCL avoids it" and
@@ -1413,10 +1452,38 @@ with alpha 0 beyond two standard errors at T = 8 or T = 16 at memory 200. Predic
 (e) is the one that would give PDCL's third claim a setting where it works; if it fails
 at both T, the claim is a null on this data at every stream length we tried.
 
+## 0l. Constraints measured off the memory on a long stream: design T2, fixed before any of its runs
+
+Written on 2026-11-22 after T1 was read; no run of T2 existed. Ten seeds, rules as in
+0e. Started on my own initiative to keep the GPUs busy.
+
+T1 says why PDCL goes slack as a stream lengthens: smaller tasks are fitted better, so
+the constraint level ε falls to 0.07 and the loss on the stored examples to 0.04 while
+those tasks' validation loss climbs to 1.78. The constraints are measured on data the
+model has memorised, and a longer stream only multiplies such constraints. F1 and P1
+tested the remedy (measure the constraints on data held out of training) on the
+constructed skew streams and `agrate`, where it helped only on `agrate`. It has never
+been tested where the slackness is most extreme and the forgetting is natural.
+
+**T2.** Streams `seed:random:4` and `seed:random:16`; memory 200 and 1,000; 1,000 steps
+per task; ten seeds. Arms: `Finetune`, `ER` (weight 1), `PDCL_RS` at the default
+(`dual_source: memory`), `PDCL_RS` with `dual_source: split` (a part of the training
+data held out of the gradient, the honest variant of F1), and `PDCL_RS` with
+`dual_source: val` (the oracle, which reads validation data and is not a method).
+*Predictions.* (a) The default's ε and loss on stored examples fall from T = 4 to
+T = 16 as T1 found, while the split variant's ε falls by less than half as much.
+(b) The split variant's final duals are at least three times the default's at T = 16.
+(c) The split variant beats default PDCL at T = 16 and memory 200 beyond two standard
+errors. (d) It closes at least half of PDCL's deficit against ER at T = 16 at both
+memory sizes. (e) The oracle is at or above the split variant in every cell, and
+neither is below fine-tuning in any cell. If (c) and (d) both fail, then PDCL's failure
+to beat replay on a long stream is not caused by its constraints being measured on
+memorised data, and I have no account of it.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
 2. PDCL's merit is restraint, in retention: across 157 settings it is below fine-tuning in 2, fewer than chance gives, while replay with a small memory loses 2 to 2.5 points of final accuracy on new-antigen streams and no fixed replay weight is safe everywhere; on the paper's metric (a held-out task) this shows on the real rounds, where replay is 1.8 below fine-tuning and PDCL equals it, but reverses or vanishes on new-antigen streams, where every method is below 50%; on the paper's own MNIST benchmark our PDCL works, so none of this is a broken implementation.
-3. PDCL's limit: it does not beat replay that is tuned, given a larger memory or trained longer, and at memory 200 it ends 1 to 2 points below tuned replay where forgetting is strongest; on the seed-antibody stream memory size decides (tuned replay closes 30% of the gap at memory 200 and all of it with full memory, PDCL 22% and 85%), and PDCL's one advantage there is that it never costs accuracy on the newest task; allocation at the default setting is a null, and sample-level selection by the paper's own rule is a null in 13 of 16 cells, slightly negative on average.
+3. PDCL's limit: it does not beat replay that is tuned, given a larger memory or trained longer, and at memory 200 it ends 1 to 2 points below tuned replay where forgetting is strongest; on the seed-antibody stream memory size decides (tuned replay closes 30% of the gap at memory 200 and all of it with full memory, PDCL 22% and 85%), and PDCL's one advantage there is that it never costs accuracy on the newest task; allocation at the default setting is a null at every stream length from two to sixteen tasks, and sample-level selection by the paper's own rule is a null in 13 of 16 cells, slightly negative on average.
 4. Memorisation explains the small-memory retention picture and input-tied shift, not everything: a 200-example memory is memorised, so replaying it hurts and PDCL's constraints look satisfied, and an oracle on unseen data closes the gap (also on the paper's metric); but from a memory of about 600 on the skewed streams PDCL is level with tuned replay, the oracle stops helping, held-out constraints help only on `agrate`, and on the paper's metric a larger memory brings no gain over fine-tuning on any natural stream.
 5. Where only the label balance shifts, a class-balanced loss with no memory beats both methods, so memory is needed only when the shift is tied to the inputs or the memory is large enough to stand for the past; regularising a small memory does not help (smaller replay batches, weight decay and masking all failed); and all accuracies here are measured on a validation split that shares seed antibodies with training, about 8 points above accuracy on unseen antibodies.
