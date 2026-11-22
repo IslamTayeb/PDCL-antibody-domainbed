@@ -719,7 +719,14 @@ def run_group(jobs, data, device, code_hash):
                                  mem_idx, -1).sort(2).values
             state['buf_unique'] = ((ranked[:, :, 1:] != ranked[:, :, :-1]).sum(2)
                                    + (ranked[:, :, 0] >= 0)).cpu().numpy()
-            stored = (torch.arange(cap, device=device) < mem_n[:, :, None]).float()
+            if 'split' in source:
+                # Size of the held-back half (logging only; added for P1).
+                ranked = torch.where(torch.arange(src_idx.size(2), device=device) < src_n[:, :, None],
+                                     src_idx, -1).sort(2).values
+                state['held_n'] = src_n.cpu().numpy()
+                state['held_unique'] = ((ranked[:, :, 1:] != ranked[:, :, :-1]).sum(2)
+                                        + (ranked[:, :, 0] >= 0)).cpu().numpy()
+            stored =(torch.arange(cap, device=device) < mem_n[:, :, None]).float()
             mem_acc = ((correct.gather(1, mem_idx.flatten(1)).view(M, D, cap) * stored).sum(2)
                        / stored.sum(2)).cpu().numpy()                # nan for an empty memory
         mem_gb = torch.cuda.max_memory_allocated() / 2 ** 30
@@ -739,6 +746,8 @@ def run_group(jobs, data, device, code_hash):
                     r[f'val_loss_{k}'] = float(loss[j, 2 * job.train_envs[k] + 1])
                     if source[j] == 'split':
                         r[f'held_loss_{k}'] = float(state['held_loss'][j, k])
+                        r[f'held_n_{k}'] = float(state['held_n'][j, k])
+                        r[f'held_unique_{k}'] = float(state['held_unique'][j, k])
                     r[f'mem_acc_{k}'] = float(mem_acc[j, k])
             for e in range(T):
                 r[f'env{e}_in_acc'] = float(acc[j, 2 * e])
