@@ -96,7 +96,8 @@ FT = 'Finetune'
 # the four memory arms, in the order they are reported
 ARMS = [('ER', 'ER (weight 1)'), ('PDCL_RS', 'PDCL (default)'),
         ('PDCL_RS__split', 'PDCL split'), ('PDCL_RS__val', 'PDCL oracle')]
-PER_TASK = ('dual', 'mem_loss', 'held_loss', 'val_loss', 'buf', 'buf_unique', 'eps', 'mem_acc')
+PER_TASK = ('dual', 'mem_loss', 'held_loss', 'val_loss', 'buf', 'buf_unique', 'eps', 'mem_acc',
+            'held_n', 'held_unique', 'replay_loss')
 
 
 def arm(name, mem):
@@ -352,9 +353,9 @@ def report(df):
     w("largest task against a uniform 1/(T-1).")
     w("")
     w("| T | memory | arm | dual | epsilon | loss on replayed | loss on measured |"
-      " validation loss | replayed - validation | largest dual's share | stored per task |"
-      " distinct per task |")
-    w("|---|---|---|---|---|---|---|---|---|---|---|---|")
+      " measured - epsilon | validation loss | replayed - validation |"
+      " largest dual's share | replayed per task | measured per task |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for T in TS:
         for M in MEMS:
             for a, label in ARMS:
@@ -368,11 +369,14 @@ def report(df):
                             'val': 'val_loss_mean'}.get(src)
                 share = m('dual_max_share') if a.startswith('PDCL') else '-'
                 uni = 1.0 / (T - 1)
+                viol = (f"{r[measured].mean() - r['eps_mean'].mean():+.3f}"
+                        if measured and measured in r else '-')
                 w(f"| {T} | {M} | {label} | {m('dual_mean')} | {m('eps_mean')} | "
-                  f"{m('mem_loss_mean')} | {m(measured) if measured else '-'} | "
+                  f"{m('mem_loss_mean')} | {m(measured) if measured else '-'} | {viol} | "
                   f"{m('val_loss_mean')} | {m('mem_loss_minus_val_loss')} | "
                   f"{share}{f' (uniform {uni:.3f})' if a.startswith('PDCL') else ''} | "
-                  f"{m('buf_mean', 1)} | {m('buf_unique_mean', 1)} |")
+                  f"{m('buf_mean', 1)} | "
+                  f"{m('held_n_mean', 1) if src == 'split' else m('buf_mean', 1) if src == 'memory' else 'all'} |")
     w("")
 
     # ---- predictions ------------------------------------------------------
