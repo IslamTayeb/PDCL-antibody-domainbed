@@ -235,7 +235,7 @@ def figure(F, G, L):
     for ax in axes:
         ax.set_xticks(x)
         ax.set_xticklabels(RS)
-        ax.set_xlabel('Share of each seed antibody\'s designs\nmoved to random tasks, R')
+        ax.set_xlabel('Share of designs moved, R')
         pa.top_legend(ax, ncol=1)
     pa.FIG.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.6, w_pad=2.5)
