@@ -111,6 +111,37 @@ def split_keys(n, trial_seed, env_i):
     return keys[n_out:], keys[:n_out]
 
 
+def seed_antibody_codes(data_dir, stream):
+    """The seed antibody of each example, as an integer code, in the row order of
+    load_data for the given stream. The codes do not depend on the stream."""
+    names = streams.seed_antibody(streams.frame(data_dir))
+    codes = np.unique(names.values, return_inverse=True)[1]
+    if stream != 'rounds':
+        codes = codes[streams.task_order(data_dir, stream)[0]]
+    return codes
+
+
+def split_keys_unseen(codes_env, all_codes, trial_seed, env_i):
+    """The split of hparam 'unseen_split' (M1): (train keys, validation-seen keys,
+    validation-unseen keys) of one task.
+
+    Per run seed, HOLDOUT_FRACTION of all seed antibodies of the dataset are held
+    out entirely (the same antibodies on every stream and in every task); a task's
+    examples of those antibodies are its validation-unseen set. The task's other
+    examples are split as in split_keys: HOLDOUT_FRACTION of them, at random, are
+    its validation-seen set, the rest its training split.
+    """
+    uniq = np.unique(all_codes)
+    order = np.random.RandomState(misc.seed_hash('unseen_seed_antibodies', trial_seed)).permutation(uniq)
+    held = order[:int(len(uniq) * HOLDOUT_FRACTION)]
+    is_held = np.isin(codes_env, held)
+    unseen = np.flatnonzero(is_held).tolist()
+    keys = np.flatnonzero(~is_held).tolist()
+    np.random.RandomState(misc.seed_hash(trial_seed, env_i)).shuffle(keys)
+    n_out = int(len(keys) * HOLDOUT_FRACTION)
+    return keys[n_out:], keys[:n_out], unseen
+
+
 # --------------------------------------------------------------------------
 # the network, with a leading run dimension on every parameter
 # --------------------------------------------------------------------------
@@ -365,29 +396,39 @@ def run_group(jobs, data, device, code_hash):
     ar = torch.arange(M, device=device)
 
     # ---- splits ----------------------------------------------------------
+    # hparam 'unseen_split' (default off; M1): 20% of all seed antibodies are held
+    # out of every training split. Each task then has a third part, validation-unseen
+    # (its examples of held-out antibodies), next to train ('in') and validation
+    # ('out', here validation-seen: held-out designs of antibodies that are trained on).
+    unseen = [bool(job.hparams.get('unseen_split', False)) for job in jobs]
+    K = 3 if any(unseen) else 2                         # parts per task
     split_cache = {}
-    def split(seed, e):
-        if (seed, e) not in split_cache:
-            split_cache[seed, e] = (data['splits'][e] if 'splits' in data
-                                    else split_keys(sizes[e], seed, e))
-        return split_cache[seed, e]
+    def split(seed, e, three=False):
+        if (seed, e, three) not in split_cache:
+            if three:
+                lo = int(offsets[e])
+                split_cache[seed, e, three] = split_keys_unseen(
+                    data['seed_ab'][lo:lo + sizes[e]], data['seed_ab'], seed, e)
+            else:
+                split_cache[seed, e, three] = (data['splits'][e] if 'splits' in data
+                                               else split_keys(sizes[e], seed, e))
+        return split_cache[seed, e, three]
 
     in_len = torch.zeros(M, D, dtype=torch.long)
     in_tab = torch.zeros(M, D, max(sizes), dtype=torch.long)
-    part = torch.zeros(M, N, dtype=torch.long)          # 2 * env + (0 in, 1 out)
+    part = torch.zeros(M, N, dtype=torch.long)          # K * env + (0 in, 1 out, 2 unseen)
     for j, job in enumerate(jobs):
         for e in range(T):
-            keys_in, keys_out = split(job.seed, e)
-            part[j, offsets[e] + np.array(keys_in)] = 2 * e
-            part[j, offsets[e] + np.array(keys_out)] = 2 * e + 1
+            for s, keys in enumerate(split(job.seed, e, unseen[j])):
+                part[j, offsets[e] + np.array(keys, dtype=np.int64)] = K * e + s
         for d, e in enumerate(job.train_envs):
-            keys_in = split(job.seed, e)[0]
+            keys_in = split(job.seed, e, unseen[j])[0]
             in_len[j, d] = len(keys_in)
             in_tab[j, d, :len(keys_in)] = torch.as_tensor(keys_in) + int(offsets[e])
     in_tab, part = in_tab.to(device), part.to(device)
-    part_count = torch.zeros(M, 2 * T, device=device).scatter_add_(
+    part_count = torch.zeros(M, K * T, device=device).scatter_add_(
         1, part, torch.ones(M, N, device=device))
-    steps_per_epoch = min(len(split(jobs[0].seed, e)[0]) for e in range(T)) / bs
+    steps_per_epoch = min(len(split(jobs[0].seed, e, unseen[0])[0]) for e in range(T)) / bs
     label = data['y'].argmax(1)
 
     # ---- weights, optimizer, random streams ------------------------------
@@ -448,7 +489,7 @@ def run_group(jobs, data, device, code_hash):
         src_n = torch.zeros(M, D, dtype=torch.long, device=device)
         for j, job in enumerate(jobs):
             for d, e in enumerate(job.train_envs if source[j] == 'val' else []):
-                keys_out = split(job.seed, e)[1]
+                keys_out = split(job.seed, e, unseen[j])[1]
                 src_idx[j, d, :len(keys_out)] = torch.as_tensor(keys_out, device=device) + int(offsets[e])
                 src_n[j, d] = len(keys_out)
         src_gen = torch.Generator(device=device).manual_seed((group_seed + 1) % (2 ** 31))
@@ -696,11 +737,11 @@ def run_group(jobs, data, device, code_hash):
         logits = forward_all(P, data)
         correct = (logits.argmax(2) == label).float()
         ce = -(F.log_softmax(logits, dim=2) * data['y']).sum(2)
-        acc = (torch.zeros(M, 2 * T, device=device).scatter_add_(1, part, correct)
+        acc = (torch.zeros(M, K * T, device=device).scatter_add_(1, part, correct)
                / part_count).cpu().numpy()
-        loss = (torch.zeros(M, 2 * T, device=device).scatter_add_(1, part, ce)
+        loss = (torch.zeros(M, K * T, device=device).scatter_add_(1, part, ce)
                 / part_count).cpu().numpy()
-        n_correct = torch.zeros(M, 2 * T, device=device).scatter_add_(1, part, correct).cpu().numpy()
+        n_correct = torch.zeros(M, K * T, device=device).scatter_add_(1, part, correct).cpu().numpy()
         counts = part_count.cpu().numpy()
         means = {k: (v / max(n_acc, 1)).cpu().numpy() for k, v in sums.items()}
         if sequential:
@@ -743,21 +784,31 @@ def run_group(jobs, data, device, code_hash):
                     r[f'buf_unique_{k}'] = float(state['buf_unique'][j, k])
                     # Loss on the examples the run replays, and on the task's validation set.
                     r[f'mem_loss_{k}'] = float(state['mem_loss'][j, k])
-                    r[f'val_loss_{k}'] = float(loss[j, 2 * job.train_envs[k] + 1])
+                    r[f'val_loss_{k}'] = float(loss[j, K * job.train_envs[k] + 1])
                     if source[j] == 'split':
                         r[f'held_loss_{k}'] = float(state['held_loss'][j, k])
                         r[f'held_n_{k}'] = float(state['held_n'][j, k])
                         r[f'held_unique_{k}'] = float(state['held_unique'][j, k])
                     r[f'mem_acc_{k}'] = float(mem_acc[j, k])
             for e in range(T):
-                r[f'env{e}_in_acc'] = float(acc[j, 2 * e])
-                r[f'env{e}_out_acc'] = float(acc[j, 2 * e + 1])
-                r[f'env{e}_in_loss'] = float(loss[j, 2 * e])
-                r[f'env{e}_out_loss'] = float(loss[j, 2 * e + 1])
-            val = [2 * e + 1 for e in job.train_envs]
+                r[f'env{e}_in_acc'] = float(acc[j, K * e])
+                r[f'env{e}_out_acc'] = float(acc[j, K * e + 1])
+                r[f'env{e}_in_loss'] = float(loss[j, K * e])
+                r[f'env{e}_out_loss'] = float(loss[j, K * e + 1])
+            val = [K * e + 1 for e in job.train_envs]
             r['agg_val_acc'] = float(acc[j, val].sum() / (len(val) + 1e-9))
             r['agg_val_loss'] = float(loss[j, val].mean())
-            test = [2 * e + s for e in job.test_envs for s in (0, 1)]
+            if unseen[j]:
+                # 'out' / 'agg_val' are validation-seen; the new keys are validation-unseen.
+                for e in range(T):
+                    r[f'env{e}_unseen_acc'] = float(acc[j, K * e + 2])
+                    r[f'env{e}_unseen_loss'] = float(loss[j, K * e + 2])
+                    for s, name in enumerate(('in', 'out', 'unseen')):
+                        r[f'env{e}_{name}_n'] = int(counts[j, K * e + s])
+                uns = [K * e + 2 for e in job.train_envs]
+                r['agg_unseen_acc'] = float(acc[j, uns].mean())
+                r['agg_unseen_loss'] = float(loss[j, uns].mean())
+            test = [K * e + s for e in job.test_envs for s in range(K) if counts[j, K * e + s] > 0]
             r['agg_test_acc'] = (float(n_correct[j, test].sum() / counts[j, test].sum())
                                  if test else float('nan'))
             r['hparams'] = job.hparams
@@ -975,6 +1026,8 @@ def main():
                 data = load_data(args.data_dir, device, loaded, tokens)
         start = time.time()
         print(f"batch {i + 1}/{len(chunks)}: {len(chunk)} runs {chunk[0].group}", flush=True)
+        if any(job.hparams.get('unseen_split', False) for job in chunk) and 'seed_ab' not in data:
+            data['seed_ab'] = seed_antibody_codes(args.data_dir, loaded)
         run_group(chunk, data, device, code_hash)
         print(f"  finished in {time.time() - start:.0f}s", flush=True)
     print("all jobs finished")
