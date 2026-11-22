@@ -291,6 +291,17 @@ class Job:
             # hparam selection='dual': store examples in proportion to their
             # sample-level dual variables (Elenter et al., Sec. 4). Off by default.
             self.dual_select = self.hparams.get('selection') == 'dual'
+            # hparam selection='dual_stored' (V2): the same draw, as far as the paper
+            # states it. Only stored examples have a dual variable (0 when stored,
+            # updated when replayed, level sample_epsilon_scale * epsilon_k); a new
+            # task's examples are stored at random (not specified in the paper) and
+            # the draw by duals is used when an earlier task's share is cut down.
+            # hparam sample_weights (with 'dual_stored', dual-weighted methods only):
+            # each replayed example's loss is weighted by its own dual (PDCL-S).
+            self.dual_stored = self.hparams.get('selection') == 'dual_stored'
+            self.sample_weights = bool(self.hparams.get('sample_weights', False))
+            assert not self.sample_weights or (self.dual_stored and self.dual_weights), algorithm
+            assert not self.dual_stored or self.hparams.get('dual_source', 'memory') == 'memory'
             self.domain_steps = self.hparams['domain_steps']
             if self.domain_steps <= 0:
                 self.domain_steps = max(1, self.n_steps // len(self.train_envs))
@@ -449,14 +460,26 @@ def run_group(jobs, data, device, code_hash):
         # Sample-level dual variables (hparam selection='dual'), one per example.
         dual_select = torch.tensor([job.dual_select for job in jobs], device=device).view(M, 1)
         any_dual_select = bool(dual_select.any())
-        if any_dual_select:
+        # selection='dual_stored': duals of stored examples only; level_mult is
+        # epsilon(x, y) / epsilon_k (1.1 in the paper's Appendix A.10).
+        dual_stored = torch.tensor([getattr(job, 'dual_stored', False) for job in jobs],
+                                   device=device).view(M, 1)
+        any_dual_stored = bool(dual_stored.any())
+        sample_w = torch.tensor([getattr(job, 'sample_weights', False) for job in jobs],
+                                device=device).view(M, 1)
+        any_sample_w = bool(sample_w.any())
+        if any_dual_select or any_dual_stored:
             ex_dual = torch.zeros(M, N, device=device)
             eps_scale = torch.tensor([job.hparams['epsilon_scale'] for job in jobs], device=device)
             eps_fixed = torch.tensor([job.hparams['epsilon'] for job in jobs], device=device)
+            level_mult = torch.tensor(
+                [float(job.hparams.get('sample_epsilon_scale', 1.1)) if getattr(job, 'dual_stored', False)
+                 else 1.0 for job in jobs], device=device).view(M, 1)
+            replay_mask = dual_select | dual_stored
 
-    def sample_dual_step(rows, ce, level, valid=None):
+    def sample_dual_step(rows, ce, level, valid=None, mask=None):
         """lambda_i <- [lambda_i + eta_d (loss_i - epsilon_i)]_+ on the given examples."""
-        delta = dual_lr * (ce - level) * dual_select
+        delta = dual_lr * (ce - level) * (dual_select if mask is None else mask)
         if valid is not None:
             delta = delta * valid
         ex_dual.scatter_add_(1, rows, delta)
@@ -481,14 +504,53 @@ def run_group(jobs, data, device, code_hash):
             r[f'{name}_wrong'] = mean(logits.argmax(1) != label[pool], m)
         with open(REPO_ROOT / jobs[j].out / 'selection.jsonl', 'a') as f:
             f.write(json.dumps(r, sort_keys=True) + '\n')
+    def cut_record(j, k, t, stored, keep):
+        """selection='dual_stored': task k's stored examples before and after its share
+        is cut at the end of phase t ('stored' is what a random cut keeps in expectation)."""
+        Pj = {key: v[j:j + 1] for key, v in P.items()}
+        logits = torch.cat([forward(Pj, data, c.unsqueeze(0))[1][0] for c in stored.split(256)])
+        ce = -(F.log_softmax(logits, dim=1) * data['y'][stored]).sum(1)
+        lam = ex_dual[j, stored]
+        # keep is a subset of the slots of 'stored'; mark slots, not examples
+        chosen = torch.zeros(stored.numel(), dtype=torch.bool, device=device)
+        chosen[keep_slots[0]] = True
+        mean = lambda v, m: float(v[m].float().mean()) if bool(m.any()) else float('nan')
+        every = torch.ones_like(chosen)
+        r = {'kind': 'cut', 'task': k, 'phase': t, 'stored_n': stored.numel(), 'kept_n': keep.numel(),
+             'level': float(level_mult[j, 0] * eps[j, k]), 'task_dual': float(dual[j, k]),
+             'dual_max': float(lam.max()), 'dual_sum': float(lam.sum())}
+        for name, m in (('stored', every), ('kept', chosen)):
+            r[f'{name}_dual_nonzero'] = mean(lam > 0, m)
+            r[f'{name}_dual_mean'] = mean(lam, m)
+            r[f'{name}_loss'] = mean(ce, m)
+            r[f'{name}_binder'] = mean(label[stored], m)
+            r[f'{name}_wrong'] = mean(logits.argmax(1) != label[stored], m)
+        with open(REPO_ROOT / jobs[j].out / 'selection.jsonl', 'a') as f:
+            f.write(json.dumps(r, sort_keys=True) + '\n')
+    keep_slots = [None]                                # slots chosen by the last cut by duals
     t = 0                                              # current phase
 
-    def select(j, rows, n):
+    def select(j, rows, n, new_task=False):
         """n of the given examples: at random, or farthest-first in feature space."""
         size = rows.numel()
         n = min(n, size)
         if n == 0:
+            keep_slots[0] = np.zeros(0, dtype=np.int64)
             return rows[:0]
+        if jobs[j].dual_stored and not new_task:
+            # Fill Buffer of the paper on an earlier task's stored examples: draw
+            # without replacement with probability proportional to the sample duals;
+            # once the positive duals run out, fill at random from the rest (ours).
+            lam = ex_dual[j, rows].double().cpu().numpy()
+            pos, zero = np.flatnonzero(lam > 0), np.flatnonzero(lam <= 0)
+            if n >= size:
+                slots = np.arange(size)
+            elif pos.size >= n:
+                slots = np_rng[j].choice(pos, n, replace=False, p=lam[pos] / lam[pos].sum())
+            else:
+                slots = np.concatenate([pos, np_rng[j].permutation(zero)[:n - pos.size]])
+            keep_slots[0] = slots
+            return rows[torch.as_tensor(slots, device=device)]
         if jobs[j].dual_select and n < size:
             # Fill Buffer of the paper: draw without replacement with probability
             # proportional to the sample duals (zero duals only once the rest ran out).
@@ -537,11 +599,14 @@ def run_group(jobs, data, device, code_hash):
                 used = 0
                 for k in range(t):
                     n_k = int(count[j, k])
-                    keep = select(j, idx[j, k, :n_k], min(share[k], n_k))
+                    stored = idx[j, k, :n_k].clone()
+                    keep = select(j, stored, min(share[k], n_k))
+                    if job.dual_stored and idx is mem_idx:
+                        cut_record(j, k, t, stored, keep)
                     idx[j, k, :keep.numel()] = keep
                     count[j, k] = keep.numel()
                     used += keep.numel()
-                keep = select(j, pool, size - used)
+                keep = select(j, pool, size - used, new_task=True)
                 idx[j, t, :keep.numel()] = keep
                 count[j, t] = keep.numel()
                 if job.dual_select and idx is mem_idx:
@@ -760,6 +825,12 @@ def run_group(jobs, data, device, code_hash):
                 rep = (ce[:, bs:].view(M, n_rep, bs) * valid).sum(2) / valid.sum(2).clamp(min=1)
                 weight = torch.where(use_dual, dual[:, :n_rep], replay_weight.expand(M, n_rep))
                 loss = cur + (has * weight * (rep - eps[:, :n_rep])).sum(1)
+                if any_sample_w:
+                    # PDCL-S: mean over the replayed examples of lambda_i (loss_i - epsilon_i)
+                    lam = ex_dual.gather(1, rows[:, bs:]).view(M, n_rep, bs)
+                    slack = ce[:, bs:].view(M, n_rep, bs) - (level_mult * eps[:, :n_rep]).unsqueeze(2)
+                    by_sample = (lam * slack * valid).sum(2) / valid.sum(2).clamp(min=1)
+                    loss = torch.where(sample_w.squeeze(1), cur + (has * by_sample).sum(1), loss)
 
         loss.sum().backward()
         opt.step()
@@ -791,9 +862,9 @@ def run_group(jobs, data, device, code_hash):
                     dual[:, :n_rep] = torch.where(use_dual & (has_src > 0), stepped, dual[:, :n_rep])
                     for k in range(n_rep):
                         sums[f'replay_loss_{k}'] += rep[:, k] * has[:, k]
-                if any_dual_select and kind == 'replay':
+                if (any_dual_select or any_dual_stored) and kind == 'replay':
                     ce = ce.detach()
-                    if not last:
+                    if not last and any_dual_select:
                         # Current task: its constraint level is not fixed until the
                         # phase ends, so use the level it would get now.
                         recent = ring[:, :min(ring_count, RECENT)].mean(1)
@@ -801,8 +872,8 @@ def run_group(jobs, data, device, code_hash):
                         sample_dual_step(cur_rows, ce[:, :bs], level.view(M, 1))
                     if n_rep:
                         sample_dual_step(rows[:, bs:], ce[:, bs:],
-                                         eps[:, :n_rep].repeat_interleave(bs, dim=1),
-                                         valid.expand(M, n_rep, bs).flatten(1))
+                                         (level_mult * eps[:, :n_rep]).repeat_interleave(bs, dim=1),
+                                         valid.expand(M, n_rep, bs).flatten(1), replay_mask)
                 if (step + 1) % domain_steps == 0 and not last:
                     if kind == 'replay':
                         end_of_domain(t)
