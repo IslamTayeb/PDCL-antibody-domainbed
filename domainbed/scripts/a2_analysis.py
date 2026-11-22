@@ -253,6 +253,19 @@ def skew_tables(rates):
              '2 → 0, 1, 3 (high, low, low); 3 → 0, 1, 2 (high, low, high). The last training task has the '
              'held-out task\'s binder rate only when task 1 is held out.\n\n' + md(
         ['Stream', 'Held-out task'] + list(LABEL.values()) + [f'{LABEL[a]} − {LABEL[b]}' for a, b in PAIRS], rows))
+    # agrate: tasks are groups of antigens ordered by binder rate, so the same check applies.
+    rows = []
+    for e in range(4):
+        others = [k for k in range(4) if k != e]
+        rate = (f'{rates["agrate"][e]:.2f}', ' → '.join(f'{rates["agrate"][k]:.2f}' for k in others)) if rates else ('', '')
+        rows.append([f'task {e}', rate[0], rate[1]] + [pm(ms(new('agrate', m, envs=[e]))) for m in LABEL]
+                    + [spm(diff(new('agrate', a, envs=[e]), new('agrate', b, envs=[e]))) for a, b in PAIRS])
+    T.append('### S-1b. `agrate`: held-out test accuracy (%) by held-out task\n\n'
+             'Binder rate of the held-out task, and of the three training tasks in training order. A model that '
+             'predicts "binder" for everything scores the held-out binder rate; one that predicts "non-binder" for '
+             'everything scores one minus it.\n\n' + md(
+        ['Held-out task', 'Its binder rate', 'Binder rates trained on, in order'] + list(LABEL.values())
+        + [f'{LABEL[a]} − {LABEL[b]}' for a, b in PAIRS], rows))
     rows = []
     for g in SKEW:
         for lab, envs in kinds:

@@ -1,7 +1,11 @@
 # A2. The headline results under the paper's metric — PARTIAL, INTERIM
 
-**Status: paused by the user on 2026-11-22 during block 1 of 4. Nothing below is a final
-result of A2. No registered prediction can be judged yet.** Design and predictions:
+**Status (interim, after block 1): the E1 dial is complete (1,120 runs, all nine
+streams); R1, F1 and E2 are running. The text below was written when 720 runs were
+finished and is not yet updated for `skew:0.7`, `skew:0.8`, `skew:0.95`; the current
+numbers, the `agrate` breakdown by held-out task (table S-1b) and the outcomes of
+predictions (b) and (c), both failed, are in `results/a2_tables.md`. Predictions (a) and
+(d) cannot be judged yet.** Design and predictions:
 `findings.md`, section 0f, item A2 (unchanged). Spec `results/a2_sweeps.json`, analysis
 `python -m domainbed.scripts.a2_analysis`, per-run table `results/a2_runs.csv`, all tables
 `results/a2_tables.md` (cells with unfinished runs show "—"). The raw logs are not archived
