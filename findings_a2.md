@@ -1,7 +1,7 @@
 # A2. The headline results under the paper's metric — PARTIAL, INTERIM
 
-**Status (interim, after blocks 1 and 2): the E1 dial (1,120 runs) and R1 (720 runs) are
-complete; F1 and E2 are running. Prediction (a) failed (tables R1-1 to R1-3 in
+**Status (interim): the E1 dial (1,120 runs), R1 (720 runs) and E2 (1,000 runs) are
+complete; F1 is on its last batch. Prediction (a) failed (tables R1-1 to R1-3 in
 `results/a2_tables.md`). The text below was written when 720 runs were
 finished and is not yet updated for `skew:0.7`, `skew:0.8`, `skew:0.95`; the current
 numbers, the `agrate` breakdown by held-out task (table S-1b) and the outcomes of
