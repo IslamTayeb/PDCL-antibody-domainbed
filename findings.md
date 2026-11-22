@@ -1274,6 +1274,34 @@ errors at full memory on `seed:random`, as S2 found on the usual split. (e) PDCL
 not lose accuracy on the newest task on either validation set at any memory size, and
 ER at weight 1 does from memory 1,000 on. Each can fail and will be reported as such.
 
+## 0j. The paper's metric on the other natural streams: design U2, fixed before any of its runs
+
+Written on 2026-11-22 after A2 was read (on `rounds`, `aglen`, `target` and the skew
+dial, held-out accuracy did not follow final accuracy). Started on my own initiative to
+keep the GPUs busy, as the user asked; no run of U2 existed. Ten seeds, rules as in 0e.
+A2 did not cover the natural streams added later: `seed`, `seed:random`, `family`,
+`active`.
+
+**U2.** A2's protocol (leave one task out, all four choices; three training tasks of
+1,000 steps in stream order; test accuracy on the held-out task at the checkpoint of
+lowest validation loss in the final phase) on `seed`, `seed:random`, `family` and
+`active`: joint ERM, fine-tuning, ER (weight 1) and PDCL_RS at memory 200; ER at weights
+0.03 and 0.3 at memory 200; ER (weight 1) and PDCL_RS at memory 1,000 and full. On
+`seed` and `seed:random` the held-out task consists of seed antibodies never trained
+on, so its accuracy should be compared with M1's validation-unseen. Binder rates of the
+held-out tasks are reported next to every result, and results on `active` (swing 0.46)
+are split by held-out task, because of the label-prior effect A2 found.
+*Predictions.* (a) On `seed`, `seed:random` and `family` at memory 200, ER and PDCL are
+within two standard errors of fine-tuning, or ER is below it; no method gains a real
+point. (b) Held-out accuracy on `seed` and `seed:random` is at the level of M1's
+validation-unseen (58 to 63%), well below final accuracy on the usual split. (c) A
+larger memory brings no real gain over fine-tuning for PDCL on any of the four streams;
+for full-memory ER it brings a real gain on `seed:random` only (M1: +4.4 on unseen
+antibodies). (d) PDCL is not below fine-tuning beyond two standard errors in any cell.
+(e) On `active` the differences between methods are carried by held-out tasks whose
+binder rate differs from the last trained task's. Each can fail and will be reported as
+such.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
