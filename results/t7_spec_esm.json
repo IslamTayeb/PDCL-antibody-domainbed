@@ -1,0 +1,1 @@
+[{"part": "t7", "model": "esm_mlp", "stream": "rounds", "algorithms": ["ERM"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [0, 1, 2, 3], "steps": 15000, "checkpoint_freq": 500, "hparams": {"lr": 1e-05}, "output_root": "outputs/t7/esm"}]
