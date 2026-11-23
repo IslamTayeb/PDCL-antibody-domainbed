@@ -197,11 +197,39 @@ def fig_length():
     save(f, "fig_scope_length")
 
 
+def fig_safety():
+    """Every default-PDCL setting against fine-tuning: paired mean over seeds / its standard error."""
+    from scipy.stats import t as student
+    c = pd.read_csv("results/safety_cells.csv")
+    z = c["mean"] / c["se"]
+    f, axes = plt.subplots(1, 1, figsize=(85 * pa.MM, 55 * pa.MM))
+    ax = axes
+    ax.grid(color="gray", alpha=0.7, linewidth=0.4, zorder=0)
+    bins = np.arange(-4, 16.5, 1)
+    ax.hist(z.clip(upper=16), bins=bins, color=PD_C, edgecolor="black", linewidth=0.5, zorder=3,
+            label=f"PDCL − fine-tuning ({len(z)} settings)")
+    xs = np.linspace(-4, 16, 400)
+    ax.plot(xs, len(z) * student.pdf(xs, 9), color=J_C, linewidth=1.2, linestyle="--", zorder=4,
+            label="Expected with no effect")
+    for v in (-2, 2):
+        ax.axvline(v, color="0.35", linewidth=0.7, linestyle=":", zorder=2)
+    ax.set_xticks([-2, 0, 2, 5, 10, 15.5])
+    ax.set_xticklabels(["−2", "0", "2", "5", "10", "≥15"])
+    ax.set_xlabel("Paired Difference / Standard Error")
+    ax.set_ylabel("Settings")
+    ax.legend(loc="upper right", fontsize=7)
+    f.tight_layout(pad=0.4)
+    f.savefig(pa.FIG / "fig_scope_safety.pdf", dpi=600)
+    f.savefig(pa.FIG / "fig_scope_safety.png", dpi=250)
+    plt.close(f)
+
+
 def main():
     pa.style()
     fig_dial()
     fig_replay()
     fig_length()
+    fig_safety()
     print("wrote fig_scope_dial, fig_scope_replay and fig_scope_length in paper/figures")
 
 

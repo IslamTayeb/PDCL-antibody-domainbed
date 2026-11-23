@@ -24,7 +24,7 @@ Surrogate models in antibody design are retrained after every design round. Prim
 
 \section{Introduction}
 
-An antibody design campaign runs in rounds: a generative model proposes candidates, a surrogate predictor ranks them, a subset is measured, and the measurements update both models \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} turns the surrogate's problem into a benchmark with four rounds as environments, but trains on all of them at once. In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} suits it: it minimizes the loss on the new round subject to a bound on each earlier round's loss, and its dual variables measure how costly each earlier round is to retain. Does it help? We report four findings.
+An antibody design campaign runs in rounds: a generative model proposes candidates, a surrogate predictor ranks them, a subset is measured, and the measurements update both models \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} turns the surrogate's problem into a benchmark whose environments emulate successive design rounds, but trains on all of them at once. In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} suits it: it minimizes the loss on the new round subject to a bound on each earlier round's loss, and its dual variables measure how costly each earlier round is to retain. Does it help? We report four findings.
 
 \emph{The benchmark's model selection hides overfitting} (Section~\ref{sec:selection}). Held-out accuracy decays while validation accuracy stays flat. As a result V-REx, GroupDRO and CORAL beat joint ERM by \num{dg_long_val_range} points at $15{,}000$ steps but by at most \num{dg_short_val_absmax} at shorter lengths. Selecting by validation loss removes this, and we use it throughout.
 
@@ -63,7 +63,7 @@ We keep these equations and fix three details they leave open. Following Appendi
 \label{sec:setup}
 
 \paragraph{Data.}
-The public Antibody DomainBed release \citep{tagasovska2024antibody} holds $10{,}606$ antibody--antigen examples after removing incomplete and duplicate rows, in four environments of $1{,}301$, $3{,}873$, $1{,}744$ and $3{,}688$ examples. The label is the sign of a pyRosetta $\Delta\Delta G$ estimate, a computed proxy for binding; inputs are the heavy chain, light chain and antigen sequences.
+The public Antibody DomainBed release \citep{tagasovska2024antibody} holds $10{,}606$ antibody--antigen examples after removing incomplete and duplicate rows, in four environments of $1{,}301$, $3{,}873$, $1{,}744$ and $3{,}688$ examples. The environments were generated to emulate successive design rounds, not recorded from one campaign; we call them rounds for brevity. All four are labelled with pyRosetta; the benchmark's fifth environment, a new antigen labelled with FoldX, is not in this release. The label is the sign of the $\Delta\Delta G$ estimate, a computed proxy for binding, and the binder rate per environment is $0.39$ to $0.59$, so predicting a held-out round's majority class scores $56\%$ on average. Inputs are the heavy chain, light chain and antigen sequences.
 
 \paragraph{Protocols.}
 \emph{Leave-one-round-out}, the benchmark protocol, trains on three environments, tests on every example of the fourth, and averages over the four choices; sequential methods see the three training rounds in index order for equal numbers of steps. The \emph{four-round stream} trains on all four in order and measures retention: final accuracy on the validation split of every round, and forgetting, the drop in a round's validation accuracy from its best value at the end of any phase to the end of training \citep{elenter2023primal}.
@@ -203,7 +203,7 @@ Fine-tuning's forgetting rises steeply with the swing (Figure~\ref{fig:dial}a), 
 \end{figure}
 
 \paragraph{PDCL's merit is restraint.}
-At its defaults PDCL is really below fine-tuning in 2 of 177 settings; chance alone gives about six. Replay is not that safe. With 200 stored examples it memorises them and loses $2$ to $2.5$ points on new-antigen streams, where PDCL's duals fall to $0.003$. No fixed weight is safe everywhere either (Figure~\ref{fig:replay}a,b). Large weights are needed under strong skew and hurt on new antigens, and each of six weights from $0.01$ to $3$ is $2.3$ to $5.6$ points below PDCL on some stream.
+At its defaults PDCL is really below fine-tuning in 2 of 177 settings and really above it in 103, with a median difference of $+0.78$ points (Appendix~\ref{app:safety}). With no effect, chance alone would put about six below; the settings share seeds and baselines, so this count is a rough guide rather than a test. Replay is not that safe. With 200 stored examples it memorises them and loses $2$ to $2.5$ points on new-antigen streams, where PDCL's duals fall to $0.003$. No fixed weight is safe everywhere either (Figure~\ref{fig:replay}a,b). Large weights are needed under strong skew and hurt on new antigens, and each of six weights from $0.01$ to $3$ is $2.3$ to $5.6$ points below PDCL on some stream.
 
 \paragraph{It does not repair what replay repairs.}
 The same caution caps PDCL's gains. Replay with a weight tuned on held-out seeds beats it by $1.9\pm0.4$ points on \texttt{skew:0.95} and ties it elsewhere. More memory helps replay far more (Figure~\ref{fig:replay}c). Storing every example, replay gains $3.9\pm0.5$ on the rounds, reaching joint training ($70.4\%$ against $70.1\%$), while PDCL ends $1.9\pm0.4$ below it; on the seed-antibody stream tuned replay then closes the whole gap to joint training and PDCL $85\%$ of it. 
@@ -230,6 +230,9 @@ We tested three explanations, and all failed. Measuring the constraints on held-
 \label{fig:length}
 \end{figure}
 
+\paragraph{A pretrained encoder does not change the picture.}
+We searched for a stronger model than the SeqCNN and found none: on leave-one-round-out accuracy a frozen ESM-2 650M with an MLP head reaches $65.3\pm0.2\%$ and a fine-tuned ESM-2 8M $64.9\pm0.3\%$, against $66.5\%$. With the frozen ESM-2 650M, fine-tuning forgets $2.7\pm0.5$ points on the rounds, and neither memory method beats it (replay $-0.39\pm0.41$, PDCL $+0.16\pm0.12$). On \texttt{target} both gain about $2.1$ points; PDCL's duals stay between $0.003$ and $0.016$, and replay again memorises its stored examples.
+
 \paragraph{Retention is not generalization.}
 On the paper's metric, accuracy on a held-out task, the rounds show the pattern of Section~\ref{sec:pdcl}, but on the regrouped streams most of these differences vanish or reverse.
 
@@ -239,7 +242,7 @@ PDCL pays off when earlier tasks are costly to retain. On the design rounds they
 
 Two consequences follow for this benchmark. When all past rounds can be stored, as here, joint retraining with early stopping is the method to beat, and a continual method needs a cost or privacy argument to justify itself. And comparisons selected by validation accuracy should be read against training length, since a regularizer can look better only because it slows overfitting.
 
-Several things limit these conclusions. All runs use the SeqCNN backbone; a pretrained protein language model may overfit differently. We ran five of the benchmark's domain generalization methods, at default hyperparameters. We adopted validation-loss selection after seeing held-out accuracy decay, so its gain is a diagnosis for this benchmark and should be checked on others; it uses no test data. The labels are computed stability proxies. The streams of Section~\ref{sec:scope} are regroupings of one dataset, not new campaigns, and measure retention rather than generalization. Training is not bit-reproducible on our GPUs: rerunning a configuration moves a seed's final accuracy by up to a point, which the standard errors include but which makes single differences near two standard errors unstable between repeats.
+Several things limit these conclusions. Most runs use the SeqCNN; the best pretrained encoder we found leaves the conclusions unchanged (Section~\ref{sec:scope}), but a larger fine-tuned protein language model may behave differently. We ran five of the benchmark's domain generalization methods, at default hyperparameters. We adopted validation-loss selection after seeing held-out accuracy decay, so its gain is a diagnosis for this benchmark and should be checked on others; it uses no test data. The labels are computed proxies, and we report accuracy only, not AUROC or calibration. Validation splits share seed antibodies with training; on seed antibodies never trained on, accuracy is about 8 points lower. The streams of Section~\ref{sec:scope} are regroupings of one dataset, not new campaigns, and measure retention rather than generalization. Training is not bit-reproducible on our GPUs: rerunning a configuration moves a seed's final accuracy by up to a point, which the standard errors include but which makes single differences near two standard errors unstable between repeats.
 
 \section{Conclusion}
 
@@ -247,5 +250,18 @@ On Antibody DomainBed, PDCL matches sequential fine-tuning at every training len
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
+
+\appendix
+\section{PDCL against fine-tuning in every setting}
+\label{app:safety}
+
+Figure~\ref{fig:safety} shows, for each of the 177 settings in which default PDCL was compared with fine-tuning (streams, memory sizes, training lengths, stream lengths, dual step sizes, constraint levels and mixing weights), the paired mean difference in final accuracy divided by its standard error. With no effect these ratios would follow the dashed curve, Student's $t$ with nine degrees of freedom. The observed mass is shifted to the right and its left tail is thinner than the curve's: two settings fall below $-2$, against about six expected.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/fig_scope_safety.pdf}
+\caption{Default PDCL minus fine-tuning in 177 settings, each as its paired mean over seeds divided by its standard error. Dotted lines mark $\pm2$; the last bar collects ratios of 15 and above.}
+\label{fig:safety}
+\end{figure}
 
 \end{document}
