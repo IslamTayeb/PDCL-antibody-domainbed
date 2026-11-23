@@ -1,0 +1,4 @@
+[
+ {"algorithms": ["ERM", "Finetune"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [0, 1, 2, 3], "output_root": "outputs/t6/b15000", "hparams": {"rank_metrics": true}},
+ {"algorithms": ["ERM", "Finetune", "ER", "PDCL_RS"], "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "envs": [0, 1, 2, 3], "steps": 3000, "checkpoint_freq": 100, "output_root": "outputs/t6/b3000", "hparams": {"rank_metrics": true}}
+]
