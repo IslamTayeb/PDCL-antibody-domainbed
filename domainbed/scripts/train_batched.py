@@ -341,6 +341,17 @@ class Job:
         self.freq = checkpoint_freq or datasets.AbRosetta.CHECKPOINT_FREQ
         self.hparams['n_steps'] = self.n_steps
         self.train_envs = [e for e in range(n_tasks) if e not in self.test_envs]
+        # hparam 'train_order' (T5; absent = index order, the behaviour of every run
+        # before T5): the order in which the training tasks are visited, a permutation
+        # of the default train_envs. Phase d trains on task train_order[d]; every
+        # task keeps its own train/validation split (keyed by its index, not its
+        # position), and every logged per-task quantity indexed by k (dual_k,
+        # mem_loss_k, val_loss_k, ...) refers to phase k, i.e. to task train_order[k].
+        order = self.hparams.get('train_order')
+        if order is not None:
+            order = [int(e) for e in order]
+            assert sorted(order) == self.train_envs, (order, self.train_envs)
+            self.train_envs = order
         cls = algorithms.get_algorithm_class(algorithm)
         self.variant = algorithm if algorithm in ERM_FAMILY else ''
         # hparam 'regression' (A4, off by default): one output, mean squared error on
