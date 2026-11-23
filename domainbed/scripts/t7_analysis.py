@@ -187,7 +187,7 @@ def verdict_f(sel, setting):
 def main():
     partial = "--partial" in sys.argv
     cv = load_curves()
-    counts = cv.groupby("setting").apply(lambda g: g.groupby(["env", "seed"]).ngroups)
+    counts = cv.drop_duplicates(["setting", "env", "seed"]).groupby("setting").size()
     for s in SETTINGS:
         n = int(counts.get(s, 0))
         if n < N_RUNS and not partial:
