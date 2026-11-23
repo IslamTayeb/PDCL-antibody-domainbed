@@ -198,7 +198,7 @@ Fine-tuning's forgetting rises steeply with the swing (Figure~\ref{fig:dial}a), 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_dial.pdf}
-\caption{Label-skew streams. \textbf{a}, fine-tuning's forgetting against the binder-rate swing. \textbf{b}, replay and PDCL (memory 200) minus fine-tuning. Ten seeds; bars are two standard errors.}
+\caption{Label-skew streams. \textbf{a}, fine-tuning's forgetting against the binder-rate swing. \textbf{b}, replay and PDCL (memory 200) minus fine-tuning. Ten seeds; error bars are 95\% confidence intervals ($\pm2$ SE).}
 \label{fig:dial}
 \end{figure}
 
@@ -214,7 +214,7 @@ Dividing the memory by the duals (Section~\ref{sec:method}) is a null against a 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_replay.pdf}
-\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the band. \textbf{c}, against memory size; ``All'' stores every earlier example. Ten seeds; bars and bands are two standard errors.}
+\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the band. \textbf{c}, against memory size; ``All'' stores every earlier example. Ten seeds; error bars and bands are 95\% confidence intervals ($\pm2$ SE).}
 \label{fig:replay}
 \end{figure}
 
@@ -226,7 +226,7 @@ We tested three explanations, and all failed. Measuring the constraints on held-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_length.pdf}
-\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (band). Panels b and c use memory $1{,}000$ and show one repeat of ten seeds; bars and bands are two standard errors.}
+\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (band). Panels b and c use memory $1{,}000$ and show one repeat of ten seeds; error bars and bands are 95\% confidence intervals ($\pm2$ SE).}
 \label{fig:length}
 \end{figure}
 

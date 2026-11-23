@@ -20,7 +20,8 @@ from domainbed.scripts import paper_assets as pa
 # make-plots palette: cyan vs red for the two memory methods, yellow and polar night for context
 ER_C, PD_C, FT_C, J_C, ZERO_C = "#8FBBBA", "#BE616A", "#EBCB8B", "#4c566a", "#434c5e"
 ORDER = ["Replay", "PDCL"]
-MS = dict(capsize=0, elinewidth=1.0, markersize=4.5, linewidth=1.4, markeredgewidth=0)
+MS = dict(capsize=2.5, capthick=0.8, elinewidth=0.8, markersize=4.5, linewidth=1.4)
+SIDE = {"Replay": -1, "PDCL": 1}
 
 
 def two_se(x):
@@ -51,7 +52,12 @@ def zero(ax):
     ax.axhline(0, color=ZERO_C, linewidth=0.8, zorder=1)
 
 
-def series(ax, x, pts, color, label, **kw):
+def series(ax, x, pts, color, label, shift=None, **kw):
+    # shift=("add", d) or ("mul", f) nudges replay left and PDCL right so their error bars do not overlap
+    x = np.asarray(x, dtype=float)
+    if shift:
+        side = SIDE.get(label, 0)
+        x = x + side * shift[1] if shift[0] == "add" else x * shift[1] ** side
     ax.errorbar(x, [p[0] for p in pts], yerr=[p[1] for p in pts], color=color, marker="o",
                 label=label, zorder=3, **{**MS, **kw})
 
@@ -95,8 +101,8 @@ def fig_dial():
     a.set_ylabel("Forgetting of Fine-Tuning (Points)")
 
     zero(b)
-    series(b, x, [gain(d, {"group": g}, "ER", "Finetune") for g in groups], ER_C, "Replay")
-    series(b, x, [gain(d, {"group": g}, "PDCL_RS", "Finetune") for g in groups], PD_C, "PDCL")
+    series(b, x, [gain(d, {"group": g}, "ER", "Finetune") for g in groups], ER_C, "Replay", shift=("add", 0.012))
+    series(b, x, [gain(d, {"group": g}, "PDCL_RS", "Finetune") for g in groups], PD_C, "PDCL", shift=("add", 0.012))
     b.set_ylabel("Gain Over Fine-Tuning (Points)")
     for ax in (a, b):
         ax.set_xlabel("Binder-Rate Swing Between Tasks")
@@ -135,7 +141,7 @@ def fig_replay():
             g = r[(r.memory == mem) & (r.method == m)].set_index("seed").final_acc
             ft = r[r.method == "Fine-tuning"].set_index("seed").final_acc
             pts.append(two_se((g - ft).dropna()))
-        series(c, np.arange(4), pts, col, lab)
+        series(c, np.arange(4), pts, col, lab, shift=("add", 0.08))
     c.set_xticks(np.arange(4))
     c.set_xticklabels(["200", "1,000", "3,000", "All"])
     c.set_xlabel("Memory Size (Stored Examples)")
@@ -162,8 +168,8 @@ def fig_length():
     a.legend(loc="center right", fontsize=7, handlelength=1.6)
 
     zero(b)
-    series(b, x, [gain(t1, {"T": T}, "ER__m1000", "Finetune", by="arm") for T in Ts], ER_C, "Replay")
-    series(b, x, [gain(t1, {"T": T}, "PDCL_RS__m1000", "Finetune", by="arm") for T in Ts], PD_C, "PDCL")
+    series(b, x, [gain(t1, {"T": T}, "ER__m1000", "Finetune", by="arm") for T in Ts], ER_C, "Replay", shift=("mul", 1.06))
+    series(b, x, [gain(t1, {"T": T}, "PDCL_RS__m1000", "Finetune", by="arm") for T in Ts], PD_C, "PDCL", shift=("mul", 1.06))
     b.set_ylabel("Gain Over Fine-Tuning (Points)")
     for ax in (a, b):
         ax.set_xscale("log", base=2)
