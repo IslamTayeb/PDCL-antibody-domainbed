@@ -732,6 +732,10 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | T7 (f) | Validation-loss selection beats validation-accuracy selection, ESM-2 | **Failed, reversed**: −0.76 ± 0.47 (two SE) |
 | T7 (f) | Validation-loss selection beats validation-accuracy selection, `target` | **Failed, reversed**: −2.10 ± 0.93 (two SE) |
 | T7 | Registered consequence: the paper must narrow its recommendation to the SeqCNN on the rounds | It does |
+| T6 (a) | PDCL − FT within two SE in held-out AUROC at 3,000 and 15,000 steps | **Failed** at 3,000 (−0.0017 ± 0.0014, real, two SE; 9 of 10 seeds negative); held at 15,000 (−0.0006 ± 0.0056). Balanced accuracy, MCC and accuracy are nulls at both |
+| T6 (b) | ER below FT in AUROC at 3,000 | Held (−0.0257 ± 0.0043) |
+| T6 (c) | Joint ERM above every sequential method in AUROC at 15,000 | Held (+0.058 to +0.062) |
+| T6 (d) | Rerun accuracy differences agree in sign with the paper | Held (8 of 8 real differences) |
 
 ## 7. Proposed story and figures for the paper
 
@@ -957,6 +961,12 @@ failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
   retention.
 
 ## 9. What the fifth round changed in earlier claims
+
+- "PDCL equals fine-tuning" holds on accuracy, balanced accuracy and MCC at both lengths
+  (T6), but on ranking metrics at 3,000 steps PDCL is really lower by a fifth of an AUROC
+  point (−0.0017 ± 0.0014, two SE; AUPRC −0.0035 ± 0.0024). PDCL beats fine-tuning on no
+  metric at either length. ER's loss against fine-tuning shows in every metric
+  (AUROC −0.026 at 3,000 steps).
 
 - **"Select by validation loss" is narrowed to the setting it was found in** (T7, both
   registered predictions failed in both settings, (f) reversed). With a frozen ESM-2 650M
