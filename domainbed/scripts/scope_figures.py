@@ -3,8 +3,8 @@
     python -m domainbed.scripts.scope_figures
 
 Every panel shows the same quantity, final accuracy minus fine-tuning on the whole
-stream, paired by seed, so 0 is "no better than no memory". Error bars and bands are
-two standard errors: a bar that excludes zero is a real difference by the study's rule.
+stream, paired by seed and averaged over seeds, so 0 is "no better than no memory".
+Means only: the paper's text gives the standard error of every claim.
 Replay is cyan, PDCL red, throughout.
 
 Reads results/{e1_runs_main,f3_runs,e2_runs_stream,r1_runs,t1_runs,t3_runs}.csv and
@@ -53,17 +53,13 @@ def zero(ax):
 
 
 def series(ax, x, pts, color, label, shift=None, **kw):
-    # shift=("add", d) or ("mul", f) nudges replay left and PDCL right so their error bars do not overlap
-    x = np.asarray(x, dtype=float)
-    if shift:
-        side = SIDE.get(label, 0)
-        x = x + side * shift[1] if shift[0] == "add" else x * shift[1] ** side
-    ax.errorbar(x, [p[0] for p in pts], yerr=[p[1] for p in pts], color=color, marker="o",
-                label=label, zorder=3, **{**MS, **kw})
+    # means only; the text gives the uncertainty of every claim
+    style = {k: v for k, v in {**MS, **kw}.items() if not k.startswith(("cap", "elin"))}
+    ax.plot(np.asarray(x, dtype=float), [p[0] for p in pts], color=color, marker="o", label=label,
+            zorder=3, **style)
 
 
 def band(ax, p, color, label):
-    ax.axhspan(p[0] - p[1], p[0] + p[1], color=color, alpha=0.18, linewidth=0, zorder=1)
     ax.axhline(p[0], color=color, linewidth=1.4, zorder=2, label=label)
 
 

@@ -187,7 +187,7 @@ Continual learning optimizes retention, which Table~\ref{tab:stream} and Figure~
 \section{How far does the idea go?}
 \label{sec:scope}
 
-The rounds give PDCL little to protect. To see what it does when there is more, we regroup the same $10{,}606$ examples into streams whose earlier tasks are costly to retain, keeping data, model and defaults fixed. We measure retention, final accuracy over every task of the stream (Section~\ref{sec:retention}), with $1{,}000$ steps per task and a memory of 200 unless stated. Each comparison is a per-seed difference, such as PDCL minus fine-tuning on the same seed (same data split and initialization), averaged over ten seeds. Error bars are $\pm2$ standard errors of that mean, and we call a difference real only when they exclude zero; numbers in the text are $\pm1$ SE, as elsewhere. Every design and prediction was fixed before its runs.
+The rounds give PDCL little to protect. To see what it does when there is more, we regroup the same $10{,}606$ examples into streams whose earlier tasks are costly to retain, keeping data, model and defaults fixed. We measure retention, final accuracy over every task of the stream (Section~\ref{sec:retention}), with $1{,}000$ steps per task and a memory of 200 unless stated. Each comparison is a per-seed difference, such as PDCL minus fine-tuning on the same seed (same data split and initialization), averaged over ten seeds. Numbers are $\pm$ one standard error, and we call a difference real only beyond two. Every design and prediction was fixed before its runs.
 
 \paragraph{Streams.}
 \emph{Label skew} (\texttt{skew:$q$}) sends a fraction $q$ of the binders to the even tasks and $1-q$ to the odd ones; its \emph{swing}, the highest minus the lowest task binder rate, is $2q-1$ (the rounds: $0.20$). \emph{New antigens} (\texttt{aglen}, \texttt{target}) share no antigen between tasks at similar binder rates. \emph{Seed antibodies} (\texttt{seed}) share no seed antibody between tasks.
@@ -198,7 +198,7 @@ Fine-tuning's forgetting rises steeply with the swing (Figure~\ref{fig:dial}a), 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_dial.pdf}
-\caption{Label-skew streams. \textbf{a}, fine-tuning's forgetting against the binder-rate swing. \textbf{b}, replay and PDCL (memory 200) minus fine-tuning. Ten seeds; error bars are $\pm2$ SE.}
+\caption{Label-skew streams. \textbf{a}, fine-tuning's forgetting against the binder-rate swing. \textbf{b}, replay and PDCL (memory 200) minus fine-tuning. Means over ten seeds.}
 \label{fig:dial}
 \end{figure}
 
@@ -214,7 +214,7 @@ Dividing the memory by the duals (Section~\ref{sec:method}) is a null against a 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_replay.pdf}
-\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the band. \textbf{c}, against memory size; ``All'' stores every earlier example. Ten seeds; error bars and bands are $\pm2$ SE.}
+\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the horizontal line. \textbf{c}, against memory size; ``All'' stores every earlier example. Means over ten seeds.}
 \label{fig:replay}
 \end{figure}
 
@@ -226,7 +226,7 @@ We tested three explanations, and all failed. Measuring the constraints on held-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_length.pdf}
-\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (band). Panels b and c use memory $1{,}000$ and show one repeat of ten seeds; error bars and bands are $\pm2$ SE.}
+\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (horizontal line). Panels b and c use memory $1{,}000$ and show means over one repeat of ten seeds.}
 \label{fig:length}
 \end{figure}
 
