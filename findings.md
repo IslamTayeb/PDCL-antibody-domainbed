@@ -1747,6 +1747,36 @@ of PDCL's deficit against ER at weight 1 at memory 1,000: (R1 - R3) / (ER(1) - R
 >= 0.5. If (b) fails, the recency skew is not the cause either and I will say so, with
 the deficit still unexplained after four accounts.
 
+## 0o. Task order and a fixed replay budget on the real rounds: design T5, fixed before any of its runs
+
+Written on 2026-11-23 after an outside review of the paper, which asked (a) whether the
+rounds results depend on the order of the four environments and (b) whether ER loses to
+fine-tuning only because it replays 32 examples per earlier round on top of 32 current
+ones. No run of T5 existed. Ten seeds (0-9), rules as in 0e; GPUs 0 and 1.
+
+**T5a, order.** Every one of the 24 orders of the four environments, as whole streams
+(`rounds:<perm>`, `envs: [-1]`, 1,000 steps per task, memory 200): `Finetune`, `ER`,
+`PDCL_RS`. And the paper's own metric: leave-one-round-out at 3,000 total steps, for each
+held-out environment every one of the 6 orders of the other three, same three methods,
+selected by validation loss within the final phase as in the paper.
+*Predictions.* (a) Leave-one-round-out: PDCL − fine-tuning (averaged over the four
+held-out rounds, per order) is within two standard errors of zero in at least 5 of the
+6 order-sets, and its absolute mean is at most 0.5 in all of them. (b) ER is below
+fine-tuning (point estimate) in at least 5 of the 6 order-sets on that metric. (c) Whole
+stream: PDCL − fine-tuning is never really negative in any of the 24 orders, and
+fine-tuning's forgetting is below 6 points in at least 20 of them. If (a) fails, the
+paper's central rounds claim depends on the order and must say so.
+
+**T5b, fixed replay budget.** Leave-one-round-out at 3,000 and 15,000 total steps: `ER`
+with `batch_size` 16 for the current round and `replay_batch` 8 per earlier round, so
+the final phase sees 32 examples per step in total, the same as fine-tuning; compared
+with fine-tuning and default ER.
+*Predictions.* (d) At 3,000 steps budget-matched ER is still below fine-tuning (point
+estimate), and less than half of default ER's loss against fine-tuning is recovered:
+(ER_budget − ER) / (FT − ER) < 0.5. (e) Its loss on stored examples at the end of
+training stays below 0.1 (memorised). If (d) fails, ER's harm on the rounds is a
+budget artefact and the paper must say so.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
