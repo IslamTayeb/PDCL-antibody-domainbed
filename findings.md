@@ -727,6 +727,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | T4 (d) | Warm-started duals are within two standard errors of the default, and decay below 0.01 on tasks 0-7 | Held (+0.53 ± 0.78, −0.46 ± 0.92; dual 0.0015) |
 | T4 (e) | Frozen duals close at least half of PDCL's deficit against ER(1) at memory 1,000 | **Failed**: there was no deficit in this repeat (ER(1) − PDCL +0.29 ± 0.54) |
 | T4 | Registered consequence: if (b) fails, the recency skew is not the cause | It failed, so it is not; after four accounts the cause is unknown |
+| T7 (e) | Frozen ESM-2 650M on the rounds: held-out accuracy peaks and falls by at least 1 point | **Failed**: falls 0.07 (peak 65.79 at step 9,000), although validation loss climbs 0.56 → 1.29 |
+| T7 (e) | SeqCNN on `target` as environments: held-out accuracy peaks and falls by at least 1 point | **Failed**: held-out accuracy is near chance throughout (48-51%, majority class 53.9%) and rises after step 500 |
+| T7 (f) | Validation-loss selection beats validation-accuracy selection, ESM-2 | **Failed, reversed**: −0.76 ± 0.47 (two SE) |
+| T7 (f) | Validation-loss selection beats validation-accuracy selection, `target` | **Failed, reversed**: −2.10 ± 0.93 (two SE) |
+| T7 | Registered consequence: the paper must narrow its recommendation to the SeqCNN on the rounds | It does |
 
 ## 7. Proposed story and figures for the paper
 
@@ -952,6 +957,18 @@ failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
   retention.
 
 ## 9. What the fifth round changed in earlier claims
+
+- **"Select by validation loss" is narrowed to the setting it was found in** (T7, both
+  registered predictions failed in both settings, (f) reversed). With a frozen ESM-2 650M
+  on the rounds, held-out accuracy does not decay (it falls 0.07 points after its peak)
+  although validation loss climbs from 0.56 to 1.29, so following the loss stops early
+  and costs 0.76 ± 0.47 points (two SE) against validation-accuracy selection. With the
+  SeqCNN on the `target` grouping as environments, held-out accuracy is near chance
+  throughout and validation loss stops at its worst point (−2.10 ± 0.93). The paper's
+  first finding stands for the benchmark's SeqCNN on the four rounds; as a general
+  recommendation it is withdrawn. What generalises is weaker: no validation rule on the
+  training rounds reliably tracks held-out accuracy, so a result should be reported with
+  its training length.
 
 - "Sample-level selection is harmful / worse than random" is withdrawn as a claim about
   the idea. By the paper's rule it is a null in 13 of 16 cells, slightly negative on
