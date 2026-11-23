@@ -1777,6 +1777,37 @@ estimate), and less than half of default ER's loss against fine-tuning is recove
 training stays below 0.1 (memorised). If (d) fails, ER's harm on the rounds is a
 budget artefact and the paper must say so.
 
+## 0p. Ranking metrics and the selection rule elsewhere: designs T6 and T7, fixed before any of their runs
+
+Written on 2026-11-23 after the outside review, which asked for metrics beyond accuracy
+and for the validation-loss finding to be checked beyond the SeqCNN on the four rounds.
+No run of T6 or T7 existed. Ten seeds (0-9) unless stated, rules as in 0e; GPUs 0 and 1
+only, shared with T5.
+
+**T6, ranking metrics.** The paper's leave-one-round-out comparison rerun with the
+held-out predictions saved at every checkpoint: joint ERM, fine-tuning, ER and PDCL at
+3,000 and 15,000 total steps, the checkpoint picked by validation loss within the final
+phase as in the paper. Metrics on the held-out round: AUROC, AUPRC (binders positive),
+balanced accuracy and MCC, averaged over the four held-out rounds.
+*Predictions.* (a) PDCL − fine-tuning is within two standard errors of zero in AUROC at
+both lengths. (b) ER is below fine-tuning in AUROC at 3,000 steps (point estimate). (c)
+Joint ERM is above every sequential method in AUROC at 15,000 steps. (d) The accuracy
+differences of these reruns agree in sign with the paper's tables (a check of the
+reruns, not a claim). If (a) fails, the paper's central claim depends on the metric.
+
+**T7, the selection rule elsewhere.** Joint ERM for 15,000 steps, held-out accuracy and
+validation accuracy and loss logged at every checkpoint, selected three ways (best
+validation accuracy, lowest validation loss, last), in two settings: (i) the frozen
+ESM-2 650M with an MLP head of A3 on the four rounds, leave-one-round-out; (ii) the
+SeqCNN on the `target` grouping (four tasks, no antigen shared) used as environments,
+leave-one-task-out.
+*Predictions.* In each setting: (e) held-out accuracy peaks and then falls by at least
+1 point by the end, while validation accuracy moves by less than that fall; (f)
+validation-loss selection beats validation-accuracy selection by more than two
+standard errors at 15,000 steps. If (e) fails in a setting, the overfitting the paper
+describes is specific to the SeqCNN on the rounds there; if (f) fails, the paper must
+narrow its recommendation to that setting.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
