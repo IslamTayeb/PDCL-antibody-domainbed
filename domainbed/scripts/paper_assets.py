@@ -15,7 +15,7 @@ import numpy as np
 ROOTS = {750: "outputs/b1_s750", 1500: "outputs/b1_s1500", 3000: "outputs/b1_short",
          6000: "outputs/b1_s6000", 15000: "outputs/b1", 30000: "outputs/b1_s30000"}
 STREAM = {4000: "outputs/b1_stream_short", 20000: "outputs/b1_stream"}
-SEQ = ("Finetune", "ER", "ER_FF", "PDCL_RS", "PDCL")
+SEQ = ("Finetune", "ER", "PDCL_RS")
 JOINT = ("ERM", "IRM", "VREx", "GroupDRO", "CORAL", "SD")
 DG = JOINT[1:]
 LABEL = {"ERM": "Joint ERM", "IRM": "IRM", "VREx": "V-REx", "GroupDRO": "GroupDRO", "CORAL": "CORAL",
@@ -167,8 +167,8 @@ def numbers():
                 m, s, _ = acc(b, a, rule)
                 N[f"acc_{a}_{rule}_{b}"] = f"{m:.1f}"
         for rule in ("val", "vloss"):
-            pairs = [("PDCL_RS", "Finetune"), ("PDCL_RS", "ER"), ("ER", "Finetune"), ("PDCL", "PDCL_RS"),
-                     ("ER_FF", "ER"), ("PDCL_RS", "ERM"), ("Finetune", "ERM")]
+            pairs = [("PDCL_RS", "Finetune"), ("PDCL_RS", "ER"), ("ER", "Finetune"),
+                     ("PDCL_RS", "ERM"), ("Finetune", "ERM")]
             if b != 30000:
                 pairs += [(a, "ERM") for a in DG]
             for a1, a2 in pairs:
@@ -217,8 +217,6 @@ def numbers():
     N["dg_long_vloss_absmax"] = f"{max(abs(dm(15000, a, 'ERM', 'vloss')) for a in three + ('SD',)):.1f}"
     N["erm_vloss_range"] = rng([acc(b, "ERM", "vloss")[0] for b in ROOTS if b >= 1500])
     N["erm_val_range_long"] = rng([acc(b, "ERM", "val")[0] for b in (15000, 30000)])
-    N["ffpdcl_range"] = f"${min(dm(b, 'PDCL', 'PDCL_RS', 'vloss') for b in ROOTS):+.1f}$ to ${max(dm(b, 'PDCL', 'PDCL_RS', 'vloss') for b in ROOTS):+.1f}$"
-    N["ffer_range"] = f"${min(dm(b, 'ER_FF', 'ER', 'vloss') for b in ROOTS):+.1f}$ to ${max(dm(b, 'ER_FF', 'ER', 'vloss') for b in ROOTS):+.1f}$"
     N["stream_seq_final_range"] = rng([mse([v["final_val"] for v in stream_metrics(r, a).values()])[0] for r in STREAM.values() for a in SEQ])
     N["stream_seq_forget_range"] = rng([mse([v["forgetting"] for v in stream_metrics(r, a).values()])[0] for r in STREAM.values() for a in SEQ])
     N["mem_ratio_3000"] = f"{end_stats(3000, 'PDCL_RS')['mem'] / end_stats(3000, 'ER')['mem']:.0f}"
@@ -439,7 +437,7 @@ def fig_tuning():
         b.bar(x + (i - 0.5) * 0.38, [m[0] for m in v], 0.38, yerr=[m[1] for m in v], color=color, edgecolor="black",
               linewidth=0.5, capsize=2, error_kw={"linewidth": 0.8}, label=label, zorder=3)
     b.set_xticks(x)
-    b.set_xticklabels(["Joint\nERM", "Fine-\ntuning", "ER", "ER\n+ FF", "PDCL", "PDCL\n+ FF"])
+    b.set_xticklabels(["Joint\nERM", "Fine-\ntuning", "ER", "PDCL"])
     b.set_ylabel("Forgetting (Points)")
     b.set_ylim(0, 5.5)
     top_legend(b)
@@ -450,8 +448,6 @@ def main():
     numbers()
     tables()
     style()
-    for old in FIG.glob("fig_*"):
-        old.unlink()
     for f in (fig_trajectory, fig_selection, fig_budget, fig_mechanism, fig_tuning):
         f()
     print(json.dumps(N, indent=1))
