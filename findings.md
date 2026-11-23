@@ -736,6 +736,11 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | T6 (b) | ER below FT in AUROC at 3,000 | Held (−0.0257 ± 0.0043) |
 | T6 (c) | Joint ERM above every sequential method in AUROC at 15,000 | Held (+0.058 to +0.062) |
 | T6 (d) | Rerun accuracy differences agree in sign with the paper | Held (8 of 8 real differences) |
+| T5 (a) | Leave-one-round-out PDCL − FT within two SE in at least 5 of 6 training orders, and at most 0.5 in all | **Failed** on the first clause (4 of 6; the two real cells favour PDCL, +0.30 ± 0.23 and +0.27 ± 0.21, two SE); held on the second (all within ±0.30) |
+| T5 (b) | ER below FT in at least 5 of 6 orders | Held: 6 of 6, real in all (−1.16 to −1.89) |
+| T5 (c) | Whole stream: PDCL − FT never really negative over 24 orders; FT forgets under 6 points in at least 20 | Held: 0 of 24 negative; forgetting 2.45 to 4.10 in all 24 |
+| T5 (d) | Budget-matched ER still below FT at 3,000 steps, recovering under half of ER's loss | Held: −2.82 ± 0.96, recovery −0.43 |
+| T5 (e) | Budget-matched ER's stored examples stay memorised (loss under 0.1) | Held: 0.073 at 3,000 steps, 0.0025 at 15,000 |
 
 ## 7. Proposed story and figures for the paper
 
@@ -961,6 +966,15 @@ failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
   retention.
 
 ## 9. What the fifth round changed in earlier claims
+
+- The rounds results do not hinge on the order of the environments (T5). Over the six
+  training orders of the paper's metric, PDCL − fine-tuning runs from −0.13 to +0.30 and
+  is never really negative (pooled +0.14 ± 0.08, two SE, not registered); ER is really
+  below fine-tuning in every order. Over all 24 whole-stream orders fine-tuning forgets
+  2.5 to 4.1 points and PDCL is never really below it. ER's loss at 3,000 steps is not a
+  replay-budget artefact: with the same examples per step as fine-tuning it is still
+  2.8 points below, its stored examples still memorised; at 15,000 steps the smaller
+  loss does disappear under the matched budget.
 
 - "PDCL equals fine-tuning" holds on accuracy, balanced accuracy and MCC at both lengths
   (T6), but on ranking metrics at 3,000 steps PDCL is really lower by a fifth of an AUROC
