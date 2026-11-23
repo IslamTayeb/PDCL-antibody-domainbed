@@ -49,7 +49,8 @@ def fig(n, h=52):
 
 
 def zero(ax):
-    ax.axhline(0, color=ZERO_C, linewidth=0.8, zorder=1)
+    # the zero line is drawn at save time, and only where the data cross zero
+    ax._zero = True
 
 
 def series(ax, x, pts, color, label, shift=None, **kw):
@@ -60,7 +61,7 @@ def series(ax, x, pts, color, label, shift=None, **kw):
 
 
 def band(ax, p, color, label):
-    ax.axhline(p[0], color=color, linewidth=1.4, zorder=2, label=label)
+    ax.axhline(p[0], color=color, linewidth=1.2, linestyle="--", zorder=2, label=label)
 
 
 def legend(f, axes, ncol=4):
@@ -77,6 +78,9 @@ def legend(f, axes, ncol=4):
 
 
 def save(f, name):
+    for ax in f.axes:
+        if getattr(ax, "_zero", False) and ax.dataLim.y0 < 0 < ax.dataLim.y1:
+            ax.axhline(0, color="0.35", linewidth=0.7, zorder=1)
     f.tight_layout(pad=0.4, w_pad=2.2, rect=(0.015, 0, 1, 0.9))
     f.savefig(pa.FIG / f"{name}.pdf", dpi=600)
     f.savefig(pa.FIG / f"{name}.png", dpi=250)
@@ -186,10 +190,9 @@ def fig_length():
     c.set_xlabel("Fixed Replay Weight")
     c.set_title("16 Tasks, Memory 1,000", fontsize=8)
     b.set_title("Memory 1,000", fontsize=8)
-    lo = min(ax.get_ylim()[0] for ax in (b, c))
-    hi = max(ax.get_ylim()[1] for ax in (b, c))
+    # one scale for b and c, so the spread across replay weights is read at its true size
     for ax in (b, c):
-        ax.set_ylim(min(lo, -0.3), hi)
+        ax.set_ylim(1.0, 3.6)
     legend(f, [b], ncol=2)
     save(f, "fig_scope_length")
 

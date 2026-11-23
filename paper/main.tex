@@ -214,7 +214,7 @@ Dividing the memory by the duals (Section~\ref{sec:method}) is a null against a 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_replay.pdf}
-\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the horizontal line. \textbf{c}, against memory size; ``All'' stores every earlier example. Means over ten seeds.}
+\caption{Replay against PDCL, minus fine-tuning. \textbf{a}, \textbf{b}, against the fixed replay weight (memory 200); PDCL sets its own weights and is the dashed line. \textbf{c}, against memory size; ``All'' stores every earlier example. Means over ten seeds.}
 \label{fig:replay}
 \end{figure}
 
@@ -226,7 +226,7 @@ We tested three explanations, and all failed. Measuring the constraints on held-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_scope_length.pdf}
-\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (horizontal line). Panels b and c use memory $1{,}000$ and show means over one repeat of ten seeds.}
+\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, fine-tuning's forgetting and its gap to joint training. \textbf{b}, replay and PDCL minus fine-tuning. \textbf{c}, at 16 tasks, fixed replay weights against PDCL (dashed line). Panels b and c use memory $1{,}000$ and show means over one repeat of ten seeds.}
 \label{fig:length}
 \end{figure}
 
