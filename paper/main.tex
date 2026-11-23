@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-Surrogate models in antibody design are retrained after every design round. Primal-dual continual learning (PDCL) constrains the loss on earlier rounds and weights a replay memory by the resulting dual variables, which makes it a natural candidate for this setting. We test it on Antibody DomainBed against joint training, sequential fine-tuning and plain replay, with ten seeds and six training lengths. A fair test first required a change to model selection. Held-out accuracy peaks after about \num{erm_peak_step} steps and then falls by \num{erm_drop} points while validation accuracy stays flat, so the benchmark's selection rule picks overfit checkpoints; validation loss does not. Under the corrected protocol PDCL matches fine-tuning with no memory at every training length (within \num{pdcl_ft_absmax} points) and after tuning. Dual weighting does remove the \num{er_ft_range} points that plain replay costs, but only by leaving the memory almost unused. Sequential training trails joint training by about one point.
+Surrogate models in antibody design are retrained after every design round. Primal-dual continual learning (PDCL) constrains the loss on earlier rounds and weights a replay memory by the resulting dual variables, which makes it a natural candidate for this setting. We test it on Antibody DomainBed against joint training, sequential fine-tuning and plain replay, with ten seeds and six training lengths. A fair test first required a change to model selection. Held-out accuracy peaks after about \num{erm_peak_step} steps and then falls by \num{erm_drop} points while validation accuracy stays flat, so the benchmark's selection rule picks overfit checkpoints; validation loss does not. Under the corrected protocol PDCL matches fine-tuning with no memory at every training length (within \num{pdcl_ft_absmax} points) and after tuning. Dual weighting does remove the \num{er_ft_range} points that plain replay costs, but only by leaving the memory almost unused. Sequential training trails joint training by about one point. On regroupings of the data that do forget, PDCL is almost never worse than fine-tuning (2 of 177 settings), unlike replay at any fixed weight. It also never beats tuned replay, and on longer streams its gap to replay grows for reasons we could not find.
 \end{abstract}
 
 \section{Introduction}
@@ -28,13 +28,15 @@ An antibody design campaign runs in rounds. A generative model proposes candidat
 
 The benchmark trains on all available rounds at once. In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} looks well suited to it. It minimizes the loss on the new round subject to a bound on the loss of each earlier round, and its dual variables say how costly each earlier round is to retain.
 
-We ask one question: does PDCL help a surrogate that sees the design rounds one at a time? Answering it took \num{n_runs} training runs and produced three findings.
+We ask one question: does PDCL help a surrogate that sees the design rounds one at a time? Answering it took \num{n_runs} training runs and produced four findings.
 
 \emph{The benchmark's model selection hides overfitting.} Accuracy on a held-out round peaks early and then decays, and validation accuracy on the training rounds does not move (Section~\ref{sec:selection}). Selected that way, results depend on how long a method was trained: V-REx, GroupDRO and CORAL beat joint ERM by \num{dg_long_val_range} points at $15{,}000$ steps and by at most \num{dg_short_val_absmax} at shorter lengths. Selecting by validation loss removes the dependence. We use it for everything that follows.
 
 \emph{PDCL equals fine-tuning.} At six training lengths, PDCL and sequential fine-tuning with no memory differ by at most \num{pdcl_ft_absmax} points on held-out rounds (Section~\ref{sec:pdcl}). Tuning the learning rate, the dual step size, the constraint level and the memory size does not separate them.
 
 \emph{The reason is visible in the dual variables.} Plain replay overfits its 200 stored examples and loses \num{er_ft_range} points against no memory at all. PDCL avoids that loss because its constraints are nearly satisfied without intervention, so the dual variables stay near zero and the memory receives almost no weight (Section~\ref{sec:why}). The optimization works as designed. On this benchmark there is little for it to do.
+
+\emph{Where there is more to do, PDCL is safe but not strong.} On regroupings of the same data that forget more, PDCL is almost never below fine-tuning, which no fixed replay weight achieves. But it never beats tuned or larger replay, its memory allocation and sample selection are nulls, and on streams of up to 16 tasks its gap to replay grows for reasons we tested and could not find (Section~\ref{sec:scope}).
 
 \section{Primal-dual continual learning}
 \label{sec:method}
@@ -190,17 +192,67 @@ Held-out accuracy is not what continual learning optimizes, so Table~\ref{tab:st
 \input{generated/tab_stream.tex}
 \end{table}
 
+\section{How far does the idea go?}
+\label{sec:scope}
+
+The rounds leave PDCL nothing to protect. To see what it does when there is something to protect, we regroup the same $10{,}606$ examples into streams whose earlier tasks are costly to retain, and keep data, model, methods and defaults fixed. All results in this section are retention: final accuracy over every task of the stream, as in Section~\ref{sec:retention}, with one task's data per phase, $1{,}000$ steps per task and a memory of 200 unless stated. Differences are paired by seed over ten seeds, and we call one real only beyond two standard errors. Every design and prediction was written down before its runs existed, and we report the predictions that failed alongside those that held.
+
+\paragraph{Streams.}
+\emph{Label skew} (\texttt{skew:$q$}) deals a fraction $q$ of the binders to the even tasks and $1-q$ to the odd ones, so the binder rate alternates between tasks; the \emph{swing}, the highest minus the lowest task binder rate, is $2q-1$. \emph{New antigens} (\texttt{aglen}, \texttt{target}) group the antigens so that no antigen is shared between tasks while binder rates stay close. \emph{Seed antibodies} (\texttt{seed}) deal whole seed antibodies to tasks, so no antibody family is shared. The design rounds have a swing of $0.20$.
+
+\paragraph{The rounds sit at the easy end.}
+Fine-tuning's forgetting grows steeply with the swing (Figure~\ref{fig:dial}a), but a memory of 200 starts to pay only from a swing of $0.70$, for replay and PDCL alike (Figure~\ref{fig:dial}b): $+3.3\pm0.7$ and $+2.5\pm0.4$ points over fine-tuning there, $+8.9\pm0.5$ and $+7.4\pm0.4$ at $0.90$. New antigens alone cause little forgetting ($3.2$ and $3.4$ points on \texttt{aglen} and \texttt{target}). The one natural grouping that forgets is by seed antibody: fine-tuning forgets $9.8\pm0.5$ points and ends $4.7\pm0.5$ below joint training, although its swing is only $0.12$. We could not explain why. Two accounts we registered, conflicting labels on similar inputs and loss of memorised antibodies, both failed their tests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scope_dial.pdf}
+\caption{Label-skew streams of four tasks. \textbf{a}, forgetting of fine-tuning against the binder-rate swing between tasks; the design rounds have a swing of $0.20$. \textbf{b}, final accuracy of replay and PDCL (memory 200) minus fine-tuning, paired by seed. Means over ten seeds; bars are two standard errors.}
+\label{fig:dial}
+\end{figure}
+
+\paragraph{PDCL's merit is restraint.}
+Over 177 settings (streams, memory sizes, training lengths, stream lengths, dual step sizes and constraint levels), PDCL at its defaults is really below fine-tuning in two, the worse by $0.57\pm0.28$ points; chance alone would give about six. Replay with a fixed weight has no such setting. On streams with new antigens, ER with 200 stored examples is $2$ to $2.5$ points below fine-tuning, because it memorises the stored examples and gets worse on the tasks they came from (the mechanism of Section~\ref{sec:why}). PDCL's duals fall to about $0.003$ and it loses nothing. No fixed weight is safe everywhere (Figure~\ref{fig:replay}a,b). Large weights are needed under strong skew and hurt on new antigens, and each of six weights from $0.01$ to $3$ is $2.3$ to $5.6$ points below PDCL on some stream. PDCL finds the right side of this trade-off without tuning.
+
+\paragraph{It does not repair what replay repairs.}
+The same caution caps PDCL's gains. With the weight chosen on five seeds and scored on the other five, tuned replay beats PDCL by $1.9\pm0.4$ points on \texttt{skew:0.95} and is level with it on the rounds, \texttt{aglen} and \texttt{skew:0.6}. A larger memory helps replay much more than PDCL (Figure~\ref{fig:replay}c). Storing every earlier example, replay gains $+3.9\pm0.5$ on the rounds and reaches joint training, while PDCL ends $1.9\pm0.4$ below it there and $1.1\pm0.3$ below it on \texttt{aglen}. On the seed-antibody stream a memory of 200 repairs little for either method (replay $+0.75\pm0.48$, PDCL $+0.59\pm0.21$ of a $4.7$-point gap). Storing every example, tuned replay closes the whole gap and PDCL $85\%$ of it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scope_replay.pdf}
+\caption{Replay at a fixed weight against PDCL, final accuracy minus fine-tuning. \textbf{a}, \textbf{b}, against the replay weight on a strongly skewed stream and on a stream of new antigens (memory 200); PDCL, which sets its own weights, is the band. \textbf{c}, against memory size on the new-antigen stream; ``all'' stores every earlier example. Means over ten seeds; bars and bands are two standard errors.}
+\label{fig:replay}
+\end{figure}
+
+\paragraph{Its other two mechanisms do nothing measurable here.}
+Dividing the memory by the dual variables (Section~\ref{sec:method}) is a null against a uniform division in all 8 stream-by-memory cells at the default mixing weight. It is still a null in all 16 cells of the longer streams below, although the duals there are lopsided: the largest takes 30 to 70\% of the memory. Choosing which examples to store by sample-level dual variables, the paper's other proposal, is a null in 13 of 16 cells and slightly negative on average. These nulls are not an implementation failure: on sequential MNIST with the paper's settings our PDCL reaches $60.4\pm1.9\%$, against the $57.8\%$ reported.
+
+\paragraph{On longer streams the gap to replay grows, for a reason we did not find.}
+A long campaign has many rounds, so we cut the seed-antibody stream (with antibodies assigned to tasks at random) into 2, 4, 8 and 16 tasks. Fine-tuning forgets $10.9\pm0.5$ points with 2 tasks and $17.8\pm0.5$ with 16, and its gap to joint training grows from $2.2\pm0.2$ to $5.4\pm0.5$ (Figure~\ref{fig:length}a). Both memory methods keep helping at every length, but PDCL falls further behind replay (Figure~\ref{fig:length}b). With a memory of $1{,}000$ the difference is $-0.62\pm0.41$ at 2 tasks and $-0.95\pm0.39$ at 16, and PDCL forgets 2 to 5 points more than replay at every length. Smaller tasks are fitted more tightly, so the constraint levels fall from $0.55$ to $0.07$ and the stored examples are memorised. The loss on them falls from $0.54$ to $0.04$, while the validation loss of the same tasks rises from $0.67$ to $1.78$.
+
+We tested two explanations, and both failed. \emph{Constraints measured on memorised data.} Measuring each constraint on held-out examples of its task instead of on the memory closes none of the deficit ($-0.09\pm0.41$ at 16 tasks, memory 200). Even measuring it on the validation split, which no deployable method can do, only brings PDCL level with replay ($+0.62\pm0.45$ and $+0.15\pm0.49$). \emph{Duals that are too small.} PDCL's mean dual at 16 tasks is $0.06$, so PDCL might be replay at a weight of about $0.06$. It is not (Figure~\ref{fig:length}c). At 16 tasks and memory $1{,}000$, every fixed weight from $0.01$ to $3$ beats fine-tuning by $2.6$ to $3.4$ points, with no two weights separable, and PDCL ($+2.33\pm0.26$) is below all of them, really so against $0.01$ ($-0.46\pm0.20$) and $0.1$ ($-1.02\pm0.28$). At 4 tasks the choice of weight is worth $2.5$ points; at 16 it is worth nothing. PDCL's deficit on long streams therefore stands without an explanation.
+% T4 (findings.md, section 0n) tests whether the recency skew of the duals causes it; fold in when read.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_scope_length.pdf}
+\caption{The seed-antibody stream cut into 2 to 16 tasks. \textbf{a}, forgetting of fine-tuning and its gap to joint training. \textbf{b}, final accuracy of replay and PDCL minus fine-tuning (memory $1{,}000$). \textbf{c}, at 16 tasks, replay at fixed weights against PDCL (band). Means over ten seeds; bars and bands are two standard errors.}
+\label{fig:length}
+\end{figure}
+
+\paragraph{Retention is not generalization.}
+These conclusions concern accuracy on tasks a model was trained on. On the paper's metric, accuracy on a held-out task, the rounds show the pattern of Section~\ref{sec:pdcl}: replay is $1.8$ points below fine-tuning and PDCL equals it. Elsewhere most differences vanish or reverse. On the new-antigen streams every method is below $50\%$ on a held-out task.
+
 \section{Discussion and limitations}
 
 PDCL is useful when earlier tasks are expensive to retain. Here they are cheap: a surrogate fine-tuned on the latest round keeps all but three or four points of accuracy on earlier rounds, and about one point separates it from joint training on a new round. A method that spends effort in proportion to the cost of retention spends almost none, and ends where fine-tuning ends. Replay with fixed weights does worse because it spends the effort regardless and overfits a small memory.
 
 Two consequences follow for this benchmark. When all past rounds can be stored, as they can here, joint retraining with early stopping is the method to beat, and a continual method needs a cost or privacy argument to justify itself. And comparisons selected by validation accuracy should be read with the training length in mind, since a regularizer can look like a better method only because it slows overfitting.
 
-Several things limit these conclusions. All runs use the SeqCNN backbone; a pretrained protein language model may overfit differently. We ran five of the benchmark's domain generalization methods, at default hyperparameters. We adopted validation-loss selection after seeing held-out accuracy decay, so its gain is a diagnosis on this benchmark and should be checked on others; it uses no test data. The labels are computed stability proxies. With four rounds, dual-driven memory allocation makes at most two decisions, and a campaign with many rounds and stronger shifts between them would test PDCL where it has more to do.
+Several things limit these conclusions. All runs use the SeqCNN backbone; a pretrained protein language model may overfit differently. We ran five of the benchmark's domain generalization methods, at default hyperparameters. We adopted validation-loss selection after seeing held-out accuracy decay, so its gain is a diagnosis on this benchmark and should be checked on others; it uses no test data. The labels are computed stability proxies. Section~\ref{sec:scope} tests PDCL on streams with more forgetting and up to 16 tasks. These streams are regroupings of one dataset, not new campaigns, and they measure retention rather than generalization.
 
 \section{Conclusion}
 
-On Antibody DomainBed, primal-dual continual learning matches sequential fine-tuning at every training length and after tuning, and both trail joint training by about a point. Its dual variables correctly report that earlier rounds need little protection, which also explains why fixed-weight replay hurts. Getting to that answer required replacing the benchmark's validation-accuracy rule with validation loss, which removes a dependence on training length large enough to reorder methods. Code and the results of all \num{n_runs} runs are available.
+On Antibody DomainBed, primal-dual continual learning matches sequential fine-tuning at every training length and after tuning, and both trail joint training by about a point. Its dual variables correctly report that earlier rounds need little protection, which also explains why fixed-weight replay hurts. Getting to that answer required replacing the benchmark's validation-accuracy rule with validation loss, which removes a dependence on training length large enough to reorder methods. Where the data do forget, PDCL's merit is restraint: it rarely costs accuracy and needs no tuning, but tuned or larger replay repairs more, and on long streams more still, for a reason we could not identify. Code and the results of all \num{n_runs} runs are available.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
