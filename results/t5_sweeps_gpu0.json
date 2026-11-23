@@ -1,0 +1,2788 @@
+[
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0123",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0123",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0132",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0132",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    3,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0213",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    1,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0213",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    1,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0231",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    3,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0231",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    3,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0312",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0312",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    1,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0321",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o0321",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    2,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1023",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1023",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1032",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1032",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    3,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1203",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    0,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1203",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1230",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    3,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1230",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1302",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1302",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1320",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    2,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o1320",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    2,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2013",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    1,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2013",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    1,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2031",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    3,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2031",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    3,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2103",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    0,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2103",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    0,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2130",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    3,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2130",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    3,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2301",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2301",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    0,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2310",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o2310",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    1,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3012",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3012",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    1,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3021",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3021",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    2,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3102",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3102",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    0,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3120",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    2,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3120",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    2,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3201",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3201",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    0,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3210",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   -1
+  ],
+  "steps": 4000,
+  "checkpoint_freq": 250,
+  "stream": "rounds",
+  "output_root": "outputs/t5/whole",
+  "tag": "o3210",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    1,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o123",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o123",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o132",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o132",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o213",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o213",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o231",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o231",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o312",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o312",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o321",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o321",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o023",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o023",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o032",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o032",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o203",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o203",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o230",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o230",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    3,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o302",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o302",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o320",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   1
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o320",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    2,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o013",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o013",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o031",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o031",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    3,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o103",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    3
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o103",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    3
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o130",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o130",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    3,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o301",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o301",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    0,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o310",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   2
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o310",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    3,
+    1,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o012",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o012",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    1,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o021",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o021",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    0,
+    2,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o102",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o102",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    0,
+    2
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o120",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o120",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    1,
+    2,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o201",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o201",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    0,
+    1
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o210",
+  "algorithms": [
+   "Finetune"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/loo",
+  "tag": "o210",
+  "algorithms": [
+   "ER",
+   "PDCL_RS"
+  ],
+  "hparams": {
+   "train_order": [
+    2,
+    1,
+    0
+   ],
+   "buffer_size": 200
+  }
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/budget3000",
+  "algorithms": [
+   "Finetune",
+   "ER"
+  ]
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 3000,
+  "checkpoint_freq": 100,
+  "stream": "rounds",
+  "output_root": "outputs/t5/budget3000",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "budget",
+  "hparams": {
+   "batch_size": 16,
+   "replay_batch": 8
+  }
+ }
+]

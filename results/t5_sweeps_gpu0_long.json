@@ -1,0 +1,52 @@
+[
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 15000,
+  "checkpoint_freq": 500,
+  "stream": "rounds",
+  "output_root": "outputs/t5/budget15000",
+  "algorithms": [
+   "Finetune",
+   "ER"
+  ]
+ },
+ {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "envs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "steps": 15000,
+  "checkpoint_freq": 500,
+  "stream": "rounds",
+  "output_root": "outputs/t5/budget15000",
+  "algorithms": [
+   "ER"
+  ],
+  "tag": "budget",
+  "hparams": {
+   "batch_size": 16,
+   "replay_batch": 8
+  }
+ }
+]
