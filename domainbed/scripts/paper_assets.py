@@ -329,12 +329,10 @@ def fig_trajectory():
         for key, color, label in keep:
             steps, m, s = trajectory(root, "ERM", key, 100)
             ax.plot(steps / 1000, m, color=color, label=label, zorder=3)
-            ax.fill_between(steps / 1000, m - s, m + s, color=color, alpha=0.25, linewidth=0, zorder=2)
         ax.set_ylabel("Accuracy (%)")
     b.set_ylim(62, 71)
     steps, m, s = trajectory(root, "ERM", "agg_val_loss")
     c.plot(steps / 1000, m, color=NIGHT, zorder=3)
-    c.fill_between(steps / 1000, m - s, m + s, color=NIGHT, alpha=0.2, linewidth=0, zorder=2)
     c.set_ylabel("Validation Loss")
     top_legend(a, ncol=2)
     runs = load(root, "ERM")
@@ -355,16 +353,15 @@ def fig_selection():
     for rule, color, label, marker in (("val", CYAN, "Val. Accuracy (Standard)", "o"),
                                        ("vloss", RED, "Val. Loss", "s"), ("last", GREY, "Last Checkpoint", "^")):
         ms_ = [acc(bud, "ERM", rule) for bud in budgets]
-        a.errorbar(budgets, [m[0] for m in ms_], [m[1] for m in ms_], color=color, marker=marker, label=label,
-                   capsize=2, zorder=3)
+        a.plot(budgets, [m[0] for m in ms_], color=color, marker=marker, label=label, zorder=3)
     budget_axis(a, budgets)
     a.set_ylabel("Held-Out Accuracy (%)")
     top_legend(a)
     x = np.arange(len(DG))
     for i, (rule, color, label) in enumerate((("val", CYAN, "Selected by Val. Accuracy"), ("vloss", RED, "Selected by Val. Loss"))):
         d = [diff(15000, m, "ERM", rule) for m in DG]
-        b.bar(x + (i - 0.5) * 0.38, [v[0] for v in d], 0.38, yerr=[v[1] for v in d], color=color, edgecolor="black",
-              linewidth=0.5, capsize=2, error_kw={"linewidth": 0.8}, label=label, zorder=3)
+        b.bar(x + (i - 0.5) * 0.38, [v[0] for v in d], 0.38, color=color, edgecolor="black",
+              linewidth=0.5, label=label, zorder=3)
     b.axhline(0, color="black", linewidth=0.6, zorder=4)
     b.set_xticks(x)
     b.set_xticklabels([LABEL[m] for m in DG], fontsize=7)
@@ -379,14 +376,13 @@ def fig_budget():
     budgets = list(ROOTS)
     for alg, marker in (("ERM", "o"), ("Finetune", "s"), ("ER", "^"), ("PDCL_RS", "D")):
         ms_ = [acc(bud, alg, "vloss") for bud in budgets]
-        a.errorbar(budgets, [m[0] for m in ms_], [m[1] for m in ms_], color=COLOR[alg], marker=marker,
-                   label=LABEL[alg], capsize=2, zorder=3)
+        a.plot(budgets, [m[0] for m in ms_], color=COLOR[alg], marker=marker, label=LABEL[alg], zorder=3)
     budget_axis(a, budgets)
     a.set_ylabel("Held-Out Accuracy (%)")
     top_legend(a)
     for a1, a2, color, marker in (("PDCL_RS", "Finetune", RED, "D"), ("ER", "Finetune", CYAN, "^"), ("PDCL_RS", "ER", GREY, "o")):
         d = [diff(bud, a1, a2, "vloss") for bud in budgets]
-        b.errorbar(budgets, [v[0] for v in d], [v[1] for v in d], color=color, marker=marker, capsize=2, zorder=3,
+        b.plot(budgets, [v[0] for v in d], color=color, marker=marker, zorder=3,
                    label=f"{LABEL[a1]} − {LABEL[a2]}".replace(" (ER)", ""))
     b.axhline(0, color="black", linewidth=0.6, zorder=2)
     budget_axis(b, budgets)
@@ -423,8 +419,7 @@ def fig_tuning():
     for off, color, label, get in ((-0.12, GREY, r"Learning Rate 5×10$^{-5}$", lambda al: acc(15000, al, "vloss")),
                                    (0.12, RED, r"Learning Rate 1.5×10$^{-5}$", lambda al: mse(seed_means(ROOTS[15000], LOW[al], "vloss")))):
         v = [get(al) for al in algs]
-        a.errorbar(x + off, [m[0] for m in v], [m[1] for m in v], color=color, marker="o", linestyle="none",
-                   capsize=3, label=label, zorder=3)
+        a.plot(x + off, [m[0] for m in v], color=color, marker="o", linestyle="none", label=label, zorder=3)
     a.set_xticks(x)
     a.set_xticklabels([LABEL[al] for al in algs])
     a.set_xlim(-0.5, len(algs) - 0.5)
@@ -434,8 +429,8 @@ def fig_tuning():
     x = np.arange(len(algs))
     for i, (bud, color, label) in enumerate(((4000, CYAN, "1×10³ Steps Per Round"), (20000, RED, "5×10³ Steps Per Round"))):
         v = [mse([m["forgetting"] for m in stream_metrics(STREAM[bud], al).values()]) for al in algs]
-        b.bar(x + (i - 0.5) * 0.38, [m[0] for m in v], 0.38, yerr=[m[1] for m in v], color=color, edgecolor="black",
-              linewidth=0.5, capsize=2, error_kw={"linewidth": 0.8}, label=label, zorder=3)
+        b.bar(x + (i - 0.5) * 0.38, [m[0] for m in v], 0.38, color=color, edgecolor="black",
+              linewidth=0.5, label=label, zorder=3)
     b.set_xticks(x)
     b.set_xticklabels(["Joint\nERM", "Fine-\ntuning", "ER", "PDCL"])
     b.set_ylabel("Forgetting (Points)")

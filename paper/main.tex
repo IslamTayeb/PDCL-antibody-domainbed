@@ -87,7 +87,7 @@ Validation loss is not flat. It reaches \num{erm_vloss_min} at step \num{erm_vlo
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_trajectory.pdf}
-\caption{Joint ERM over $15{,}000$ training steps (mean $\pm$ SE over ten seeds, averaged over the four held-out rounds). \textbf{a}, accuracy on the training and validation splits of the training rounds and on the held-out round. \textbf{b}, the validation and held-out curves enlarged. \textbf{c}, loss on the validation splits. Vertical lines mark the average step each selection rule picks.}
+\caption{Joint ERM over $15{,}000$ training steps (means over ten seeds and the four held-out rounds). \textbf{a}, accuracy on the training and validation splits of the training rounds and on the held-out round. \textbf{b}, the validation and held-out curves enlarged. \textbf{c}, loss on the validation splits. Vertical lines mark the average step each selection rule picks.}
 \label{fig:trajectory}
 \end{figure}
 
@@ -100,7 +100,7 @@ At $15{,}000$ steps under the benchmark's rule, V-REx, GroupDRO and CORAL beat E
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_selection.pdf}
-\caption{\textbf{a}, held-out accuracy of joint ERM against training length under three checkpoint-selection rules. \textbf{b}, accuracy of five domain generalization methods minus joint ERM at $15{,}000$ steps, under the two validation rules. Means $\pm$ SE over ten seeds (five at $30{,}000$ steps).}
+\caption{\textbf{a}, held-out accuracy of joint ERM against training length under three checkpoint-selection rules. \textbf{b}, accuracy of five domain generalization methods minus joint ERM at $15{,}000$ steps, under the two validation rules. Means over ten seeds (five at $30{,}000$ steps).}
 \label{fig:selection}
 \end{figure}
 
@@ -129,7 +129,7 @@ Sequential training costs \num{ft_erm_range} points against joint ERM up to $6{,
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_budget.pdf}
-\caption{\textbf{a}, leave-one-round-out test accuracy against total training steps, selected by validation loss. \textbf{b}, paired differences between sequential methods. Means $\pm$ SE over ten seeds (five at $30{,}000$ steps).}
+\caption{\textbf{a}, leave-one-round-out test accuracy against total training steps, selected by validation loss. \textbf{b}, paired differences between sequential methods. Means over ten seeds (five at $30{,}000$ steps).}
 \label{fig:budget}
 \end{figure}
 
@@ -172,7 +172,7 @@ Continual learning optimizes retention, which Table~\ref{tab:stream} and Figure~
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_tuning.pdf}
-\caption{\textbf{a}, leave-one-round-out test accuracy at $15{,}000$ steps with the default and a lower learning rate, selected by validation loss. \textbf{b}, forgetting in the four-round stream at two phase lengths. Means $\pm$ SE over seeds.}
+\caption{\textbf{a}, leave-one-round-out test accuracy at $15{,}000$ steps with the default and a lower learning rate, selected by validation loss. \textbf{b}, forgetting in the four-round stream at two phase lengths. Means over seeds.}
 \label{fig:tuning}
 \end{figure}
 
