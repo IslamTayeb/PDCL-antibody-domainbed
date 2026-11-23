@@ -1651,6 +1651,44 @@ at T = 16 at both memory sizes. If (b) and (c) hold, the long-stream deficit is
 explained as weak replay; if they fail, the duals' size is not the cause and I will say
 so with the cause still unknown.
 
+## 0n. Is it how PDCL spreads its weight across tasks? Design T4, fixed before any of its runs
+
+Written on 2026-11-23 after T3 was read; no run of T4 existed. Ten seeds, rules as in
+0e. Started at the user's go-ahead ("take GPU 0 + 1").
+
+T3 rules out the size of PDCL's replay weight. What T3's runs also show, read after the
+fact and not registered, is how that weight is spread. At T = 16, memory 1,000, PDCL's
+final duals are about 0.001 on tasks 0-7 and 0.12-0.24 on tasks 10-14 (memory 200: at
+most 0.002 on tasks 0-7). Those early tasks forget more than under ER at the matched
+weight 0.1 (task 0: 24.3 against 20.2). The account to test: once a task's stored
+examples are memorised its constraint is satisfied, its dual decays to zero, and that
+task is no longer replayed at all. So PDCL replays only the recent tasks, and its deficit
+on a long stream comes from this recency skew, not from the total weight or from the
+memory partition. In the trainer both methods minimise current loss + sum_k w_k
+(replay loss_k - eps_k); the eps_k offset carries no gradient, so ER at a fixed weight c
+and PDCL with every dual held at c are the same objective. The ladder below changes one
+thing at a time, using only existing hparams (`replay_weight`, `dual_lr`, `dual_init`,
+`alpha`).
+
+**T4.** Stream `seed:random:16`; memory 200 and 1,000; 1,000 steps per task; ten seeds
+(0-9); `envs: [-1]`. Let c_M be default PDCL's mean final dual in T3 (c_200 = 0.0104,
+c_1000 = 0.0645). Arms per memory M:
+`Finetune` (shared); `ER` at weight 1 (reference); R0 `ER` at weight c_M; R1 `PDCL_RS`
+with `dual_lr` 0 and `dual_init` c_M (duals frozen, equal across tasks); R2 `PDCL_RS`
+with `dual_init` c_M and the default `dual_lr` (warm start, duals free); R3 `PDCL_RS`
+at the default; R3a `PDCL_RS` with `alpha` 0 (uniform memory partition, duals free).
+*Predictions.* (a) Implementation check: R1 - R0 is within two standard errors at both
+memory sizes (same objective; the partition is uniform when the duals are equal). (b)
+The skew is the cause: R1 - R3 is positive and real at memory 1,000, and R1's mean
+forgetting on tasks 0-7 is below R3's by more than two standard errors. (c) The
+partition is not the cause: R3a - R3 is within two standard errors at both memory sizes,
+as T1 (e) found. (d) The starting value does not matter: R2 - R3 is within two standard
+errors at both memory sizes, and R2's mean final dual on tasks 0-7 is below 0.01 at
+memory 1,000 (the warm duals decay as the default ones do). (e) R1 closes at least half
+of PDCL's deficit against ER at weight 1 at memory 1,000: (R1 - R3) / (ER(1) - R3)
+>= 0.5. If (b) fails, the recency skew is not the cause either and I will say so, with
+the deficit still unexplained after four accounts.
+
 ## Five-line summary
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
