@@ -29,7 +29,11 @@ on the same stream, 180 runs, `findings_t2.md`), with figures `fig_t1_tasks` and
 `fig_t2_constraints`. Both report "±" as two standard errors, unlike the rest of this
 file. T3 (the ER weight dial on the same stream, 300 runs,
 `findings_t3.md`) is folded in too: it asked whether PDCL on a long stream is simply
-replay at a very small weight, and all five of its predictions failed. What these rounds changed in earlier claims is
+replay at a very small weight, and all five of its predictions failed. T4 (a ladder from
+replay to PDCL on the same stream, 130 runs, `findings_t4.md`, section 0n) is folded in
+as well: the recency skew of the duals is not the cause either, and T4 is the third
+repeat of the T = 16 configuration, which showed that single ten-seed runs of it are
+noisier than their standard errors suggest (section 8). What these rounds changed in earlier claims is
 listed in section 9.
 
 Conventions: whole stream of four tasks, 1,000 steps per task, memory of 200 stored
@@ -364,8 +368,16 @@ Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning 
   (+0.62 ± 0.90, +0.15 ± 0.98). Nor is it the size of the duals (T3): on the same stream
   PDCL is below *every* fixed replay weight from 0.01 to 3 where the deficit is real,
   and at memory 200 it is the weakest of the seven memory arms (+0.82 ± 0.41 against
-  +0.95 to +1.38 for the fixed weights). Section 4 has both diagnoses and what remains
-  unexplained.
+  +0.95 to +1.38 for the fixed weights). Nor is it the recency skew of the duals (T4):
+  holding every dual at PDCL's mean cuts the early tasks' forgetting but not the
+  deficit. Section 4 has the three diagnoses and what remains unexplained.
+- **How large the long-stream deficit is, from three repeats** (T1, T3, T4 ran the same
+  T = 16 configuration on seeds 0-9; pooling them was not registered). PDCL − ER(1) is
+  −0.68, −0.45, −0.81 at memory 200 and −0.95, −0.73, −0.29 at memory 1,000; averaged per
+  seed over the three repeats −0.65 ± 0.21 and −0.65 ± 0.27 (one standard error), real
+  at both. So the deficit is real and about two-thirds of a point. Finer claims made from
+  one repeat (it grows with T; PDCL is really below particular fixed weights) are within
+  run-to-run noise.
 - **Sample-level selection by the paper's rule is a null** (V2). With per-example levels
   10% above the task's, duals only for stored examples, and the dual-proportional draw
   when a task's share is cut, selection minus random is within two standard errors in 13
@@ -530,6 +542,33 @@ PDCL is replay at a weight two orders of magnitude too small. The ER weight dial
 - **After T1, T2 and T3 the cause of PDCL's deficit on a long stream is unknown**, and
   the two accounts I could state have both been tested and failed.
 
+**The skew account fails as well (T4; (c) and (d) held, (a), (b) and (e) failed).** T3's
+runs showed PDCL's duals collapsing to about 0.001 on the first half of the tasks while
+the last few get 0.12 to 0.24, so PDCL in effect replays only recent tasks. T4 laddered
+from replay to PDCL at T = 16 ("±" two standard errors, as in T1 to T3):
+- **The skew is real and has the predicted effect on the parts, not on the total.**
+  Default PDCL's final duals at memory 1,000 are 0.0005 to 0.013 on tasks 0-7 and 0.14 to
+  0.27 on tasks 10-13; warm-started duals decay to the same shape (0.0015 on tasks 0-7,
+  (d) held). Holding every dual at the mean (R1) cuts forgetting on tasks 0-7 by
+  1.34 ± 1.24 (real), but R1 − PDCL in final accuracy is +0.44 ± 0.56 at memory 1,000, a
+  null, so (b) and the registered consequence fire: the skew is not the cause.
+- The memory partition is again not the cause (alpha 0 against 0.5, (c) held, as in T1
+  and E3).
+- **The implementation check failed at memory 200**: frozen-dual PDCL (R1) and ER at the
+  same fixed weight (R0) have the same objective, yet R1 − R0 is −0.66 ± 0.48. The arms
+  are not bit-identical: PDCL's partition rounds, so some intermediate memories hold 199
+  examples where ER holds 200, and two identical ER runs on these GPUs diverge in the
+  fifth decimal of the loss within two tasks. Which of the two produced the difference
+  was not established.
+- **At memory 1,000 there was no deficit this time**: ER(1) − PDCL is +0.29 ± 0.54. Every
+  arm is level with ER(1) in final accuracy, forgetting 2.0 to 2.8 points more and winning
+  it back on the task just learned. At memory 200 the deficit reproduced (−0.81 ± 0.47),
+  and weak uniform replay (ER at 0.0104) was the best arm there, +0.66 ± 0.60 over ER(1).
+- **After four accounts the cause is still unknown.** What T4 adds is a measured size for
+  the effect: over the three repeats of this configuration (T1, T3, T4) PDCL trails
+  replay at weight 1 by 0.65 points at both memory sizes, real when the repeats are
+  averaged per seed, while single repeats range from −0.29 to −0.95.
+
 **PDCL's safety claim, restated:** PDCL is safe when the memory is too small to trust.
 With 200 examples its refusal to replay is right. With a memory large enough to stand
 for the earlier tasks it is level with tuned replay where only the label balance shifts,
@@ -570,7 +609,8 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | On the real rounds, replay is below fine-tuning and PDCL at fine-tuning on a held-out round | A2 | agrees with the paper's finding 3 |
 | On `seed`, memory size decides; PDCL is never above tuned replay but loses nothing on the newest task | S2 | pre-registered; 3 of 5 predictions held |
 | A longer stream makes the problem harder but changes no conclusion; allocation is a null to sixteen tasks | T1 | pre-registered; (a) and (b) held, (c), (d) and (e) failed, two of them reversed |
-| PDCL's deficit against replay on a long stream has no account | T1, T2, T3 | two pre-registered accounts (constraints measured off the memory; the duals' size) tested and both failed; the cause is unknown |
+| PDCL's deficit against replay on a long stream has no account | T1, T2, T3, T4 | three pre-registered accounts (constraints measured off the memory; the duals' size; their recency skew) tested and all failed; the cause is unknown |
+| The long-stream deficit is about 0.65 points | T1, T3, T4 | three repeats of one configuration averaged per seed (not registered); single repeats range from −0.29 to −0.95 |
 | At sixteen tasks the replay weight stops mattering | T3 | pre-registered dial; no two weights differ beyond two standard errors, found against prediction (a) |
 | Trade-off curve, next-round accuracy, validation constraints | G1–G3 | exploratory |
 
@@ -681,6 +721,12 @@ and its remaining caution costs up to 2 points on `aglen` and `rounds` at full m
 | T3 (d) | PDCL − fine-tuning stays positive and real at T = 16, memory 200, where ER(0.01) is a null | First half held (+0.82 ± 0.41); second half **failed**: ER(0.01) is +1.38 ± 0.82, real and larger, and all six weights beat fine-tuning there |
 | T3 (e) | The split-seed best fixed weight beats PDCL at T = 16 at both memory sizes | **Failed** in 1 of 2: held at memory 1,000 (+1.02 ± 0.55), a null at 200 (+0.44 ± 0.77) |
 | T3 | Registered consequence: if (b) and (c) fail, the duals' size is not the cause | Both failed, so it is not; after T1, T2 and T3 the cause is unknown |
+| T4 (a) | Frozen-dual PDCL is within two standard errors of ER at the same weight at both memories | **Failed** at memory 200 (−0.66 ± 0.48); held at 1,000 (+0.18 ± 0.46) |
+| T4 (b) | Frozen duals beat default PDCL at memory 1,000, and forget less on tasks 0-7 | **Failed**: +0.44 ± 0.56 in final accuracy (null); the forgetting half held (−1.34 ± 1.24) |
+| T4 (c) | Uniform partition (alpha 0) is within two standard errors of the default at both memories | Held (+0.47 ± 0.70, −0.31 ± 0.44) |
+| T4 (d) | Warm-started duals are within two standard errors of the default, and decay below 0.01 on tasks 0-7 | Held (+0.53 ± 0.78, −0.46 ± 0.92; dual 0.0015) |
+| T4 (e) | Frozen duals close at least half of PDCL's deficit against ER(1) at memory 1,000 | **Failed**: there was no deficit in this repeat (ER(1) − PDCL +0.29 ± 0.54) |
+| T4 | Registered consequence: if (b) fails, the recency skew is not the cause | It failed, so it is not; after four accounts the cause is unknown |
 
 ## 7. Proposed story and figures for the paper
 
@@ -730,7 +776,13 @@ Supporting: `fig_e1_gain`, `fig_e3_allocation`, `fig_h1_long`, `fig_h3_init`,
 - "Best fixed weight" was picked on the seeds it was scored on in E2, F1 and H1; V3 redoes those comparisons with split seeds and the text above uses the split-seed numbers where they differ.
 - Two repeats of the same run on these shared GPUs differ slightly, so comparisons across
   experiments are within seed noise, not exact. Within an experiment all methods were
-  rerun together.
+  rerun together. T4 measured how much: rerunning the T = 16 configuration moves a
+  seed's final accuracy by 0.6 to 1.2 points (standard deviation of the per-seed change
+  between repeats), the size of the effects under study. The standard errors already
+  contain this noise, so the two-standard-error rule stays valid, but a single difference
+  just beyond it can come and go between repeats: PDCL − ER(1) at T = 16, memory 1,000
+  was real in T1 and T3 and a null in T4. Claims that rest on one such difference are
+  marked in sections 3 and 4.
 - The long E1 sweep has five seeds; H1 repeats its natural streams with ten.
 - G3 could be computed only where per-task validation loss was logged (F1, F2).
 - V1 is one benchmark (sequential MNIST) with settings the paper leaves open taken from
@@ -926,6 +978,12 @@ failed). Held-out accuracy, and the method minus fine-tuning under both metrics:
   is an effect with no account (T2). The second account, that PDCL is simply replay at
   a very small weight, also failed: it is below every fixed weight where the deficit is
   real, and the weight itself stops mattering at sixteen tasks (T3).
+- "PDCL's deficit against replay grows with the number of tasks" and "PDCL is really
+  below the weakest and the matched fixed weight at sixteen tasks" are withdrawn as
+  stated: each rests on one ten-seed repeat, and a third repeat of the same configuration
+  (T4) moved the memory-1,000 deficit from −0.73 to −0.29. What stands is a deficit of
+  about 0.65 points at sixteen tasks and both memory sizes over three repeats, with no
+  account after four tested ones (T2, T3, T4).
 - "PDCL is safe where a fixed replay weight is not" does not hold on a long stream: at
   sixteen tasks and memory 200 all six fixed weights beat fine-tuning really, and
   PDCL's gain is the smallest of the seven memory arms (T3).
@@ -1693,6 +1751,6 @@ the deficit still unexplained after four accounts.
 
 1. The design rounds are easy because similar inputs keep their labels from round to round; the binder-rate swing orders the constructed streams but misplaces natural ones both ways (a model-chosen stream: swing 0.46, 2 points forgotten; grouping by seed antibody: swing 0.12, 9.8 points forgotten and 4.7 below joint, whatever the task order). That forgetting disappears as an antibody's designs are spread over tasks, but its cause is unknown: neither conflicting neighbours nor loss of memorised antibodies passed its registered test.
 2. PDCL's merit is restraint, in retention: across 177 settings it is below fine-tuning in 2, fewer than chance gives, while replay with a small memory loses 2 to 2.5 points of final accuracy on new-antigen streams and no fixed replay weight is safe everywhere; on the paper's metric (a held-out task) this shows on the real rounds, where replay is 1.8 below fine-tuning and PDCL equals it, but reverses or vanishes on new-antigen streams, where every method is below 50%; on the paper's own MNIST benchmark our PDCL works, so none of this is a broken implementation.
-3. PDCL's limit: it does not beat replay that is tuned, given a larger memory or trained longer, and at memory 200 it ends 1 to 2 points below tuned replay where forgetting is strongest; on the seed-antibody stream memory size decides (tuned replay closes 30% of the gap at memory 200 and all of it with full memory, PDCL 22% and 85%), and PDCL's one advantage there is that it never costs accuracy on the newest task; allocation at the default setting is a null at every stream length from two to sixteen tasks, where its deficit against replay has no account (neither held-out constraints nor the small size of its duals explains it, and at sixteen tasks it is the weakest of seven memory arms); and sample-level selection by the paper's own rule is a null in 13 of 16 cells, slightly negative on average.
+3. PDCL's limit: it does not beat replay that is tuned, given a larger memory or trained longer, and at memory 200 it ends 1 to 2 points below tuned replay where forgetting is strongest; on the seed-antibody stream memory size decides (tuned replay closes 30% of the gap at memory 200 and all of it with full memory, PDCL 22% and 85%), and PDCL's one advantage there is that it never costs accuracy on the newest task; allocation at the default setting is a null at every stream length from two to sixteen tasks, where at sixteen tasks it trails replay by about 0.65 points over three repeats (single ten-seed repeats range from 0.3 to 0.95, because reruns on these GPUs are not bit-identical) and that deficit has no account (neither held-out constraints, nor the small size of its duals, nor their skew towards recent tasks explains it); and sample-level selection by the paper's own rule is a null in 13 of 16 cells, slightly negative on average.
 4. Memorisation explains the small-memory retention picture and input-tied shift, not everything: a 200-example memory is memorised, so replaying it hurts and PDCL's constraints look satisfied, and an oracle on unseen data closes the gap (also on the paper's metric); but from a memory of about 600 on the skewed streams PDCL is level with tuned replay, the oracle stops helping, held-out constraints help only on `agrate`, on the paper's metric a larger memory brings no gain over fine-tuning on any natural stream; and on a sixteen-task stream measuring the constraints off the memory closes none of PDCL's deficit against replay, so that deficit has no account.
 5. Where only the label balance shifts, a class-balanced loss with no memory beats both methods, so memory is needed only when the shift is tied to the inputs or the memory is large enough to stand for the past; regularising a small memory does not help (smaller replay batches, weight decay and masking all failed); and all accuracies here are measured on a validation split that shares seed antibodies with training, about 8 points above accuracy on unseen antibodies.
