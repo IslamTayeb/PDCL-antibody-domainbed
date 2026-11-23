@@ -9,6 +9,10 @@
 
 \input{generated/numbers.tex}
 \newcommand{\num}[1]{\csname num@#1\endcsname}
+% All runs: \num{n_runs} for Sections 4-5 (generated) plus 15,125 for Section 6, counted from the
+% per-run tables results/*_runs.csv through T4 (A2 counted without the 320 runs it reuses from E2,
+% M4 as 40 runs, A3 as 335 including its model search).
+\newcommand{\nrunsall}{18{,}505}
 
 \title{Does Primal-Dual Continual Learning Help Across Antibody Design Rounds?}
 \author{Islam Tayeb\\Department of Computer Science\\Duke University\\\texttt{islam.tayeb@duke.edu}
@@ -24,7 +28,7 @@ Surrogate models in antibody design are retrained after every design round. Prim
 
 \section{Introduction}
 
-An antibody design campaign runs in rounds: a generative model proposes candidates, a surrogate predictor ranks them, a subset is measured, and the measurements update both models \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} turns the surrogate's problem into a benchmark with four rounds as environments, but trains on all of them at once. In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} suits it: it minimizes the loss on the new round subject to a bound on each earlier round's loss, and its dual variables measure how costly each earlier round is to retain. Does it help? \num{n_runs} training runs give four findings.
+An antibody design campaign runs in rounds: a generative model proposes candidates, a surrogate predictor ranks them, a subset is measured, and the measurements update both models \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} turns the surrogate's problem into a benchmark with four rounds as environments, but trains on all of them at once. In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} suits it: it minimizes the loss on the new round subject to a bound on each earlier round's loss, and its dual variables measure how costly each earlier round is to retain. Does it help? \nrunsall{} training runs give four findings.
 
 \emph{The benchmark's model selection hides overfitting} (Section~\ref{sec:selection}). Held-out accuracy decays while validation accuracy stays flat. As a result V-REx, GroupDRO and CORAL beat joint ERM by \num{dg_long_val_range} points at $15{,}000$ steps but by at most \num{dg_short_val_absmax} at shorter lengths. Selecting by validation loss removes this, and we use it throughout.
 
@@ -243,7 +247,7 @@ Several things limit these conclusions. All runs use the SeqCNN backbone; a pret
 
 \section{Conclusion}
 
-On Antibody DomainBed, PDCL matches sequential fine-tuning at every training length and after tuning, because its dual variables correctly report that the design rounds need little protection. Seeing this required selecting checkpoints by validation loss rather than validation accuracy, a change large enough to reorder methods. Where the data do forget, PDCL's merit is restraint: it rarely costs accuracy and needs no tuning, but tuned or larger replay repairs more. Code and the results of all \num{n_runs} runs are available.
+On Antibody DomainBed, PDCL matches sequential fine-tuning at every training length and after tuning, because its dual variables correctly report that the design rounds need little protection. Seeing this required selecting checkpoints by validation loss rather than validation accuracy, a change large enough to reorder methods. Where the data do forget, PDCL's merit is restraint: it rarely costs accuracy and needs no tuning, but tuned or larger replay repairs more. Code and the results of all \nrunsall{} runs are available.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
