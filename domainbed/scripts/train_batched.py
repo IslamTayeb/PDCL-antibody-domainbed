@@ -424,6 +424,22 @@ def partition_sizes(duals, adaptive, alpha, buffer_size):
 # --------------------------------------------------------------------------
 # one group of runs that share a schedule
 # --------------------------------------------------------------------------
+def ranking_metrics(score, pred, y):
+    """Metrics of hparam 'rank_metrics' (T6) on one set of examples: AUROC and
+    AUPRC of the binder score (binders = class 1 are the positives), balanced
+    accuracy and MCC of the argmax prediction, and accuracy of the same
+    prediction (a check against the existing accuracy fields).
+    score, pred, y: 1-d numpy arrays."""
+    from sklearn import metrics as skm
+    out = {'acc_rm': float((pred == y).mean()), 'n': int(y.size), 'pos': float(y.mean())}
+    both = 0 < y.sum() < y.size
+    out['auroc'] = float(skm.roc_auc_score(y, score)) if both else float('nan')
+    out['auprc'] = float(skm.average_precision_score(y, score)) if both else float('nan')
+    out['bacc'] = float(skm.balanced_accuracy_score(y, pred)) if both else float('nan')
+    out['mcc'] = float(skm.matthews_corrcoef(y, pred))
+    return out
+
+
 def run_group(jobs, data, device, code_hash):
     kind, D, n_steps, freq, bs, domain_steps, variant, _, regression = jobs[0].group
     T = len(data['sizes'])                              # tasks in the stream
@@ -468,6 +484,8 @@ def run_group(jobs, data, device, code_hash):
         1, part, torch.ones(M, N, device=device))
     steps_per_epoch = min(len(split(jobs[0].seed, e, unseen[0])[0]) for e in range(T)) / bs
     label = data['y'].argmax(1)
+    rank = [bool(job.hparams.get('rank_metrics', False)) for job in jobs]
+    assert not (any(rank) and regression)
     if regression:
         z = data['z']
         def example_loss(logits, rows):
@@ -838,6 +856,12 @@ def run_group(jobs, data, device, code_hash):
             mem_acc = ((correct.gather(1, mem_idx.flatten(1)).view(M, D, cap) * stored).sum(2)
                        / stored.sum(2)).cpu().numpy()                # nan for an empty memory
         mem_gb = torch.cuda.max_memory_allocated() / 2 ** 30
+        if any(rank):
+            # hparam 'rank_metrics' (T6, off by default): binder score = logit
+            # difference, prediction = the argmax the accuracy fields use.
+            score_np = (logits[..., 1] - logits[..., 0]).cpu().numpy()
+            pred_np = logits.argmax(2).cpu().numpy()
+            label_np, part_np = label.cpu().numpy(), part.cpu().numpy()
         for j, job in enumerate(jobs):
             r = {'step': step, 'epoch': step / steps_per_epoch, 'step_time': step_time,
                  'mem_gb': mem_gb}
@@ -881,6 +905,15 @@ def run_group(jobs, data, device, code_hash):
             test = [K * e + s for e in job.test_envs for s in range(K) if counts[j, K * e + s] > 0]
             r['agg_test_acc'] = (float(n_correct[j, test].sum() / counts[j, test].sum())
                                  if test else float('nan'))
+            if rank[j]:
+                # Held-out task: all its examples (the rows of agg_test_acc).
+                # Validation: the validation splits of the training tasks, pooled.
+                sets = {'test': np.isin(part_np[j], test),
+                        'val': np.isin(part_np[j], val)}
+                for name, m in sets.items():
+                    if m.any():
+                        for k, v in ranking_metrics(score_np[j, m], pred_np[j, m], label_np[m]).items():
+                            r[f'{name}_{k}'] = v
             r['hparams'] = job.hparams
             r['args'] = job.args_record(code_hash)
             with open(REPO_ROOT / job.out / 'results.jsonl', 'a') as f:
