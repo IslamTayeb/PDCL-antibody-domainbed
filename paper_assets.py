@@ -1,6 +1,7 @@
-"""Numbers, tables and figures for the paper, computed from outputs/b1*.
+"""Numbers, tables and figures of the paper, computed from outputs/b1*.
 
-Usage: python -m domainbed.scripts.paper_assets
+    python paper_assets.py
+
 Writes paper/generated/{numbers.tex,tab_*.tex} and paper/figures/fig_*.pdf.
 """
 import json
@@ -257,15 +258,9 @@ def tables():
             r"Method & Val.\ accuracy & Val.\ loss & Val.\ accuracy & Val.\ loss")
     (GEN / "tab_joint.tex").write_text(tabular("lcccc", head, rows))
 
-    rows = []
-    for a in ("ERM",) + SEQ:
-        rows.append([LABEL[a]] + [pm(*acc(b, a, "vloss")[:2]) for b in ROOTS])
-        if a == "ERM":
-            rows[-1][-1] += r" \\ \midrule %"
-    rows[0][-1] = rows[0][-1].replace(r" \\ \midrule %", "")
-    body_rows = [rows[0]] + rows[1:]
+    rows = [[LABEL[a]] + [pm(*acc(b, a, "vloss")[:2]) for b in ROOTS] for a in ("ERM",) + SEQ]
     head = "Method & " + " & ".join(f"{b:,}".replace(",", "{,}") for b in ROOTS)
-    t = tabular("lcccccc", head, body_rows).replace(LABEL["Finetune"] + " &", "\\midrule\n" + LABEL["Finetune"] + " &", 1)
+    t = tabular("lcccccc", head, rows).replace(LABEL["Finetune"] + " &", "\\midrule\n" + LABEL["Finetune"] + " &", 1)
     (GEN / "tab_seq.tex").write_text(t)
 
     rows = []
@@ -311,7 +306,7 @@ def top_legend(ax, ncol=2, **kw):
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(FIG / f"{name}.pdf", dpi=600)
+    fig.savefig(FIG / f"{name}.pdf", dpi=600, metadata={"CreationDate": None})   # byte-reproducible
     plt.close(fig)
 
 

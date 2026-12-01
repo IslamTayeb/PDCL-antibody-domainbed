@@ -22,44 +22,66 @@ Leave-one-round-out test accuracy (%), selected by validation loss, mean ± SE o
 
 | Path | Contents |
 |---|---|
-| `domainbed/algorithms.py` | ERM, IRM, V-REx, GroupDRO, CORAL, SD, and the sequential methods (`Finetune`, `ER`, `ER_FF`, `PDCL_RS`, `PDCL`) |
-| `domainbed/scripts/train.py` | reference trainer, one run per process |
-| `domainbed/scripts/train_batched.py` | trains many runs as one batched model on one GPU; produced every reported number |
-| `domainbed/scripts/paper_assets.py` | numbers, tables and figures of the paper |
+| `algorithms.py` | the network, default hyperparameters, ERM, IRM, V-REx, GroupDRO, CORAL, SD, and the sequential methods (`Finetune`, `ER`, `ER_FF`, `PDCL_RS`, `PDCL`) |
+| `train.py` | the dataset and the reference trainer, one run per process |
+| `train_batched.py` | trains many runs as one batched model on one GPU; produced every reported number |
+| `paper_assets.py` | numbers, tables and figures of the paper |
 | `results/sweeps.json` | every run of the study, as input to `train_batched.py` |
-| `results/runs.tar.xz` | the logged results of all runs |
+| `results/runs.tar.xz` | the logged results of all 3,380 runs |
+| `paper/` | the preprint; `generated/` and `figures/` are written by `paper_assets.py` |
 
 `PDCL_RS` is PDCL as published (random selection of stored examples); `PDCL` and `ER_FF` add farthest-first selection.
 
 ## Reproduce
 
+Run everything from the repository root.
+
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+```bash
 mkdir -p data && curl -L -o data/abdb.csv https://zenodo.org/api/records/11446107/files/abdb.csv/content
 ```
 
-Tables and figures from the stored results:
+Numbers, tables and figures from the stored results (no GPU or dataset needed):
 
 ```bash
 mkdir -p outputs && tar xJf results/runs.tar.xz -C outputs
-.venv/bin/python -m domainbed.scripts.paper_assets
 ```
 
-All runs from scratch (several GPU-hours on one GPU; finished runs are skipped):
+```bash
+.venv/bin/python paper_assets.py
+```
+
+The paper:
 
 ```bash
-.venv/bin/python -m domainbed.scripts.train_batched --spec results/sweeps.json
+tectonic paper/main.tex
+```
+
+All runs from scratch (several GPU-hours on one GPU; finished runs under `outputs/` are skipped):
+
+```bash
+.venv/bin/python train_batched.py --spec results/sweeps.json
 ```
 
 One run with the reference trainer (test on round 0, train on the rest):
 
 ```bash
-.venv/bin/python -m domainbed.scripts.train --algorithm PDCL_RS --test_envs 0 --seed 0 --output_dir outputs/example
+.venv/bin/python train.py --algorithm PDCL_RS --test_envs 0 --seed 0 --output_dir outputs/example
+```
+
+A two-minute check of both trainers:
+
+```bash
+.venv/bin/python train_batched.py --algorithms ERM PDCL_RS --seeds 0 --steps 300 --checkpoint_freq 100 --output_root outputs/smoke
 ```
 
 ## Notes
 
 - `--envs -1` (batched) or `--test_envs` with no value (reference) trains on all four rounds in sequence.
+- Checkpoints are selected in `paper_assets.py` by validation accuracy (`val`), validation loss (`vloss`) or as the last one (`last`).
 - The batched trainer follows the reference trainer step for step, with the same initial weights, data splits and minibatch stream. Results agree within seed noise but are not bit-identical.
 - For sequential methods a checkpoint is selected only inside the final phase, so a reported model has trained on every round.
 - Labels are the sign of a pyRosetta ΔΔG estimate, a computed proxy for binding.

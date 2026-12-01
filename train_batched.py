@@ -6,20 +6,17 @@ convolutions and each optimizer step updates all M runs at once. The runs stay
 independent (separate weights, data order, memory, dual variables); only the
 arithmetic is shared.
 
-Semantics follow domainbed/scripts/train.py and domainbed/algorithms.py (ERM
-and the ER family: Finetune, ER, ER_FF, PDCL_RS, PDCL). Initial weights, data
-splits and the minibatch stream of each run are the same as in train.py, and
-results are written in the same layout, so the analysis scripts read them
-unchanged. Floating-point results are not bit-identical to train.py.
+Semantics follow train.py and algorithms.py. Initial weights, data splits and
+the minibatch stream of each run are the same as in train.py, and results are
+written in the same layout. Floating-point results are not bit-identical to
+train.py. Needs a GPU.
 
-    python -m domainbed.scripts.train_batched --algorithms ERM PDCL --seeds 0 1 2
-    python -m domainbed.scripts.train_batched --spec sweeps.json
+    python train_batched.py --algorithms ERM PDCL --seeds 0 1 2
+    python train_batched.py --spec results/sweeps.json
 """
 
 import argparse
-import contextlib
 import hashlib
-import io
 import itertools
 import json
 import os
@@ -33,14 +30,11 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from domainbed import algorithms, datasets, hparams_registry
-from domainbed.lib import misc
+import algorithms
+import train
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-HOLDOUT_FRACTION = 0.2
 AB_LEN = 298                       # heavy + light chain positions
 RECENT = 200                       # losses averaged for the constraint level
-ERM_FAMILY = ('ERM', 'IRM', 'VREx', 'GroupDRO', 'CORAL', 'SD')   # joint training
 PARAMS = ('emb_ab', 'emb_ag', 'c1w', 'c1b', 'c2w', 'c2b', 'fw', 'fb', 'cw', 'cb')
 
 
@@ -53,12 +47,10 @@ def load_data(data_dir, device):
     if cache.exists():
         d = torch.load(cache)
     else:
-        with contextlib.redirect_stdout(io.StringIO()):
-            ds = datasets.AbRosetta(data_dir)
         toks, ys, sizes = [], [], []
-        for env in ds:
+        for env in train.AbRosetta(data_dir):
             loader = torch.utils.data.DataLoader(
-                env, batch_size=256, num_workers=4, collate_fn=misc.collate)
+                env, batch_size=256, num_workers=4, collate_fn=train.collate)
             xs, labels = zip(*loader)
             x, y = torch.cat(xs), torch.cat(labels)
             assert torch.equal(x, x.to(torch.uint8).float())
@@ -91,32 +83,12 @@ def load_data(data_dir, device):
     return data
 
 
-def split_keys(n, trial_seed, env_i):
-    """The in/out split of train.py: (in keys, out keys), in loader order."""
-    keys = list(range(n))
-    np.random.RandomState(misc.seed_hash(trial_seed, env_i)).shuffle(keys)
-    n_out = int(n * HOLDOUT_FRACTION)
-    return keys[n_out:], keys[:n_out]
-
-
 # --------------------------------------------------------------------------
 # the network, with a leading run dimension on every parameter
 # --------------------------------------------------------------------------
-def branch_reference(P, name, tok):
-    """The network as written in networks.py, with a run dimension: embedding,
-    two convolutions, max-pooling. tok: [M, B, L] -> [M, B, 128]."""
-    M, B, L = tok.shape
-    emb = P[name]
-    offset = torch.arange(M, device=tok.device).view(M, 1, 1) * emb.size(1)
-    e = F.embedding(tok.long() + offset, emb.reshape(-1, emb.size(2)))     # [M, B, L, C]
-    h = e.permute(1, 0, 3, 2).reshape(B, M * emb.size(2), L)
-    h = F.relu(F.conv1d(h, P['c1w'].flatten(0, 1), P['c1b'].flatten(), stride=2, groups=M))
-    h = F.relu(F.conv1d(h, P['c2w'].flatten(0, 1), P['c2b'].flatten(), stride=2, groups=M))
-    return torch.max(h, dim=2)[0].view(B, M, -1).transpose(0, 1)
-
-
 def branch(P, name, tok):
-    """Same function as branch_reference, computed faster.
+    """The two convolutions and the max-pooling of algorithms.SeqCNN, with a
+    run dimension. tok: [M, B, L] -> [M, B, 128].
 
     The input of the first convolution is an embedding of discrete tokens, so
     its output at a window is a sum over the window's offsets of entries of a
@@ -145,7 +117,7 @@ def branch(P, name, tok):
 TRIM_MARGIN = 21
 
 
-def antigen_branch(P, tok, length, fn=branch):
+def antigen_branch(P, tok, length):
     """branch() on antigens, without convolving over most of the padding.
 
     Antigens are padded to 915 positions and average about 300. The examples of
@@ -161,7 +133,7 @@ def antigen_branch(P, tok, length, fn=branch):
     out = []
     for lo, hi in zip(cuts[:-1], cuts[1:]):
         keep = longest[lo] + TRIM_MARGIN
-        out.append(fn(P, 'emb_ag', tok[:, lo:hi, :(L if keep > L else keep)]))
+        out.append(branch(P, 'emb_ag', tok[:, lo:hi, :(L if keep > L else keep)]))
     out = torch.cat(out, dim=1)
     return out.gather(1, order.argsort(1).unsqueeze(2).expand(-1, -1, out.size(2)))
 
@@ -177,12 +149,6 @@ def forward(P, data, rows):
     tok = data['tok'][rows]
     return head(P, branch(P, 'emb_ab', tok[:, :, :AB_LEN]),
                 antigen_branch(P, tok[:, :, AB_LEN:], data['ag_len'][rows]))
-
-
-def forward_reference(P, data, rows):
-    tok = data['tok'][rows]
-    return head(P, branch_reference(P, 'emb_ab', tok[:, :, :AB_LEN]),
-                branch_reference(P, 'emb_ag', tok[:, :, AB_LEN:]))
 
 
 @torch.no_grad()
@@ -254,17 +220,17 @@ class Job:
         self.algorithm, self.env, self.seed, self.out = algorithm, env, seed, Path(out)
         self.test_envs = [env] if env >= 0 else []
         self.hparams_json = hparams
-        self.hparams = hparams_registry.default_hparams(algorithm)
+        self.hparams = algorithms.default_hparams(algorithm)
         if hparams:
             self.hparams.update(json.loads(hparams))
         self.steps_arg, self.freq_arg, self.data_dir = steps, checkpoint_freq, data_dir
-        self.n_steps = steps or datasets.AbRosetta.N_STEPS
-        self.freq = checkpoint_freq or datasets.AbRosetta.CHECKPOINT_FREQ
+        self.n_steps = steps or train.N_STEPS
+        self.freq = checkpoint_freq or train.CHECKPOINT_FREQ
         self.hparams['n_steps'] = self.n_steps
         self.train_envs = [e for e in range(4) if e not in self.test_envs]
-        cls = algorithms.get_algorithm_class(algorithm)
-        self.variant = algorithm if algorithm in ERM_FAMILY else ''
-        if algorithm in ERM_FAMILY:
+        cls = getattr(algorithms, algorithm)
+        self.variant = algorithm if algorithm in algorithms.JOINT else ''
+        if algorithm in algorithms.JOINT:
             self.kind = 'erm'
         else:
             self.kind = 'replay' if cls.REPLAY else 'finetune'
@@ -281,12 +247,9 @@ class Job:
 
     def args_record(self, code_hash):
         return {
-            'algorithm': self.algorithm, 'batched': True, 'checkpoint_freq': self.freq_arg,
-            'code_hash': code_hash, 'data_dir': self.data_dir, 'dataset': 'AbRosetta',
-            'holdout_fraction': HOLDOUT_FRACTION, 'hparams': self.hparams_json,
-            'hparams_seed': 0, 'output_dir': str(self.out), 'seed': self.seed,
-            'steps': self.steps_arg, 'task': 'domain_generalization',
-            'test_envs': self.test_envs, 'trial_seed': self.seed, 'use_esm': False,
+            'algorithm': self.algorithm, 'checkpoint_freq': self.freq_arg, 'code_hash': code_hash,
+            'data_dir': self.data_dir, 'hparams': self.hparams_json, 'output_dir': str(self.out),
+            'seed': self.seed, 'steps': self.steps_arg, 'test_envs': self.test_envs,
         }
 
     def initial_weights(self, input_shape):
@@ -294,26 +257,12 @@ class Job:
         random.seed(self.seed)
         np.random.seed(self.seed)
         torch.manual_seed(self.seed)
-        cls = algorithms.get_algorithm_class(self.algorithm)
-        with contextlib.redirect_stdout(io.StringIO()):
-            algo = cls(input_shape, 2, len(self.train_envs), dict(self.hparams))
+        algo = getattr(algorithms, self.algorithm)(input_shape, 2, len(self.train_envs), dict(self.hparams))
         f, c = algo.network[0], algo.network[1]
         return {'emb_ab': f.emb_ab.weight, 'emb_ag': f.emb_ag.weight,
                 'c1w': f.conv_layers[0].weight, 'c1b': f.conv_layers[0].bias,
                 'c2w': f.conv_layers[2].weight, 'c2b': f.conv_layers[2].bias,
                 'fw': f.ffd.weight, 'fb': f.ffd.bias, 'cw': c.weight, 'cb': c.bias}
-
-
-def partition_sizes(duals, adaptive, alpha, buffer_size):
-    """Eq. 8: n_k = |B| (alpha * lambda_k / ||lambda||_1 + (1 - alpha) / t)."""
-    t = duals.numel()
-    uniform = torch.full((t,), 1.0 / t)
-    total = duals.sum()
-    if adaptive and total > 1e-8:
-        share = alpha * duals / total + (1 - alpha) * uniform
-    else:
-        share = uniform
-    return [int(s) for s in (buffer_size * share).floor()]
 
 
 # --------------------------------------------------------------------------
@@ -329,7 +278,7 @@ def run_group(jobs, data, device, code_hash):
     split_cache = {}
     def split(seed, e):
         if (seed, e) not in split_cache:
-            split_cache[seed, e] = split_keys(sizes[e], seed, e)
+            split_cache[seed, e] = train.split_keys(sizes[e], seed, e)
         return split_cache[seed, e]
 
     in_len = torch.zeros(M, D, dtype=torch.long)
@@ -378,8 +327,6 @@ def run_group(jobs, data, device, code_hash):
         dual_lr = torch.tensor([job.hparams['dual_lr'] for job in jobs], device=device).view(M, 1)
         use_dual = torch.tensor([getattr(job, 'dual_weights', False) for job in jobs],
                                 device=device).view(M, 1)
-        replay_weight = torch.tensor([job.hparams.get('replay_weight', 1.0) for job in jobs],
-                                     device=device).view(M, 1)
     t = 0                                              # current phase
 
     def select(j, rows, n):
@@ -409,7 +356,7 @@ def run_group(jobs, data, device, code_hash):
             duals = duals_cpu[j, :t + 1].clone()
             if t > 0:
                 duals[t] = duals[:t].mean()
-            share = partition_sizes(duals, job.adaptive, job.hparams['alpha'],
+            share = algorithms.partition_sizes(duals, job.adaptive, job.hparams['alpha'],
                                     job.hparams['buffer_size'])
             used = 0
             for k in range(t):
@@ -488,8 +435,8 @@ def run_group(jobs, data, device, code_hash):
     sums = {k: torch.zeros(M, device=device) for k in acc_keys}
     n_acc, t_acc = 0, time.time()
     for job in jobs:
-        (REPO_ROOT / job.out).mkdir(parents=True, exist_ok=True)
-        (REPO_ROOT / job.out / 'results.jsonl').unlink(missing_ok=True)
+        job.out.mkdir(parents=True, exist_ok=True)
+        (job.out / 'results.jsonl').unlink(missing_ok=True)
 
     def checkpoint(step):
         nonlocal n_acc, t_acc
@@ -530,7 +477,7 @@ def run_group(jobs, data, device, code_hash):
                                  if test else float('nan'))
             r['hparams'] = job.hparams
             r['args'] = job.args_record(code_hash)
-            with open(REPO_ROOT / job.out / 'results.jsonl', 'a') as f:
+            with open(job.out / 'results.jsonl', 'a') as f:
                 f.write(json.dumps(r, sort_keys=True) + '\n')
         for v in sums.values():
             v.zero_()
@@ -587,7 +534,7 @@ def run_group(jobs, data, device, code_hash):
             if n_rep:
                 has = (mem_n[:, :n_rep] > 0).float()
                 rep = (ce[:, bs:].view(M, n_rep, bs) * valid).sum(2) / valid.sum(2).clamp(min=1)
-                weight = torch.where(use_dual, dual[:, :n_rep], replay_weight.expand(M, n_rep))
+                weight = torch.where(use_dual, dual[:, :n_rep], 1.0)
                 loss = cur + (has * weight * (rep - eps[:, :n_rep])).sum(1)
 
         loss.sum().backward()
@@ -618,7 +565,7 @@ def run_group(jobs, data, device, code_hash):
                 checkpoint(step)
 
     for job in jobs:
-        (REPO_ROOT / job.out / 'done').write_text('done')
+        (job.out / 'done').write_text('done')
 
 
 # --------------------------------------------------------------------------
@@ -629,7 +576,7 @@ def build_jobs(spec, data_dir):
         tag = spec.get('tag')
         out = Path(spec.get('output_root', 'outputs/sweep')) / (alg + (f"__{tag}" if tag else "")) \
             / f"env{env}_seed{seed}"
-        if (REPO_ROOT / out / 'done').exists():
+        if (out / 'done').exists():
             continue
         hp = spec.get('hparams')
         jobs.append(Job(alg, env, seed, spec.get('steps'), spec.get('checkpoint_freq'),
@@ -675,10 +622,8 @@ def main():
     torch.use_deterministic_algorithms(True, warn_only=True)
     torch.backends.cudnn.benchmark = False
     device = 'cuda'
-    root = Path(__file__).resolve().parents[1]
-    code_files = sorted(f for f in root.rglob('*.py')
-                        if f.parent != root / 'scripts' or f.name in ('train.py', 'train_batched.py'))
-    code_hash = hashlib.sha256(b''.join(f.read_bytes() for f in code_files)).hexdigest()[:12]
+    code_hash = hashlib.sha256(b''.join(Path(f.__file__).read_bytes() for f in (algorithms, train))
+                               + Path(__file__).read_bytes()).hexdigest()[:12]
     data = load_data(args.data_dir, device)
     for i, chunk in enumerate(chunks):
         start = time.time()

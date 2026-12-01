@@ -1,8 +1,11 @@
-"""Training algorithms.
+"""The network, default hyperparameters and training algorithms.
 
 Joint methods (ERM and the domain generalization methods) see a minibatch of
 every training round at each step. Sequential methods (ER and its subclasses)
 see the rounds one after another.
+
+The joint methods are adapted from DomainBed (Copyright (c) Facebook, Inc. and
+its affiliates, MIT License) and the network from Antibody DomainBed.
 """
 import collections
 
@@ -12,15 +15,64 @@ import torch.autograd as autograd
 import torch.nn as nn
 import torch.nn.functional as F
 
-from domainbed import networks
+JOINT = ('ERM', 'IRM', 'VREx', 'GroupDRO', 'CORAL', 'SD')
+SEQUENTIAL = ('Finetune', 'ER', 'ER_FF', 'PDCL_RS', 'PDCL')
+ALGORITHMS = JOINT + SEQUENTIAL
 
-ALGORITHMS = ['ERM', 'IRM', 'VREx', 'GroupDRO', 'CORAL', 'SD', 'Finetune', 'ER', 'ER_FF', 'PDCL_RS', 'PDCL']
+ALGORITHM_HPARAMS = {
+    'IRM': {'irm_lambda': 1e2, 'irm_penalty_anneal_iters': 500},
+    'VREx': {'vrex_lambda': 1e1, 'vrex_penalty_anneal_iters': 500},
+    'GroupDRO': {'groupdro_eta': 1e-2},
+    'CORAL': {'mmd_gamma': 1.},
+    'SD': {'sd_reg': 0.1},
+}
+SEQUENTIAL_HPARAMS = {
+    'primal_lr': 5e-5,
+    'dual_lr': 0.01,
+    'buffer_size': 200,       # stored examples in total
+    'pool_size': 1000,        # reservoir of the current round
+    'epsilon_scale': 1.1,     # epsilon_k = epsilon_scale * loss reached on round k; 0 = fixed epsilon
+    'epsilon': 0.05,
+    'alpha': 0.5,             # weight of the dual variables in the memory partition
+    'domain_steps': 0,        # 0 = split the training steps equally over the rounds
+}
 
 
-def get_algorithm_class(algorithm_name):
-    if algorithm_name not in ALGORITHMS:
-        raise NotImplementedError("Algorithm not found: {}".format(algorithm_name))
-    return globals()[algorithm_name]
+def default_hparams(algorithm):
+    """Default hyperparameters. A run overrides them with a JSON dict (--hparams)."""
+    hparams = {'lr': 5e-5, 'weight_decay': 0., 'batch_size': 32}
+    hparams.update(ALGORITHM_HPARAMS.get(algorithm, {}))
+    if algorithm in SEQUENTIAL:
+        hparams.update(SEQUENTIAL_HPARAMS)
+    return hparams
+
+
+class SeqCNN(nn.Module):
+    """The Antibody DomainBed sequence CNN: one embedding per chain type, two
+    shared convolutions, max-pooling over positions, and a linear feature layer."""
+    n_outputs = 256
+
+    def __init__(self, seq_len, d_model=64, ksizes=(10, 5), stride=2):
+        super().__init__()
+        # unused; kept so that parameter initialization matches the reported runs
+        self.embed = nn.Embedding(seq_len + 1, d_model, padding_idx=0)
+        self.emb_ab = nn.Embedding(22, d_model, padding_idx=0)
+        self.emb_ag = nn.Embedding(22, d_model, padding_idx=0)
+        self.conv_layers = nn.Sequential(
+            nn.Conv1d(d_model, d_model, kernel_size=ksizes[0], stride=stride),
+            nn.ReLU(),
+            nn.Conv1d(d_model, 2 * d_model, kernel_size=ksizes[1], stride=stride),
+            nn.ReLU(),
+        )
+        self.ffd = nn.Linear(4 * d_model, self.n_outputs)
+
+    def forward(self, x):
+        """x: one-hot [batch, 298 + antigen length, 22]; the first 298 positions are the antibody."""
+        e_ab = self.emb_ab(x[:, :298].argmax(dim=2))
+        e_ag = self.emb_ag(x[:, 298:].argmax(dim=2))
+        h_ab = self.conv_layers(e_ab.permute(0, 2, 1))
+        h_ag = self.conv_layers(e_ag.permute(0, 2, 1))
+        return self.ffd(torch.cat([h_ab.max(dim=2)[0], h_ag.max(dim=2)[0]], dim=1))
 
 
 class Algorithm(nn.Module):
@@ -30,8 +82,8 @@ class Algorithm(nn.Module):
         super().__init__()
         self.hparams = hparams
         self.lr_key = lr_key
-        self.featurizer = networks.Featurizer(input_shape)
-        self.classifier = networks.Classifier(self.featurizer.n_outputs, num_classes)
+        self.featurizer = SeqCNN(input_shape[0])
+        self.classifier = nn.Linear(self.featurizer.n_outputs, num_classes)
         self.network = nn.Sequential(self.featurizer, self.classifier)
         self.optimizer = self.new_optimizer()
 
@@ -46,6 +98,18 @@ class Algorithm(nn.Module):
         self.optimizer.zero_grad()
         loss.backward()
         self.optimizer.step()
+
+
+def partition_sizes(duals, adaptive, alpha, buffer_size):
+    """Memory slots per round: n_k = |B| (alpha * lambda_k / ||lambda||_1 + (1 - alpha) / t)."""
+    t = duals.numel()
+    uniform = torch.full((t,), 1.0 / t)
+    total = duals.sum()
+    if adaptive and total > 1e-8:
+        share = alpha * duals / total + (1 - alpha) * uniform
+    else:
+        share = uniform
+    return [int(s) for s in (buffer_size * share).floor()]
 
 
 class ER(Algorithm):
@@ -137,17 +201,6 @@ class ER(Algorithm):
             min_dist = torch.minimum(min_dist, 1 - feats @ feats[chosen[-1]])
         return torch.tensor(chosen, device=x.device)
 
-    def _partition_sizes(self, duals):
-        """n_k = |B| (alpha * lambda_k / ||lambda||_1 + (1 - alpha) / t)."""
-        t = duals.numel()
-        uniform = torch.full((t,), 1.0 / t)
-        total = duals.sum()
-        if self.ADAPTIVE and total > 1e-8:
-            share = self.alpha * duals / total + (1 - self.alpha) * uniform
-        else:
-            share = uniform
-        return [int(s) for s in (self.buffer_size * share).floor()]
-
     def _end_of_domain(self, t):
         """Domain t is finished: set its constraint level and refill the memory."""
         scale = self.hparams['epsilon_scale']
@@ -164,7 +217,7 @@ class ER(Algorithm):
         duals = self.dual_vars[:t + 1].detach().cpu().float().clone()
         if t > 0:
             duals[t] = duals[:t].mean()
-        sizes = self._partition_sizes(duals)
+        sizes = partition_sizes(duals, self.ADAPTIVE, self.alpha, self.buffer_size)
 
         used = 0
         for k in range(t):
