@@ -91,7 +91,7 @@ Figure~\ref{fig:trajectory}: joint ERM, 15k steps. Accuracy at the end: training
 
 \paragraph{Dependence on training length} (Fig.~\ref{fig:selection}a). ERM under (a): \num{acc_ERM_val_3000}\% at 3k, \num{acc_ERM_val_15000}\% at 15k. Under (b): \num{erm_vloss_range}\% for all lengths $\ge$ 1.5k. $\Delta(\text{(b)}-\text{(a)})$ = \num{d_rule_15000} at 15k, \num{d_rule_3000} at 3k.
 
-\paragraph{Method rankings} (Figure~\ref{fig:selection}b, Table~\ref{tab:joint}). 15k steps, rule (a): $\Delta$ to ERM = \num{d_VREx_ERM_val_15000} (V-REx), \num{d_GroupDRO_ERM_val_15000} (GroupDRO), \num{d_CORAL_ERM_val_15000} (CORAL), i.e.\ 3--4 SE. Four shorter lengths: these methods and SD within \num{dg_short_val_absmax} of ERM. 15k, rule (b): within \num{dg_long_vloss_absmax}. The penalties slow the decay that (a) misses; early stopping has the same effect.
+{\sloppy\paragraph{Method rankings} (Figure~\ref{fig:selection}b, Table~\ref{tab:joint}). 15k steps, rule (a): $\Delta(\text{V-REx}-\text{ERM})$ = \num{d_VREx_ERM_val_15000}, $\Delta(\text{GroupDRO}-\text{ERM})$ = \num{d_GroupDRO_ERM_val_15000}, $\Delta(\text{CORAL}-\text{ERM})$ = \num{d_CORAL_ERM_val_15000}, i.e.\ 3--4 SE. Four shorter lengths: these methods and SD within \num{dg_short_val_absmax} of ERM. 15k, rule (b): within \num{dg_long_vloss_absmax}. The penalties slow the decay that (a) misses; early stopping has the same effect.\par}
 
 \begin{figure}[t]
 \centering
@@ -146,7 +146,7 @@ Sequential vs.\ joint: FT is \num{ft_erm_range} below ERM for lengths $\le$ 6k, 
 \subsection{Loss on the memory and dual variables}
 \label{sec:why}
 
-Loss on the stored examples at the end of training (Figure~\ref{fig:mechanism}a), 3k steps: ER \num{mem_ER_3000}; validation splits $\approx0.6$. $\sim$100 stored examples per earlier round, 32 per step $\Rightarrow$ a stored example recurs every $\sim$3 steps, a current example once per 40--120. Fewer replayed examples: with FT's per-step budget (16 current + 8 per earlier round) the ER memory loss is $0.07$ and $\Delta(\text{ER}-\text{FT})=-2.8\pm0.5$ at 3k; at 15k, where ER's deficit is smaller, the matched budget removes it.
+Loss on the stored examples at the end of training (Figure~\ref{fig:mechanism}a), 3k steps: ER \num{mem_ER_3000}; validation splits $\approx0.6$. Per earlier round: $\sim$100 stored examples, 32 of them in each step $\Rightarrow$ recurrence every $\sim$3 steps (current example: once per 40--120 steps). Fewer replayed examples: with FT's per-step budget (16 current + 8 per earlier round) the ER memory loss is $0.07$ and $\Delta(\text{ER}-\text{FT})=-2.8\pm0.5$ at 3k; at 15k, where ER's deficit is smaller, the matched budget removes it.
 
 PDCL, 3k: memory loss \num{mem_PDCL_RS_3000} vs.\ $\epsilon_k=$ \num{eps_PDCL_RS_3000} (\num{mem_ratio_3000} $\times$ ER's value); mean $\lambda_k$ = \num{dual_PDCL_RS_3000} (ER: $\lambda_k\equiv1$). FT forgets 3--4 points on these rounds (Section~\ref{sec:retention}), so its iterate is already near-feasible for \eqref{eq:problem}; $\lambda_k$ stays $\approx0$, the replay term in \eqref{eq:lagrangian} is $\approx0$ and PDCL tracks FT.
 
