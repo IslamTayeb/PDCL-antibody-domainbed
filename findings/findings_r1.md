@@ -9,7 +9,7 @@ followed without change. 270 runs (all finished), made with `train_batched.py`.
   errors, anything else is a null.
 - Spec `results/r1_sweeps.json`; runs `outputs/r1/<stream>/<method>/env-1_seed<s>`; analysis
   `python -m domainbed.scripts.r1_analysis` → `results/r1_runs.csv`, `results/r1_tables.md` (all
-  tables), `paper/figures/fig_r1_memory.{pdf,png}`.
+  tables), `findings/figures/fig_r1_memory.{pdf,png}`.
 
 ## Answers
 

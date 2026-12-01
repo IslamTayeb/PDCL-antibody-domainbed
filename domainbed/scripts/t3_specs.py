@@ -7,7 +7,7 @@ per-GPU files `results/t3_sweeps_gpu{0,5,6}.json`, split by seed group exactly a
 T2 did (seeds 0-3, 4-6, 7-9), so the three processes never share a GPU and never
 write the same run directory.
 
-The design is registered in `findings.md`, section 0m, and was fixed before any T3
+The design is registered in `findings/findings.md`, section 0m, and was fixed before any T3
 run existed. Streams `seed:random:16` and `seed:random:4` (the control), 1,000
 steps per task (so T x 1,000 steps), memory 200 and 1,000, seeds 0-9,
 `envs: [-1]` (the whole stream, no held-out task), default hyperparameters

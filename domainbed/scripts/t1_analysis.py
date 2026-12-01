@@ -1,4 +1,4 @@
-"""T1: how many tasks? All numbers of findings_t1.md, recomputed from the raw runs.
+"""T1: how many tasks? All numbers of findings/findings_t1.md, recomputed from the raw runs.
 
     python -m domainbed.scripts.t1_analysis outputs/t1 results/t1_runs.csv results/t1_tables.md
 
@@ -18,7 +18,7 @@ the sequential arms, the state of the earlier tasks at the last step: the dual
 variable, the loss on the stored examples and the validation loss of the same task.
 
 HOW EACH REGISTERED PREDICTION IS READ (fixed before any result was read; see
-findings.md section 0k). Every comparison is a difference paired by seed; the two
+findings/findings.md section 0k). Every comparison is a difference paired by seed; the two
 sides of a difference across T use the same seed index on the two streams. "Real"
 means the mean is beyond two standard errors of zero, as everywhere in this study.
 

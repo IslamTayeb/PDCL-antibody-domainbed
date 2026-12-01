@@ -7,7 +7,7 @@ all at default hyperparameters), seeds 0–9, 4,000 steps (1,000 per task). Ever
 below is written by `python -m domainbed.scripts.h2_analysis` from the raw runs into
 `results/h2_tables.md` (T1–T5) and `results/h2_runs.csv`. "a ± b" is mean ± standard
 error over seeds, differences are paired by seed, and a difference is called real only
-above two standard errors. Figure: `paper/figures/fig_h2_balance`.
+above two standard errors. Figure: `findings/figures/fig_h2_balance`.
 
 ## Answer
 

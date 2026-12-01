@@ -1,9 +1,9 @@
-"""S3, robustness of the seed-antibody stream: every number of findings_s3.md.
+"""S3, robustness of the seed-antibody stream: every number of findings/findings_s3.md.
 
     python -m domainbed.scripts.s3_analysis --stream   # the two variants, measured (no runs needed)
     python -m domainbed.scripts.s3_analysis            # stream + runs
 
-Registered in findings.md, section 0g, item S3. Variants of the stream 'seed'
+Registered in findings/findings.md, section 0g, item S3. Variants of the stream 'seed'
 (domainbed/streams.py): 'seed:rev' (task order reversed) and 'seed:random' (whole seed
 antibodies dealt to four tasks at random, assignment seed 0, task sizes of 'seed').
 Run metrics are recomputed from the raw runs under outputs/s3 (results.jsonl; archived as

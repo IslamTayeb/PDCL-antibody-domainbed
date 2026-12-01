@@ -9,7 +9,7 @@ Data: 200 new runs (`skew:0.75`, `skew:0.85`, `drift:0.4`, `0.6`, `0.8`; spec
 round (`skew:0.5`–`0.95` and `rounds`) read from `results/e1_runs_main.csv`, which is
 `results/e1_runs.csv` of branch `claude/pdcl-e1-retention-dial-6f00e4`, copied unchanged.
 Everything below is recomputed by `python -m domainbed.scripts.f3_analysis`
-(`results/f3_tables.md`, `paper/figures/fig_f3_dial.{pdf,png}`).
+(`results/f3_tables.md`, `findings/figures/fig_f3_dial.{pdf,png}`).
 
 Swing = highest minus lowest binder rate among the four tasks. Threshold of a method = the
 smallest swing at which it is more than two standard errors above fine-tuning and stays so

@@ -92,7 +92,7 @@ than 2 points at R = 1.
 
 200 runs (four methods, five streams, ten seeds), all finished; raw logs in
 `results/runs_m2.tar.xz`, per-run metrics in `results/m2_runs.csv`, all tables in
-`results/m2_tables.md`, figure `paper/figures/fig_m2_rehearse.pdf` (and `.png`).
+`results/m2_tables.md`, figure `findings/figures/fig_m2_rehearse.pdf` (and `.png`).
 
 ### 3.1 Main table
 

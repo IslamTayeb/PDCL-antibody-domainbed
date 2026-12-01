@@ -1,4 +1,4 @@
-"""A7, more natural streams ('seed', 'family'): every number of findings_a7.md.
+"""A7, more natural streams ('seed', 'family'): every number of findings/findings_a7.md.
 
     python -m domainbed.scripts.a7_analysis --stream   # metadata and stream properties (no runs needed)
     python -m domainbed.scripts.a7_analysis            # stream + runs
@@ -180,7 +180,7 @@ def sign_of(v):
     return 'positive and real' if v[0] > 2 * v[1] else 'negative and real' if v[0] < -2 * v[1] else 'null'
 
 
-# Registered in findings_a7.md, section 4, before any run: (lo, hi) ranges per stream.
+# Registered in findings/findings_a7.md, section 4, before any run: (lo, hi) ranges per stream.
 RANGES = {
     'seed': {'forget': (2, 5), 'er': (-2.5, -0.5), 'bal': (-1.5, 0.3), 'joint': (1.5, 3.5)},
     'family': {'forget': (2.5, 6), 'er': (-3, -1), 'bal': (-1.5, 0.3), 'joint': (1.5, 3.5)},
@@ -245,8 +245,8 @@ def run_tables(df, name, rate):
         ['A7.6', 'PDCL\'s dual variables stay below 0.1 (mean after the phase, every task)',
          f'largest task mean {dmax:.4f}', held(dmax < 0.1)],
     ]
-    out.insert(1, '## Predictions\n\n"0f": the rule registered in findings.md before the streams existed. "A7.x": '
-               'registered in findings_a7.md after the streams were measured and before any method was run.\n\n'
+    out.insert(1, '## Predictions\n\n"0f": the rule registered in findings/findings.md before the streams existed. "A7.x": '
+               'registered in findings/findings_a7.md after the streams were measured and before any method was run.\n\n'
                + md(['Registered', 'Prediction', 'Observed', 'Outcome'], rows))
     repaired = {m: diff(df, m, FT) for m in (ER, PDCL)}
     return '\n'.join(out), {'forget': ftf, 'gain': repaired, 'jf': jf}

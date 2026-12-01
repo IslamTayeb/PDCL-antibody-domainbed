@@ -1,9 +1,9 @@
 """T4: does PDCL's recency skew of the duals cause its long-stream deficit? All
-numbers of findings_t4.md, recomputed from the raw runs.
+numbers of findings/findings_t4.md, recomputed from the raw runs.
 
     python -m domainbed.scripts.t4_analysis outputs/t4 results/t4_runs.csv results/t4_tables.md
 
-The design is registered in `findings.md`, section 0n, and was fixed before any T4
+The design is registered in `findings/findings.md`, section 0n, and was fixed before any T4
 run existed. Stream `seed:random:16`, 1,000 steps per task (16,000 steps), memory
 200 and 1,000, ten seeds (0-9), `envs: [-1]`, default hyperparameters otherwise.
 c_M is default PDCL's mean final dual in T3: c_200 = 0.0104, c_1000 = 0.0645.
@@ -26,7 +26,7 @@ smoke run before the launch: logged dual_k = 0.0104 on every earlier task and th
 same per-task buffer sizes as R0).
 
 Two things found in the smoke runs, before any T4 result, that make R1 and R0 not
-bit-identical (stated as departures in findings_t4.md):
+bit-identical (stated as departures in findings/findings_t4.md):
   1. Memory partition rounding. ER partitions uniformly; PDCL_RS computes
      floor(|B| (alpha lambda_k/sum + (1 - alpha)/t)), which with equal duals is
      uniform up to float rounding: at memory 1,000 some tasks get 199 where ER

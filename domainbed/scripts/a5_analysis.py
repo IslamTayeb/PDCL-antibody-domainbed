@@ -26,7 +26,7 @@ checkpoints at steps 3,100, 3,200, ..., 3,900 and 3,999):
                       phase: 1,000 steps x min(32, stored_k) / stored_k
     views_distinct_k  the same per distinct example (/ distinct_k)
 
-Crossover as registered (findings.md, 0f, A5): the smallest memory at which
+Crossover as registered (findings/findings.md, 0f, A5): the smallest memory at which
 dual_last >= 0.1 in a majority of seeds (more than half).
 Differences are paired by seed; "a ± b" is mean ± standard error over seeds;
 bold = larger than two standard errors.

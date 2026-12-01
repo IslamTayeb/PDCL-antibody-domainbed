@@ -3,7 +3,7 @@
     python -m domainbed.scripts.t_figures
 
 Reads results/t1_runs.csv and results/t2_runs.csv and writes
-paper/figures/fig_t1_tasks.pdf and paper/figures/fig_t2_constraints.pdf.
+findings/figures/fig_t1_tasks.pdf and findings/figures/fig_t2_constraints.pdf.
 Error bars are two standard errors over seeds, the pass criterion of both
 experiments, so a bar or point that excludes zero is a real difference.
 """
@@ -130,7 +130,7 @@ def main():
     fig_t1(pd.read_csv("results/t1_runs.csv"))
     fig_t2(pd.read_csv("results/t2_runs.csv"))
     fig_t3(pd.read_csv("results/t3_runs.csv"))
-    print("wrote fig_t1_tasks.pdf, fig_t2_constraints.pdf and fig_t3_dial.pdf in paper/figures")
+    print("wrote fig_t1_tasks.pdf, fig_t2_constraints.pdf and fig_t3_dial.pdf in findings/figures")
 
 
 if __name__ == "__main__":

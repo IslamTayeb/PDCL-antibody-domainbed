@@ -16,7 +16,7 @@ The 1,000-steps-per-task numbers come from the first round, same seeds:
 ER with weight 0.03 or 0.3 was never run at 1,000 steps per task on rounds:3210
 or target, so those cells are empty.
 
-Writes results/h1_tables.md and paper/figures/fig_h1_long.{pdf,png}.
+Writes results/h1_tables.md and findings/figures/fig_h1_long.{pdf,png}.
 Final accuracy = validation accuracy at the last step, averaged over the four
 tasks. All differences are paired by seed, mean ± standard error.
 --partial keeps only the streams whose 60 runs are all finished (for a look
@@ -227,9 +227,9 @@ def figure(df, old, cv, groups):
         Line2D([], [], color=pa.GREY, marker="o", linestyle="", label="5,000 steps per task (panel b)")],
         loc="upper center", ncol=2, columnspacing=1.2, handletextpad=0.2, bbox_to_anchor=(0.5, 0.975))
     fig.tight_layout(pad=0.6, w_pad=1.2, h_pad=1.4, rect=(0, 0, 1, 0.94))
-    pa.FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(pa.FIG / "fig_h1_long.png", dpi=300)
-    fig.savefig(pa.FIG / "fig_h1_long.pdf", dpi=600)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
+    fig.savefig(pa.SIDE / "fig_h1_long.png", dpi=300)
+    fig.savefig(pa.SIDE / "fig_h1_long.pdf", dpi=600)
     plt.close(fig)
 
 

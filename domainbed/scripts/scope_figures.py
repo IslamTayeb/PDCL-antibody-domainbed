@@ -8,7 +8,7 @@ Means only: the paper's text gives the standard error of every claim.
 Replay is cyan, PDCL red, throughout.
 
 Reads results/{e1_runs_main,f3_runs,e2_runs_stream,r1_runs,t1_runs,t3_runs}.csv and
-writes paper/figures/fig_scope_{dial,replay,length}.pdf (and .png previews).
+writes paper/figures/fig_scope_{dial,replay,length,safety}.pdf.
 """
 
 import matplotlib.pyplot as plt
@@ -82,8 +82,7 @@ def save(f, name):
         if getattr(ax, "_zero", False) and ax.dataLim.y0 < 0 < ax.dataLim.y1:
             ax.axhline(0, color="0.35", linewidth=0.7, zorder=1)
     f.tight_layout(pad=0.4, w_pad=2.2, rect=(0.015, 0, 1, 0.9))
-    f.savefig(pa.FIG / f"{name}.pdf", dpi=600)
-    f.savefig(pa.FIG / f"{name}.png", dpi=250)
+    f.savefig(pa.FIG / f"{name}.pdf", dpi=600, metadata={"CreationDate": None})
     plt.close(f)
 
 
@@ -219,8 +218,7 @@ def fig_safety():
     ax.set_ylabel("Settings")
     ax.legend(loc="upper right", fontsize=7)
     f.tight_layout(pad=0.4)
-    f.savefig(pa.FIG / "fig_scope_safety.pdf", dpi=600)
-    f.savefig(pa.FIG / "fig_scope_safety.png", dpi=250)
+    f.savefig(pa.FIG / "fig_scope_safety.pdf", dpi=600, metadata={"CreationDate": None})
     plt.close(f)
 
 
@@ -230,7 +228,7 @@ def main():
     fig_replay()
     fig_length()
     fig_safety()
-    print("wrote fig_scope_dial, fig_scope_replay and fig_scope_length in paper/figures")
+    print("wrote fig_scope_dial, fig_scope_replay, fig_scope_length and fig_scope_safety in paper/figures")
 
 
 if __name__ == "__main__":

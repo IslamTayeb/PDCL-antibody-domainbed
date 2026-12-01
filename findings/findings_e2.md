@@ -7,7 +7,7 @@ section 0, followed without change. 1,220 runs, all with `train_batched.py` (cod
   runs), `results/e2_runs_loo.csv` (320 leave-one-task-out runs). All tables: `results/e2_tables.md`
   (copied in the appendix below).
 - Analysis and figures: `python -m domainbed.scripts.e2_analysis` →
-  `paper/figures/fig_e2_{weight,memory,heldout}.{pdf,png}`.
+  `findings/figures/fig_e2_{weight,memory,heldout}.{pdf,png}`.
 - Whole stream: 4,000 steps (1,000 per task), seeds 0–9. Numbers are mean ± standard error over
   ten seeds; differences are paired by seed; **bold** = larger than two standard errors, anything
   else is a null. "ER w" is replay with a fixed weight w on every earlier task; ER w=1 is plain ER.
@@ -97,7 +97,7 @@ What the tables show:
   (5.5 against 3.2 at w=0.1) instead of lowering it. PDCL equals fine-tuning (+0.30 ± 0.28). This
   is the one stream on which PDCL clearly beats plain ER (+2.40 ± 0.38).
 
-Figure: `paper/figures/fig_e2_weight.png` (final accuracy against w, one panel per stream; bands
+Figure: `findings/figures/fig_e2_weight.png` (final accuracy against w, one panel per stream; bands
 are PDCL and fine-tuning ± SE; the dashed vertical line is PDCL's mean dual variable, drawn at the
 left edge on `aglen` where it is 0.003).
 
@@ -234,7 +234,7 @@ Memory size (final accuracy minus fine-tuning, and PDCL minus ER w=1):
 - **It lags replay when memory is large and replay helps**: at 1,000, PDCL is a point below ER
   on `rounds` and `skew:0.8`, equal on `skew:0.95`, and 0.7 above on `aglen`.
 
-Figure: `paper/figures/fig_e2_memory.png`.
+Figure: `findings/figures/fig_e2_memory.png`.
 
 ## 5. Held-out tasks (secondary)
 
@@ -270,7 +270,7 @@ phase, averaged over the four held-out tasks per seed.
 - With the last checkpoint instead of the validation-loss one, PDCL − ER is −3.58 ± 0.43 on
   `skew:0.9` and a null on `aglen` (−0.33 ± 0.23).
 
-Figure: `paper/figures/fig_e2_heldout.png`.
+Figure: `findings/figures/fig_e2_heldout.png`.
 
 ## 6. Predictions, one by one
 

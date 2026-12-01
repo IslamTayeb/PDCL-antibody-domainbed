@@ -7,7 +7,7 @@ raw logs archived in results/runs_p1.tar.xz, `tar xJf results/runs_p1.tar.xz`); 
 results/p1_runs.csv (one row per run) and results/p1_tables.md. With --cached the per-run
 table is read back instead of the raw runs. The size of the held-back half, which the
 sweep's logs do not contain, is read from outputs/p1_heldn (the split arm rerun with one
-extra log field, see findings_p1.md).
+extra log field, see findings/findings_p1.md).
 
 Conventions are those of F1 (f1_analysis.py). Methods: fine-tuning; ER with a fixed replay
 weight w; PDCL (PDCL_RS, default: constraints measured on the replayed stored examples);

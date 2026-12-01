@@ -4,7 +4,7 @@
 
 Reads every finished run under outputs/h4 (results.jsonl, and selection.jsonl of the
 runs with selection by dual variables); writes results/h4_runs.csv (one row per run),
-results/h4_tables.md and paper/figures/fig_h4_selection.{pdf,png}.
+results/h4_tables.md and findings/figures/fig_h4_selection.{pdf,png}.
 
 Per run, besides the columns of stream_analysis.py: memory, selection ('random',
 'dual' or '' for fine-tuning) and, for selection by dual variables, averaged over the
@@ -215,7 +215,7 @@ def figure(df):
         ax.legend(loc='lower center', bbox_to_anchor=(0.55, 1.0), ncol=3, columnspacing=1.0, handlelength=1.4)
     fig.tight_layout(pad=0.6, w_pad=2.0, h_pad=1.5)
     for ext in ('pdf', 'png'):
-        fig.savefig(pa.FIG / f'fig_h4_selection.{ext}', dpi=300)
+        fig.savefig(pa.SIDE / f'fig_h4_selection.{ext}', dpi=300)
     plt.close(fig)
 
 

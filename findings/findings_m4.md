@@ -4,7 +4,7 @@ Registered in `findings.md`, section 0h, before any run. All numbers are recompu
 the raw runs by `python -m domainbed.scripts.m4_analysis` (40 runs, archived as
 `results/runs_m4.tar.xz`; spec `results/m4_sweeps.json`; tables `results/m4_tables.md`;
 per-run curves `results/m4_runs.csv`; mean curves `results/m4_curves.csv`; figure
-`paper/figures/fig_m4_seen_unseen.pdf` and `.png`).
+`findings/figures/fig_m4_seen_unseen.pdf` and `.png`).
 
 **Short answer.** The prediction is **refuted**. From the step of best test accuracy
 (1,501) to step 15,000 the held-out round loses **2.95 ± 0.20** points, validation-unseen

@@ -4,7 +4,7 @@
                                                        # (and results/a4_runs.csv if runs exist)
 
 Part 1 (no runs needed): the ddG column, the standardisation used for training,
-and the registered conflict measure of each stream (findings.md, section 0f, A4).
+and the registered conflict measure of each stream (findings/findings.md, section 0f, A4).
 Part 2: per-run metrics of the regression runs under outputs/a4 (or, if that
 directory is absent, the archived table results/a4_runs.csv) and the tables.
 """

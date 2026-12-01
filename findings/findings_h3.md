@@ -3,7 +3,7 @@
 Pre-registered in `findings.md` section 0c and followed without change. 420 runs, all
 finished, made with `train_batched.py` from `results/h3_sweeps.json`. Every number below
 is recomputed from the raw runs by `python -m domainbed.scripts.h3_analysis`
-(`results/h3_runs.csv`, `results/h3_tables.md`, `paper/figures/fig_h3_init.{pdf,png}`).
+(`results/h3_runs.csv`, `results/h3_tables.md`, `findings/figures/fig_h3_init.{pdf,png}`).
 
 - Trainer: new hparam `dual_init` (absent or 0 = the published method). When a task
   becomes an earlier task, its dual variable is set to `dual_init`. Nothing else changes.
@@ -100,7 +100,7 @@ Dual variable of the first task (mean over seeds; it is created after step 999):
 | aglen, memory 1000, PDCL | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | aglen, memory 1000, init 1 | 1.00 | 0.78 | 0.49 | 0.00 | 0.00 | 0.00 |
 
-![H3](paper/figures/fig_h3_init.png)
+![H3](figures/fig_h3_init.png)
 
 a, init 1 minus default PDCL and minus ER w=1. b, default PDCL and init 1 minus
 fine-tuning. c, d, dual variables of the three earlier tasks on `skew:0.9` and `aglen`.

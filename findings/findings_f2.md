@@ -25,7 +25,7 @@ measurable effect on final accuracy on any of the three streams.
 | `skew:0.9`, memory 50 | +4.03 ± 0.32 | +4.00 ± 0.25 | +3.92 ± 0.33 | −0.11 ± 0.36 |
 | `skew:0.9`, memory 200 | +5.62 ± 0.55 | +5.91 ± 0.53 | +5.99 ± 0.46 | +0.37 ± 0.38 |
 
-(T4, T7; figure `paper/figures/fig_f2_batch`.) Every entry of the last column is a null.
+(T4, T7; figure `findings/figures/fig_f2_batch`.) Every entry of the last column is a null.
 On `rounds` ER equals fine-tuning at every replay batch.
 
 ## Pre-registered prediction and its outcome

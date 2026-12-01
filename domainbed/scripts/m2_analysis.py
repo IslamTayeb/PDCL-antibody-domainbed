@@ -1,14 +1,14 @@
-"""M2, rehearsal dose-response on the streams `rehearse:R`: every number of findings_m2.md.
+"""M2, rehearsal dose-response on the streams `rehearse:R`: every number of findings/findings_m2.md.
 
     python -m domainbed.scripts.m2_analysis --stream   # the five streams, measured (no runs needed)
     python -m domainbed.scripts.m2_analysis            # streams + runs + figure
 
-Registered in findings.md, section 0h, item M2. `rehearse:R` (domainbed/streams.py) starts
+Registered in findings/findings.md, section 0h, item M2. `rehearse:R` (domainbed/streams.py) starts
 from the assignment of `seed:random` and moves a fraction R of every seed antibody's designs
 to uniformly random tasks. Run metrics are recomputed from the raw runs under outputs/m2
 (results.jsonl; archived as results/runs_m2.tar.xz; spec results/m2_sweeps.json); the S3
 numbers of `seed:random` are read from results/s3_runs.csv. Writes results/m2_stream.md,
-results/m2_runs.csv, results/m2_tables.md and paper/figures/fig_m2_rehearse.{pdf,png}.
+results/m2_runs.csv, results/m2_tables.md and findings/figures/fig_m2_rehearse.{pdf,png}.
 
 Methods: ERM (joint), Finetune, ER (weight 1), PDCL_RS; memory 200; seeds 0-9; 4,000 steps
 (1,000 per task). "a ± b" is mean ± standard error over the ten seeds; differences are paired
@@ -237,10 +237,10 @@ def figure(F, G, L):
         ax.set_xticklabels(RS)
         ax.set_xlabel('Share of designs moved, R')
         pa.top_legend(ax, ncol=1)
-    pa.FIG.mkdir(parents=True, exist_ok=True)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(pa.FIG / 'fig_m2_rehearse.png', dpi=300)
-    fig.savefig(pa.FIG / 'fig_m2_rehearse.pdf', dpi=600)
+    fig.savefig(pa.SIDE / 'fig_m2_rehearse.png', dpi=300)
+    fig.savefig(pa.SIDE / 'fig_m2_rehearse.pdf', dpi=600)
     plt.close(fig)
 
 

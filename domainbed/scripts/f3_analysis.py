@@ -7,7 +7,7 @@ stream_analysis.table and writes results/f3_runs.csv; adds the first round's
 per-run table results/e1_runs_main.csv (results/e1_runs.csv of branch
 claude/pdcl-e1-retention-dial-6f00e4, copied unchanged) for skew:0.5, 0.6, 0.7,
 0.8, 0.9, 0.95 and rounds. Writes results/f3_tables.md and
-paper/figures/fig_f3_dial.{pdf,png}.
+findings/figures/fig_f3_dial.{pdf,png}.
 
 Binder-rate swing = highest minus lowest binder rate among the tasks of a
 stream: 2Q - 1 for skew:Q, D for drift:D, 0.20 for the real rounds.
@@ -153,7 +153,7 @@ def figure(df, g_):
              loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.2, handlelength=2.4)
     b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.2, handlelength=2.4)
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(pa.FIG / "fig_f3_dial.png", dpi=300)
+    fig.savefig(pa.SIDE / "fig_f3_dial.png", dpi=300)
     pa.save(fig, "fig_f3_dial")
 
 

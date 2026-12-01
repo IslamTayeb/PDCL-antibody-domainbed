@@ -1,9 +1,9 @@
-"""S1, why the seed-antibody stream forgets: every number of findings_s1.md.
+"""S1, why the seed-antibody stream forgets: every number of findings/findings_s1.md.
 
     python -m domainbed.scripts.s1_analysis --train    # once, GPU: joint ERM (seed 0), saves its features
     python -m domainbed.scripts.s1_analysis            # CPU only: all tables
 
-Registered in findings.md, section 0g, item S1. Definitions (the registered ones; choices
+Registered in findings/findings.md, section 0g, item S1. Definitions (the registered ones; choices
 the registration left open are marked "ours" and were fixed before any number was seen):
 
     distance     model-free: mean of (i) the fraction of differing positions of the aligned

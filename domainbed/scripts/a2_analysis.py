@@ -2,7 +2,7 @@
 
     python -m domainbed.scripts.a2_analysis
 
-Design: findings.md, section 0f, item A2. Protocol of the new runs (copied from
+Design: findings/findings.md, section 0f, item A2. Protocol of the new runs (copied from
 E2's leave-one-task-out set): one task held out (all four choices), the three
 others trained in stream order, 1,000 steps each, checkpoint every 100 steps,
 seeds 0-9, memory 200 unless the experiment varies it.
@@ -411,7 +411,7 @@ def e2_tables(O):
 
 
 # --------------------------------------------------------------------------
-# registered predictions (findings.md, 0f, A2)
+# registered predictions (findings/findings.md, 0f, A2)
 # --------------------------------------------------------------------------
 def predictions(O):
     out = []

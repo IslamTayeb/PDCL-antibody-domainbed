@@ -6,7 +6,7 @@
 
 Reads results/e2_runs_stream.csv (whole-stream runs) and results/e2_runs_loo.csv
 (leave-one-task-out runs); writes results/e2_tables.md and
-paper/figures/fig_e2_{weight,memory,heldout}.{pdf,png}.
+findings/figures/fig_e2_{weight,memory,heldout}.{pdf,png}.
 All differences are paired by seed; "a ± b" is mean ± standard error over seeds.
 """
 from pathlib import Path
@@ -230,7 +230,7 @@ def tables(df, loo):
 def save(fig, name, **layout):
     fig.tight_layout(**({'pad': 0.6, 'w_pad': 1.0} | layout))
     for ext in ('pdf', 'png'):
-        fig.savefig(pa.FIG / f'{name}.{ext}', dpi=300)
+        fig.savefig(pa.SIDE / f'{name}.{ext}', dpi=300)
     plt.close(fig)
 
 

@@ -4,7 +4,7 @@
 
 Reads every finished run under outputs/f2 (results.jsonl); writes
 results/f2_runs.csv (one row per run), results/f2_tables.md and
-paper/figures/fig_f2_{batch,revisits,loss,decay}.{pdf,png}.
+findings/figures/fig_f2_{batch,revisits,loss,decay}.{pdf,png}.
 
 Per run, besides the columns of stream_analysis.py:
 
@@ -318,7 +318,7 @@ RB_COLOR = {32: NIGHT, 8: RED, 2: CYAN}
 def save(fig, name, **layout):
     fig.tight_layout(**({'pad': 0.6, 'w_pad': 1.5} | layout))
     for ext in ('pdf', 'png'):
-        fig.savefig(pa.FIG / f'{name}.{ext}', dpi=300)
+        fig.savefig(pa.SIDE / f'{name}.{ext}', dpi=300)
     plt.close(fig)
 
 

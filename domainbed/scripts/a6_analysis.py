@@ -1,4 +1,4 @@
-"""A6, regularised memory (token masking of stored examples): every number of findings_a6.md.
+"""A6, regularised memory (token masking of stored examples): every number of findings/findings_a6.md.
 
     python -m domainbed.scripts.a6_analysis
 
@@ -312,7 +312,7 @@ def predictions(S):
         else:
             rows.append(['mine (0f)', f'`skew:0.9`: masking {m} removes less than half of PDCL\'s shortfall',
                          f'plain shortfall {pm(s["short_plain"], sign=True)}', 'not tested (no shortfall)'])
-    return '## Registered predictions (findings.md, section 0f, item A6)\n\n' + md(
+    return '## Registered predictions (findings/findings.md, section 0f, item A6)\n\n' + md(
         ['Whose', 'Prediction', 'Observed', 'Outcome'], rows)
 
 

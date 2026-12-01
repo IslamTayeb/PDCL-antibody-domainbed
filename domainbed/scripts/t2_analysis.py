@@ -1,9 +1,9 @@
 """T2: constraints measured off the memory on a long stream. All numbers of
-findings_t2.md, recomputed from the raw runs.
+findings/findings_t2.md, recomputed from the raw runs.
 
     python -m domainbed.scripts.t2_analysis outputs/t2 results/t2_runs.csv results/t2_tables.md
 
-The design is registered in `findings.md`, section 0l, and was fixed before any T2
+The design is registered in `findings/findings.md`, section 0l, and was fixed before any T2
 run existed. Streams `seed:random:4` and `seed:random:16` (T1's streams, 1,000
 steps per task, so a stream of T tasks trains for T x 1,000 steps), memory 200 and
 1,000, ten seeds (0-9), `envs: [-1]` (the whole stream), default hyperparameters.

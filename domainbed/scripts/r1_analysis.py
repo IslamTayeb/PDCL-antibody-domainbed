@@ -4,7 +4,7 @@
 
 Reads outputs/r1/<stream>/<method>/env-1_seed<s>/results.jsonl; writes
 results/r1_runs.csv (one row per run), results/r1_tables.md and
-paper/figures/fig_r1_memory.{pdf,png}.
+findings/figures/fig_r1_memory.{pdf,png}.
 
 Methods: fine-tuning; ER (replay weight 1); PDCL (PDCL_RS as published). Memory:
 200, 1,000, 3,000 stored examples in total, or "full" (hparam full_memory: replay
@@ -168,9 +168,9 @@ def figure(df):
     axes[0].set_ylabel('Final Accuracy Minus\nFine-Tuning (Points)')
     axes[1].legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.2, handlelength=1.8)
     fig.tight_layout(pad=0.6, w_pad=1.5)
-    pa.FIG.mkdir(parents=True, exist_ok=True)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
     for ext in ('pdf', 'png'):
-        fig.savefig(pa.FIG / f'fig_r1_memory.{ext}', dpi=300)
+        fig.savefig(pa.SIDE / f'fig_r1_memory.{ext}', dpi=300)
     plt.close(fig)
 
 

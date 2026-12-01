@@ -1,8 +1,8 @@
-"""M1 and M3, seen versus unseen seed antibodies: every number of findings_m1.md.
+"""M1 and M3, seen versus unseen seed antibodies: every number of findings/findings_m1.md.
 
     python -m domainbed.scripts.m1_analysis
 
-Registered in findings.md, section 0h, items M1 and M3. The runs use the trainer's hparam
+Registered in findings/findings.md, section 0h, items M1 and M3. The runs use the trainer's hparam
 'unseen_split' (domainbed/scripts/train_batched.py): per run seed, 20% of all seed
 antibodies are held out of every training split; of the other examples of a task, 20% are
 held out at random. Each task has three parts, all logged at every checkpoint of a run:

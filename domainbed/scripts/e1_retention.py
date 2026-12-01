@@ -3,8 +3,8 @@
     python -m domainbed.scripts.e1_retention
 
 Writes results/e1_runs.csv and results/e1_long_runs.csv (one row per run, from
-stream_analysis.table), results/e1_tables.md (every table of findings_e1.md)
-and paper/figures/fig_e1_*.{pdf,png}.
+stream_analysis.table), results/e1_tables.md (every table of findings/findings_e1.md)
+and findings/figures/fig_e1_*.{pdf,png}.
 """
 from pathlib import Path
 
@@ -174,7 +174,7 @@ def table_tasks(df):
 # --------------------------------------------------------------------------
 def save(fig, name):
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(pa.FIG / f"{name}.png", dpi=300)
+    fig.savefig(pa.SIDE / f"{name}.png", dpi=300)
     pa.save(fig, name)
 
 

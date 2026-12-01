@@ -111,7 +111,7 @@ prediction of sign for the rest." Outcome: **failed**, 0 of 16 nulls.
 | `rounds` | 200 | PDCL | 67.11 ± 0.49 | 63.53 ± 0.24 | **−3.58 ± 0.34** | **+4.04 ± 0.42** |
 | `rounds` | 200 | ER | 66.48 ± 0.46 | 60.29 ± 0.37 | **−6.19 ± 0.42** | **+5.77 ± 0.53** |
 
-(Table 1 of `results/h4_tables.md`; figure `paper/figures/fig_h4_selection`, panels a, b.)
+(Table 1 of `results/h4_tables.md`; figure `findings/figures/fig_h4_selection`, panels a, b.)
 Fine-tuning for reference: 57.42 (`skew:0.9`), 54.05 (`agrate`), 68.00 (`aglen`), 66.54
 (`rounds`); each setting against fine-tuning is in table 2.
 

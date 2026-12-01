@@ -26,6 +26,7 @@ LOW = {"ERM": "ERM__lr1.5e-05_wd0", "Finetune": "Finetune__plr1.5e-05", "ER": "E
 CYAN, RED, ORANGE, YELLOW, NIGHT, GREY = "#8FBBBA", "#BE616A", "#CF8770", "#EBCB8B", "#2e3440", "#4c566a"
 COLOR = {"ERM": NIGHT, "Finetune": ORANGE, "ER": CYAN, "PDCL_RS": RED}
 GEN, FIG = Path("paper/generated"), Path("paper/figures")
+SIDE = Path("findings/figures")     # figures of the reports in findings/, not used by the paper
 N = {}
 
 
@@ -306,10 +307,14 @@ def top_legend(ax, ncol=2, **kw):
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=ncol, columnspacing=1.2, handlelength=1.8, **kw)
 
 
+PAPER_FIGURES = ("fig_trajectory", "fig_selection", "fig_budget", "fig_mechanism", "fig_tuning")
+
+
 def save(fig, name):
-    FIG.mkdir(parents=True, exist_ok=True)
+    out = FIG if name in PAPER_FIGURES else SIDE
+    out.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(FIG / f"{name}.pdf", dpi=600)
+    fig.savefig(out / f"{name}.pdf", dpi=600, metadata={"CreationDate": None})   # byte-reproducible
     plt.close(fig)
 
 

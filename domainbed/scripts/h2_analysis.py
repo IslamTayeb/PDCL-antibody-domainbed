@@ -4,7 +4,7 @@
 
 Reads every finished run under outputs/h2 (results.jsonl); writes results/h2_runs.csv
 (one row per run, columns of stream_analysis.py), results/h2_tables.md and
-paper/figures/fig_h2_balance.{pdf,png}.
+findings/figures/fig_h2_balance.{pdf,png}.
 
 Methods: Finetune, Finetune__bal (fine-tuning with the class-balanced loss, hparam
 balanced_loss), ER, PDCL_RS. "a ± b" is mean ± standard error over the ten seeds;
@@ -163,9 +163,9 @@ def figure(df, shares):
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc='upper center', ncol=4, columnspacing=1.4, handlelength=1.2)
     fig.tight_layout(pad=0.6, h_pad=1.5, rect=(0, 0, 1, 0.96))
-    pa.FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(pa.FIG / 'fig_h2_balance.pdf', dpi=600)
-    fig.savefig(pa.FIG / 'fig_h2_balance.png', dpi=300)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
+    fig.savefig(pa.SIDE / 'fig_h2_balance.pdf', dpi=600)
+    fig.savefig(pa.SIDE / 'fig_h2_balance.png', dpi=300)
     plt.close(fig)
 
 

@@ -45,7 +45,7 @@ Code hash `6766f6a0952f` (the same as the E1 runs used below). GPU 6.
 - All tables, generated: `results/e3_tables.md`
 - Readout points: `results/e3_readout_points.csv`, `results/e3_dual_lastphase.csv`
 - Script: `python -m domainbed.scripts.e3_analysis [--collect]`
-- Figures: `paper/figures/fig_e3_allocation.{pdf,png}`, `fig_e3_readout.{pdf,png}`
+- Figures: `findings/figures/fig_e3_allocation.{pdf,png}`, `fig_e3_readout.{pdf,png}`
 
 Numbers are percent, mean ± SE over ten seeds; differences are paired by seed; `*` marks
 a difference larger than two standard errors (the pre-registered criterion). Runs of one
@@ -168,7 +168,7 @@ PDCL is above fine-tuning on the three streams that forget (+0.6 to +5.8) and no
 `rounds` (+0.30 ± 0.17, +0.42 ± 0.22). On `hetero` and `agrate` the gap between ER and PDCL
 is larger than any effect of alpha on the same stream.
 
-![allocation](paper/figures/fig_e3_allocation.png)
+![allocation](figures/fig_e3_allocation.png)
 
 ## 2. Dual readout
 
@@ -269,7 +269,7 @@ not tested here: the dual responds to the loss on the *stored* examples of a tas
 the paper showed can stay low while validation accuracy on the task falls, and the
 oldest task's stored examples have been replayed the longest.
 
-![readout](paper/figures/fig_e3_readout.png)
+![readout](figures/fig_e3_readout.png)
 
 ## What this says about claims 2 and 3 of section 0
 

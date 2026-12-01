@@ -73,10 +73,10 @@ above both fine-tuning (+0.84 ± 0.37) and ER by more than two standard errors.
 
 ## 1,000 steps per task, ten seeds
 
-![Gain over fine-tuning against fine-tuning's forgetting](paper/figures/fig_e1_gain.png)
+![Gain over fine-tuning against fine-tuning's forgetting](figures/fig_e1_gain.png)
 
 Gain in final accuracy over fine-tuning against how much fine-tuning forgets on the stream;
-one point per stream, bars are one standard error. `paper/figures/fig_e1_gain.{pdf,png}`.
+one point per stream, bars are one standard error. `findings/figures/fig_e1_gain.{pdf,png}`.
 
 ### Methods
 
@@ -205,16 +205,16 @@ ER gain against fine-tuning's forgetting, 11 streams: Spearman rho 0.82 [0.68, 0
 
 ### Skew
 
-![Final accuracy and forgetting against Q](paper/figures/fig_e1_skew.png)
+![Final accuracy and forgetting against Q](figures/fig_e1_skew.png)
 
-`paper/figures/fig_e1_skew.{pdf,png}`. Fine-tuning and PDCL coincide up to Q = 0.8; ER is
+`findings/figures/fig_e1_skew.{pdf,png}`. Fine-tuning and PDCL coincide up to Q = 0.8; ER is
 below both at Q ≤ 0.6 and above both from Q = 0.8.
 
 ## Mechanism: do the constraints bind?
 
-![Dual variable and stored-example loss against Q](paper/figures/fig_e1_dual.png)
+![Dual variable and stored-example loss against Q](figures/fig_e1_dual.png)
 
-`paper/figures/fig_e1_dual.{pdf,png}`. Averages over the three earlier tasks and the seeds;
+`findings/figures/fig_e1_dual.{pdf,png}`. Averages over the three earlier tasks and the seeds;
 "last step" quantities are from the last checkpoint (replay loss: mean over its last 250
 steps).
 
@@ -292,10 +292,10 @@ steps).
 ## 5,000 steps per task, five seeds
 
 The long runs differ, so the same analysis is repeated (panel b of the headline figure;
-`paper/figures/fig_e1_skew_long`, `fig_e1_dual_long`). Five seeds: the two-standard-error rule
+`findings/figures/fig_e1_skew_long`, `fig_e1_dual_long`). Five seeds: the two-standard-error rule
 is weaker here than with ten.
 
-![Skew, long runs](paper/figures/fig_e1_skew_long.png)
+![Skew, long runs](figures/fig_e1_skew_long.png)
 
 ### Paired differences in final accuracy
 

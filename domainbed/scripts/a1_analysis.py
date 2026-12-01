@@ -3,7 +3,7 @@
     python -m domainbed.scripts.a1_analysis
 
 Re-analysis only. Reads the per-run tables results/<exp>_runs*.csv and writes
-results/a1_tables.md. Registered in findings.md, section 0f, item A1.
+results/a1_tables.md. Registered in findings/findings.md, section 0f, item A1.
 
 A cell is one paired difference in final accuracy (paired by seed) that the
 analysis script of an experiment prints against the two-standard-error rule
@@ -347,7 +347,7 @@ def r1():
 def pdcl_vs_ft():
     """Every setting of PDCL with the published rule and uniform (random) storage against fine-tuning of the
     same experiment, stream, length and seeds. Scope "E1 to F3" follows results/free_analyses.md, section C
-    (source of the 101 in findings.md): every PDCL_RS method of E1, E1 long, E2 (default, dual step, epsilon,
+    (source of the 101 in findings/findings.md): every PDCL_RS method of E1, E1 long, E2 (default, dual step, epsilon,
     memory), E3 (three alphas x two memories), F1 (default only) and F3's five new streams. "Later" adds
     H1, H2, H3 (default only), R1 and the random-storage PDCL arms of H4 and V2."""
     rows = []                                           # (root, scope, cell)
@@ -421,7 +421,7 @@ def main():
     FAMILIES.sort(key=lambda f: order[f["exp"]])
     T = ["# A1, chance count\n",
          "Written by `python -m domainbed.scripts.a1_analysis` from the per-run tables `results/<exp>_runs*.csv` "
-         "(re-analysis; no run was made). Registered in `findings.md`, section 0f, item A1.\n",
+         "(re-analysis; no run was made). Registered in `findings/findings.md`, section 0f, item A1.\n",
          "A cell is one paired difference in final accuracy (paired by seed) that the analysis script of an "
          "experiment prints against the two-standard-error rule. \"Real\" = |mean| > 2 standard errors. "
          f"Expected by chance = cells × P(|t| > 2) with n − 1 degrees of freedom: {100 * p_cross(10):.1f}% at ten "
@@ -459,7 +459,7 @@ def main():
 
     # 3a. PDCL - FT
     pf = pdcl_vs_ft()
-    scopes = [("E1 to F3 (the scope of the claim in findings.md, section 3)", [c for c in pf if c["scope"] == "E1 to F3"]),
+    scopes = [("E1 to F3 (the scope of the claim in findings/findings.md, section 3)", [c for c in pf if c["scope"] == "E1 to F3"]),
               ("Later: H1, H2, H3, R1, random-storage arms of H4 and V2", [c for c in pf if c["scope"] == "later"]),
               ("All experiments", pf)]
     rows, s3 = [], {}
@@ -512,20 +512,20 @@ def main():
     e3a = summary(get("E3", "Allocation: PDCL alpha 0.5")["cells"])
     rr = summary(get("H3", "Rerun check")["cells"])
     rows = [
-        stated("PDCL − FT: settings in E1 to F3", "findings.md §3", 101, e1to3["cells"]),
-        stated("PDCL − FT: more than 2 SE below", "findings.md §3", 2, e1to3["neg"]),
-        stated("PDCL − FT: more than 2 SE above", "findings.md §3", 51, e1to3["pos"]),
-        stated("PDCL below FT in H1, H3, R1", "findings.md §3", 0, sum(c["sign"] < 0 for c in later)),
-        stated("E3 allocation 0.5 − 0: nulls of 8", "findings.md §3, findings_e3.md", 8, e3a["cells"] - e3a["real"]),
-        stated("H4 dual − random: worse of 16", "findings.md §3", 16, sum(c["sign"] < 0 for c in h4)),
-        stated("H4 dual − random: range of the loss", "findings.md §3", "1.6 to 15.7",
+        stated("PDCL − FT: settings in E1 to F3", "findings/findings.md §3", 101, e1to3["cells"]),
+        stated("PDCL − FT: more than 2 SE below", "findings/findings.md §3", 2, e1to3["neg"]),
+        stated("PDCL − FT: more than 2 SE above", "findings/findings.md §3", 51, e1to3["pos"]),
+        stated("PDCL below FT in H1, H3, R1", "findings/findings.md §3", 0, sum(c["sign"] < 0 for c in later)),
+        stated("E3 allocation 0.5 − 0: nulls of 8", "findings/findings.md §3, findings/findings_e3.md", 8, e3a["cells"] - e3a["real"]),
+        stated("H4 dual − random: worse of 16", "findings/findings.md §3", 16, sum(c["sign"] < 0 for c in h4)),
+        stated("H4 dual − random: range of the loss", "findings/findings.md §3", "1.6 to 15.7",
                f"{-max(c['mean'] for c in h4):.1f} to {-min(c['mean'] for c in h4):.1f}"),
-        stated("V2 selection − random: nulls of 16", "findings_v2.md", 13, v2["cells"] - v2["real"]),
-        stated("F1 split above default PDCL: cells of 12", "findings.md §4, findings_f1.md", 1,
+        stated("V2 selection − random: nulls of 16", "findings/findings_v2.md", 13, v2["cells"] - v2["real"]),
+        stated("F1 split above default PDCL: cells of 12", "findings/findings.md §4, findings/findings_f1.md", 1,
                sum(c["sign"] > 0 for c in f1c("Split − default"))),
-        stated("F1 split below ER(best w): cells of 12", "findings_f1.md", 11,
+        stated("F1 split below ER(best w): cells of 12", "findings/findings_f1.md", 11,
                sum(c["sign"] < 0 for c in f1c("PDCL split − ER(best"))),
-        stated("H3 rerun − F1 (ER w=1, PDCL): real of 24", "findings_h3.md", 4, rr["real"]),
+        stated("H3 rerun − F1 (ER w=1, PDCL): real of 24", "findings/findings_h3.md", 4, rr["real"]),
     ]
     T.append("## 4. Counts stated in the reports against the recount\n\n"
              + md(["Count", "Stated in", "Stated", "Recomputed from the CSVs", ""], rows))
@@ -539,7 +539,7 @@ def main():
     T.append("Scope of the E3 line: \"allocation is a null in 8 of 8 cells\" holds for the pre-registered "
              "alpha 0.5 − alpha 0. The same table of `e3_analysis.py` also tests alpha 1 − alpha 0, where "
              f"{summary(get('E3', 'Allocation: PDCL alpha 1')['cells'])['real']} of 8 cells are real, in both "
-             "directions (section 3b; `findings_e3.md` says so, the five-line summary of `findings.md` does not).\n")
+             "directions (section 3b; `findings/findings_e3.md` says so, the five-line summary of `findings/findings.md` does not).\n")
 
     # 5. registered expectation
     exp_rows = [[e, f"{exp_sum[e]['real']} of {exp_sum[e]['cells']}", f"{exp_sum[e]['expected']:.1f}",

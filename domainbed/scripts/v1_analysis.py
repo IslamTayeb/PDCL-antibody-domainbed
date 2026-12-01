@@ -1,4 +1,4 @@
-"""Every number of findings_v1.md, recomputed from the raw runs.
+"""Every number of findings/findings_v1.md, recomputed from the raw runs.
 
     python -m domainbed.scripts.v1_analysis outputs/v1 results/v1_runs.csv results/v1_tables.md
 

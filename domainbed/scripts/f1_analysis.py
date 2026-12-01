@@ -4,7 +4,7 @@
 
 Reads outputs/f1/<stream>/<method>/env-1_seed<s>/results.jsonl; writes
 results/f1_runs.csv (one row per run), results/f1_curves.csv (one row per run
-and checkpoint), results/f1_tables.md and paper/figures/fig_f1_*.{pdf,png}.
+and checkpoint), results/f1_tables.md and findings/figures/fig_f1_*.{pdf,png}.
 With --cached the two tables are read back instead of the raw runs.
 
 Methods: fine-tuning; ER with a fixed replay weight w; PDCL (PDCL_RS, default);
@@ -298,10 +298,10 @@ def tables(df):
 # figures
 # --------------------------------------------------------------------------
 def save(fig, name, **layout):
-    pa.FIG.mkdir(parents=True, exist_ok=True)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(**({'pad': 0.6, 'w_pad': 1.0} | layout))
     for ext in ('pdf', 'png'):
-        fig.savefig(pa.FIG / f'{name}.{ext}', dpi=300)
+        fig.savefig(pa.SIDE / f'{name}.{ext}', dpi=300)
     plt.close(fig)
 
 

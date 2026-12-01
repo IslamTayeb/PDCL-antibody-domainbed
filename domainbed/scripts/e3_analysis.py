@@ -4,8 +4,8 @@
     python -m domainbed.scripts.e3_analysis --collect  # first rebuild the table from outputs/e3
 
 Writes results/e3_runs.csv (with --collect), results/e3_tables.md,
-results/e3_readout_points.csv and paper/figures/fig_e3_{allocation,readout}.{pdf,png}.
-The pre-registered design is in findings.md, section 0.
+results/e3_readout_points.csv and findings/figures/fig_e3_{allocation,readout}.{pdf,png}.
+The pre-registered design is in findings/findings.md, section 0.
 """
 import sys
 from pathlib import Path
@@ -18,7 +18,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from domainbed.scripts import stream_analysis
-from domainbed.scripts.paper_assets import CYAN, FIG, GREY, NIGHT, ORANGE, RED, YELLOW, panels, save, style
+from domainbed.scripts.paper_assets import CYAN, SIDE as FIG, GREY, NIGHT, ORANGE, RED, YELLOW, panels, save, style
 
 RUNS = Path("results/e3_runs.csv")
 LASTPHASE = Path("results/e3_dual_lastphase.csv")

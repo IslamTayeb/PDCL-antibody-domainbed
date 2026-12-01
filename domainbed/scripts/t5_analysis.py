@@ -1,12 +1,12 @@
 """T5: task order and a fixed replay budget on the real rounds. All numbers of
-findings_t5.md, recomputed from the raw runs.
+findings/findings_t5.md, recomputed from the raw runs.
 
     python -m domainbed.scripts.t5_analysis outputs/t5 results/t5_runs.csv results/t5_tables.md
 
 writes results/t5_runs.csv (one row per run), results/t5_loo.csv (the
 leave-one-round-out score per method, order-set and seed) and results/t5_tables.md.
 
-The design is registered in `findings.md`, section 0o, and was fixed before any T5
+The design is registered in `findings/findings.md`, section 0o, and was fixed before any T5
 run existed. The sweeps are built by domainbed/scripts/t5_specs.py (see its
 docstring for every arm, step count and checkpoint frequency). Ten seeds (0-9).
 

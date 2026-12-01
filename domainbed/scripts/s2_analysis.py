@@ -3,7 +3,7 @@
     python -m domainbed.scripts.s2_analysis            # reads outputs/s2
     python -m domainbed.scripts.s2_analysis --cached   # reads results/s2_runs.csv instead
 
-Design: findings.md, section 0g, item S2. Reads
+Design: findings/findings.md, section 0g, item S2. Reads
 outputs/s2/seed/<method>/env-1_seed<s>/results.jsonl (spec: results/s2_sweeps.json; raw logs
 archived in results/runs_s2.tar.xz, `tar xJf results/runs_s2.tar.xz`); writes
 results/s2_runs.csv (one row per run) and results/s2_tables.md.
@@ -391,7 +391,7 @@ def tables(df):
                      'full memory', verdict(e['1000'][0] < -2 * e['1000'][1] and abs(e['full'][0]) < abs(e['1000'][0])),
               'ER w=1 − fine-tuning on task 3: ' + ', '.join(f'{LABEL[mem]}: {spm(*e[mem])}' for mem in MEMORY)
               + '; at ER*: ' + ', '.join(f'{LABEL[mem]}: {spm(*es[mem])}' for mem in MEMORY)])
-    add('Registered predictions (findings.md, section 0g, S2)', ['#', 'Prediction', 'Outcome', 'Numbers'], P)
+    add('Registered predictions (findings/findings.md, section 0g, S2)', ['#', 'Prediction', 'Outcome', 'Numbers'], P)
 
     # ---- cross-check against A7 and the repeat ---------------------------
     a7_path = Path('results/a7_runs.csv')

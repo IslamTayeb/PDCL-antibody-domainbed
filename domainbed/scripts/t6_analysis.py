@@ -1,4 +1,4 @@
-"""T6, ranking metrics: tables from outputs/t6 (design: findings.md, section 0p).
+"""T6, ranking metrics: tables from outputs/t6 (design: findings/findings.md, section 0p).
 
     python -m domainbed.scripts.t6_analysis [--partial]
 

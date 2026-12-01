@@ -1,8 +1,8 @@
-"""M4, seen and unseen seed antibodies over the paper's long joint run: every number of findings_m4.md.
+"""M4, seen and unseen seed antibodies over the paper's long joint run: every number of findings/findings_m4.md.
 
     python -m domainbed.scripts.m4_analysis
 
-Registered in findings.md, section 0h, item M4. Stream 'rounds' with the split of M1
+Registered in findings/findings.md, section 0h, item M4. Stream 'rounds' with the split of M1
 (hparam 'unseen_split' of train_batched.py: per run seed 20% of all seed antibodies held
 out of training, then 20% of each round's other designs), one round left out (all four),
 joint ERM, 15,000 steps, checkpoints every 500 steps and at the last step (as in the
@@ -22,7 +22,7 @@ and held-out rounds) is highest: one step for all runs, so that the change to st
 is not inflated by picking each run's own maximum. Changes from that step to the last are
 paired by seed. The per-run variant (each run's own best step) is reported as a check.
 Writes results/m4_runs.csv, results/m4_curves.csv, results/m4_tables.md and
-paper/figures/fig_m4_seen_unseen.{pdf,png}.
+findings/figures/fig_m4_seen_unseen.{pdf,png}.
 """
 import json
 from pathlib import Path
@@ -135,10 +135,10 @@ def figure(steps, acc, best):
         ax.set_xlabel('Training Step (×10³)')
     pa.top_legend(a, ncol=2)
     pa.top_legend(c, ncol=1)
-    pa.FIG.mkdir(parents=True, exist_ok=True)
+    pa.SIDE.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.6, w_pad=2.5)
-    fig.savefig(pa.FIG / 'fig_m4_seen_unseen.pdf', dpi=600)
-    fig.savefig(pa.FIG / 'fig_m4_seen_unseen.png', dpi=300)
+    fig.savefig(pa.SIDE / 'fig_m4_seen_unseen.pdf', dpi=600)
+    fig.savefig(pa.SIDE / 'fig_m4_seen_unseen.png', dpi=300)
     plt.close(fig)
 
 

@@ -4,7 +4,7 @@
 
 Reads the raw runs of E1 (main and long), E2, E3, F1, F2 and F3 from the sibling
 worktrees (not in git) and writes results/free_analyses.md and
-paper/figures/fig_g1_tradeoff.{pdf,png}, fig_g2_next_round.{pdf,png}.
+findings/figures/fig_g1_tradeoff.{pdf,png}, fig_g2_next_round.{pdf,png}.
 
     A   two-by-two: antigens shared or new x binder rate stable or shifting (E1 main)
     B   where the real rounds sit on the binder-rate dial (E1 main + F3)
@@ -42,7 +42,7 @@ ROOTS = {
     "F2": TREES / "pdcl-f2-replay-memorization-3869d5/outputs/f2",
     "F3": TREES / "pdcl-f3-tolerable-drift-0389fa/outputs/f3",
 }
-OUT, FIG = REPO / "results/free_analyses.md", REPO / "paper/figures"
+OUT, FIG = REPO / "results/free_analyses.md", REPO / "findings/figures"
 SWING = {f"skew{q}": round(2 * q - 1, 2) for q in (0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95)}
 SWING |= {f"drift{d}": d for d in (0.4, 0.6, 0.8)} | {"rounds": 0.20, "rounds3210": 0.20}
 SLACK = 1.1

@@ -1,4 +1,4 @@
-"""P2, the simulated active-learning stream 'active': every number of findings_p2.md.
+"""P2, the simulated active-learning stream 'active': every number of findings/findings_p2.md.
 
     python -m domainbed.scripts.p2_analysis            # stream + runs
     python -m domainbed.scripts.p2_analysis --stream   # stream properties only (no runs needed)
@@ -205,8 +205,8 @@ def run_tables(df, rate):
         ['step 2', 'PDCL\'s dual variables stay below 0.1 (mean after the phase, every round)',
          f'largest round mean {dmax:.4f}', held(dmax < 0.1)],
     ]
-    head = '## Predictions\n\n"0e": registered in findings.md before the stream existed. "step 2": registered in ' \
-           'findings_p2.md after the stream was measured and before any method was run.\n\n' \
+    head = '## Predictions\n\n"0e": registered in findings/findings.md before the stream existed. "step 2": registered in ' \
+           'findings/findings_p2.md after the stream was measured and before any method was run.\n\n' \
            + md(['Registered', 'Prediction', 'Observed', 'Outcome'], rows)
     return head + '\n' + '\n'.join(out)
 

@@ -1,4 +1,4 @@
-"""P2: build the simulated active-learning stream 'active' (findings.md, section 0e).
+"""P2: build the simulated active-learning stream 'active' (findings/findings.md, section 0e).
 
     CUDA_VISIBLE_DEVICES=6 python -m domainbed.scripts.p2_build_stream
 

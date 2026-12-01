@@ -12,7 +12,7 @@ F1, followed without change. 900 runs (all finished), made with `train_batched.p
   as disjoint per-stream parts of that spec on GPUs 5 and 0 (one process per GPU), not as one process.
 - Analysis: `python -m domainbed.scripts.f1_analysis` reads the raw runs and writes
   `results/f1_runs.csv`, `results/f1_curves.csv`, `results/f1_tables.md` (copied in the appendix) and
-  `paper/figures/fig_f1_{accuracy,differences,duals,gap}.{pdf,png}`.
+  `findings/figures/fig_f1_{accuracy,differences,duals,gap}.{pdf,png}`.
 - Six streams, memory 200 and 1,000, 4,000 steps (1,000 per task), seeds 0–9. Numbers are mean ±
   standard error over ten seeds; differences are paired by seed; **bold** = larger than two standard
   errors, anything else is a null. "Best fixed weight" is the best of ER with w = 0.03, 0.3, 1, 3 on
@@ -74,7 +74,7 @@ Memory 1,000 (%):
 | PDCL oracle | 67.69 ± 0.18 | 67.02 ± 0.31 | 67.23 ± 0.24 | 66.44 ± 0.27 | 68.36 ± 0.43 | 67.84 ± 0.55 |
 | PDCL split | 66.78 ± 0.21 | 66.09 ± 0.40 | 65.29 ± 0.21 | 64.69 ± 0.36 | 67.85 ± 0.48 | 67.23 ± 0.55 |
 
-Figure: `paper/figures/fig_f1_accuracy`. The default-PDCL numbers repeat the first round (E2:
+Figure: `findings/figures/fig_f1_accuracy`. The default-PDCL numbers repeat the first round (E2:
 `skew:0.95` 59.78, here 59.94; fine-tuning is identical).
 
 ## 2. Paired differences
@@ -114,7 +114,7 @@ Minus fine-tuning:
 | Split, memory 1,000 | +0.40 ± 0.38 | **+1.82 ± 0.47** | **+7.87 ± 0.49** | **+12.11 ± 0.44** | -0.15 ± 0.37 | +0.69 ± 0.47 |
 | ER w=1, memory 1,000 | **+1.24 ± 0.38** | **+2.42 ± 0.41** | **+9.32 ± 0.47** | **+13.62 ± 0.56** | -0.65 ± 0.46 | **+1.76 ± 0.44** |
 
-Figure: `paper/figures/fig_f1_differences` (bars are two standard errors).
+Figure: `findings/figures/fig_f1_differences` (bars are two standard errors).
 
 ## 3. The pre-registered predictions
 
@@ -219,7 +219,7 @@ Dual variables (mean after each task's phase, over earlier tasks; `fig_f1_duals`
   end of its own phase, against fine-tuning, on `skew:0.9` at memory 200: default −5.02 ± 0.37,
   oracle −9.96 ± 0.52, split −7.03 ± 0.34 (table T18).
 
-Figure for the gap: `paper/figures/fig_f1_gap`.
+Figure for the gap: `findings/figures/fig_f1_gap`.
 
 ## 5. Limits
 

@@ -1,4 +1,4 @@
-"""A3: a stronger model on the same data. Recomputes every number of findings_a3.md.
+"""A3: a stronger model on the same data. Recomputes every number of findings/findings_a3.md.
 
     python -m domainbed.scripts.a3_analysis [outputs/a3]
 
@@ -44,8 +44,8 @@ MODELS = {'esm_mlp': 'Frozen ESM-2 650M, mean-pooled, MLP head',
 CANDIDATE = {'esm_mlp': 1, 'esm_conv': 1, 'esm_ft': 2}
 METHODS = {'ERM': 'Joint', 'Finetune': 'Fine-tuning', 'ER': 'Replay (ER)', 'PDCL_RS': 'PDCL'}
 STREAMS = ('rounds', 'aglen', 'target')
-SEQCNN_LOO = 66.5            # findings.md (benchmark protocol, ten seeds)
-SEQCNN_FORGET = 3.8          # findings_e1.md, fine-tuning on 'rounds'
+SEQCNN_LOO = 66.5            # findings/findings.md (benchmark protocol, ten seeds)
+SEQCNN_FORGET = 3.8          # findings/findings_e1.md, fine-tuning on 'rounds'
 TARGET_LOO, TARGET_FINAL, PRED_FORGET = 70.0, 75.0, 6.0
 
 
@@ -161,7 +161,7 @@ def target_tables(root, chosen, out):
     e1 = pd.read_csv(RESULTS / 'e1_runs_main.csv')
     cnn_final = e1[(e1['group'] == 'rounds') & (e1['method'] == 'ERM')]['final_acc']
     rows = [{'Model': 'SeqCNN (benchmark)', 'Candidate': '', 'Learning rate': '5e-05',
-             'Leave-one-round-out test accuracy': f"{SEQCNN_LOO} (findings.md)", 'Rounds held out 0 / 1 / 2 / 3': '',
+             'Leave-one-round-out test accuracy': f"{SEQCNN_LOO} (findings/findings.md)", 'Rounds held out 0 / 1 / 2 / 3': '',
              'Whole-stream final accuracy, `rounds`': pm(cnn_final), 'Joint steps': 4000,
              'Target reached': 'reference'}]
     summary = {}

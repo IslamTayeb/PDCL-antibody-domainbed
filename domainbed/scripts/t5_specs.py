@@ -12,7 +12,7 @@ write the same run directory:
                                            concurrent process on the same GPU, since
                                            its batches are small and long)
 
-The design is registered in `findings.md`, section 0o, and was fixed before any T5
+The design is registered in `findings/findings.md`, section 0o, and was fixed before any T5
 run existed. Ten seeds (0-9); default hyperparameters unless stated.
 
 How an order is imposed. The training order is the hparam `train_order` of

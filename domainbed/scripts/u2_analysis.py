@@ -2,7 +2,7 @@
 
     python -m domainbed.scripts.u2_analysis
 
-Design and predictions (a) to (e): findings.md, section 0j, followed without change.
+Design and predictions (a) to (e): findings/findings.md, section 0j, followed without change.
 Protocol copied from A2 (results/a2_sweeps.json): one task held out (all four
 choices), the three others trained in stream order, 1,000 steps each (3,000 steps),
 checkpoint every 100 steps, seeds 0-9, default hyperparameters; memory 200 unless
@@ -384,7 +384,7 @@ def counts_table():
 
 
 # --------------------------------------------------------------------------
-# registered predictions (findings.md, 0j); readings in the module docstring
+# registered predictions (findings/findings.md, 0j); readings in the module docstring
 # --------------------------------------------------------------------------
 def predictions(O, R):
     out, verdict = [], {}
@@ -543,7 +543,7 @@ def main():
         parts += [f'### 5-{NAME[g]}. `{NAME[g]}` by held-out task: held-out test accuracy (%)\n', by_task_table(R, g),
                   f'All arms on `{NAME[g]}` by held-out task:\n', by_task_all_arms(g)]
     parts += ['## 6. Comparison with M1 (validation-unseen) on `seed` and `seed:random`\n', m1_table(),
-              '## 7. Registered predictions (findings.md, 0j)\n', pred,
+              '## 7. Registered predictions (findings/findings.md, 0j)\n', pred,
               '## Runs\n', counts_table()]
     Path('results/u2_tables.md').write_text('\n'.join(parts))
     print(main_table(O))

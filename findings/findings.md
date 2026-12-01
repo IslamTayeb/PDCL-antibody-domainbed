@@ -224,7 +224,7 @@ slightly negative on average (V2). On the paper's own MNIST benchmark our PDCL w
 ## 2. Where the benchmark sits on the dial
 
 Swing = highest minus lowest binder rate among the tasks. Gain over fine-tuning in points
-(E1, F3; figure `paper/figures/fig_f3_dial`):
+(E1, F3; figure `findings/figures/fig_f3_dial`):
 
 | Swing | Alternating: ER | Alternating: PDCL | Gradual: ER | Gradual: PDCL |
 |---|---|---|---|---|

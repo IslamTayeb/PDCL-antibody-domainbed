@@ -12,7 +12,7 @@ numbers are the first round's, same seeds: `results/e1_runs_main.csv` (joint ERM
 fine-tuning, PDCL, ER w=1; all four streams) and `results/e2_runs_stream.csv` (ER w=0.03 and
 0.3; `rounds` and `aglen` only). Everything below is recomputed by
 `python -m domainbed.scripts.h1_analysis` (`results/h1_tables.md`,
-`paper/figures/fig_h1_long.{pdf,png}`). The runs were split by stream over GPUs 6, 0 and 5,
+`findings/figures/fig_h1_long.{pdf,png}`). The runs were split by stream over GPUs 6, 0 and 5,
 one process each, same spec.
 
 ## Answer

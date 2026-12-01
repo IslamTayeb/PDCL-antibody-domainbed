@@ -1,9 +1,9 @@
-"""U1, memory methods scored on unseen antibodies: every number of findings_u1.md.
+"""U1, memory methods scored on unseen antibodies: every number of findings/findings_u1.md.
 
     python -m domainbed.scripts.u1_analysis            # reads outputs/u1
     python -m domainbed.scripts.u1_analysis --cached   # reads results/u1_runs.csv instead
 
-Design: findings.md, section 0i. Reads outputs/u1/<seed|seed_random>/<method>/env-1_seed<s>/
+Design: findings/findings.md, section 0i. Reads outputs/u1/<seed|seed_random>/<method>/env-1_seed<s>/
 results.jsonl (spec: results/u1_sweeps.json; raw logs archived in results/runs_u1.tar.xz,
 `tar xJf results/runs_u1.tar.xz`); writes results/u1_runs.csv (one row per run) and
 results/u1_tables.md.
@@ -371,7 +371,7 @@ def tables(df):
             'memory the "stored examples" are the whole training split of the earlier tasks.\n')
 
     # ---- registered predictions -------------------------------------------
-    out.append('## Registered predictions (findings.md, section 0i)\n')
+    out.append('## Registered predictions (findings/findings.md, section 0i)\n')
     verdict = lambda ok: '**held**' if ok else '**failed**'
     G = list(GROUPS)
     name = GROUPS

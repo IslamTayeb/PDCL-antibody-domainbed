@@ -1,9 +1,9 @@
-"""T3: is PDCL just weak replay on a long stream? All numbers of findings_t3.md,
+"""T3: is PDCL just weak replay on a long stream? All numbers of findings/findings_t3.md,
 recomputed from the raw runs.
 
     python -m domainbed.scripts.t3_analysis outputs/t3 results/t3_runs.csv results/t3_tables.md
 
-The design is registered in `findings.md`, section 0m, and was fixed before any T3
+The design is registered in `findings/findings.md`, section 0m, and was fixed before any T3
 run existed. Streams `seed:random:16` and `seed:random:4` (the control), 1,000
 steps per task (so a stream of T tasks trains for T x 1,000 steps), memory 200 and
 1,000, ten seeds (0-9), `envs: [-1]` (the whole stream), default hyperparameters

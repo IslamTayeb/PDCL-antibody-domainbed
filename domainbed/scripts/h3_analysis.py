@@ -5,7 +5,7 @@
 Reads outputs/h3/<stream>/<method>/env-1_seed<s>/results.jsonl; writes
 results/h3_runs.csv (one row per run), results/h3_curves.csv (dual variables of
 the PDCL runs at every checkpoint), results/h3_tables.md and
-paper/figures/fig_h3_init.{pdf,png}. With --cached the two tables are read back.
+findings/figures/fig_h3_init.{pdf,png}. With --cached the two tables are read back.
 
 Methods: fine-tuning; ER with replay weight 1; PDCL (PDCL_RS, default: dual
 variables start at 0); PDCL init 1 (hparam dual_init = 1).
