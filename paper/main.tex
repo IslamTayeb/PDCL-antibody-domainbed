@@ -94,6 +94,7 @@ In conclusion, PDCL matches fine-tuning on the design rounds of Antibody DomainB
 
 This study has limitations. Most runs use the SeqCNN; a frozen ESM-2 650M encoder gave the same conclusions, and larger fine-tuned protein language models were not tested. Labels are pyRosetta $\Delta\Delta G$ signs (a computed proxy for binding), and the 4 environments were generated to emulate design rounds, not recorded from one campaign. The streams with more forgetting are regroupings of the same $10{,}606$ examples, scored by retention only. A rerun of a configuration moves a seed's final accuracy by up to 1 point, since training is not bit-reproducible on our GPUs (Supplementary Note~\ref{note:limits}).
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
