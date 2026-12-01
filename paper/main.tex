@@ -19,72 +19,68 @@
 \maketitle
 
 \begin{abstract}
-Surrogate models in antibody design are retrained after every design round, so the rounds arrive one at a time. Primal-dual continual learning (PDCL) bounds the loss on earlier rounds and weights a replay memory by the resulting dual variables, which makes it a natural fit. We ask whether it helps on Antibody DomainBed, over ten seeds and six training lengths. It does not. PDCL matches fine-tuning without memory at every length (within \num{pdcl_ft_absmax} points), and both trail joint training by about a point. The dual variables show why. Fine-tuning forgets little on these rounds, so the constraints are nearly met and the memory goes almost unused. This spares PDCL the \num{er_ft_range} points that fixed-weight replay loses by overfitting its memory, and gains it nothing more. On regroupings of the data that forget more, PDCL is almost never worse than fine-tuning (2 of 177 settings), unlike any fixed replay weight. Yet it never beats tuned replay, and it trails replay on 16-task streams for reasons we could not find. The comparison needed a different checkpoint rule. Held-out accuracy peaks after about \num{erm_peak_step} steps and falls by \num{erm_drop} points while validation accuracy stays flat, so the benchmark picks overfit checkpoints and validation loss does not, although this fix does not carry over to a pretrained encoder or another grouping of the data.
+Surrogate models in antibody design are retrained after each design round, i.e.\ the rounds arrive sequentially. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} bounds the loss on earlier rounds and weights a replay memory by the dual variables $\lambda_k$. Does it help on Antibody DomainBed \citep{tagasovska2024antibody}? We test 10 seeds $\times$ 6 training lengths (750 to 30k steps). Result: no. $|\Delta(\text{PDCL}-\text{FT})|\le$ \num{pdcl_ft_absmax} accuracy points at every length, where FT is fine-tuning without memory; both are $\approx1$ point below joint training (ERM). On these rounds FT forgets 3--4 points, the mean $\lambda_k$ is \num{dual_PDCL_RS_3000} at 3k steps, and the memory (200 examples) gets almost no weight. Replay with fixed weight (ER, $\lambda_k\equiv1$): \num{er_ft_range} points below FT for lengths $\le$ 6k; loss on the memory \num{mem_ER_3000} vs.\ $\approx0.6$ on validation. Regroupings of the same data with more forgetting: PDCL below FT in 2 of 177 settings, above in 103; PDCL never above tuned replay; at 16 tasks PDCL is $0.65\pm0.21$ below replay (cause not found). Caveat on model selection: held-out accuracy peaks at $\approx$ \num{erm_peak_step} steps and then drops \num{erm_drop} points while validation accuracy is flat, so the benchmark's rule (max validation accuracy) picks overfit checkpoints; min validation loss does not, for the SeqCNN on these rounds only (not for frozen ESM-2, not for another grouping).
 \end{abstract}
 
 \section{Introduction}
 
-An antibody design campaign runs in rounds. A generative model proposes candidates, a surrogate predictor ranks them, a subset is measured, and the measurements update both models \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} turns the surrogate's problem into a benchmark whose environments emulate successive design rounds, but it trains on all of them at once.
+An antibody design campaign runs in rounds: a generative model proposes candidates, a surrogate ranks them, a subset is measured, both models are updated \citep{park2022propertydag,stanton2022accelerating}. Antibody DomainBed \citep{tagasovska2024antibody} casts the surrogate's task as domain generalization with emulated design rounds as environments, but trains on all environments jointly. In a campaign they arrive in order, the continual learning setting \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} minimizes the loss on round $t$ s.t.\ a bound $\epsilon_k$ on the loss of each round $k<t$; $\lambda_k$ then measures how costly round $k$ is to retain.
 
-In a campaign the rounds arrive in order, which is the setting of continual learning \citep{kirkpatrick2017overcoming,delange2022continual}. Primal-dual continual learning \citep[PDCL;][]{elenter2023primal} suits it. It minimizes the loss on the new round subject to a bound on each earlier round's loss, and its dual variables measure how costly each earlier round is to retain. We ask whether it helps a surrogate that sees the rounds one at a time, and report four findings.
+Question: does PDCL help a surrogate trained on the rounds in sequence? Contents, with FT = fine-tuning without memory, ER = replay with weight 1, $\Delta(\text{A}-\text{B})$ = paired difference in accuracy points:
 
-\emph{PDCL equals fine-tuning} (Section~\ref{sec:pdcl}), within \num{pdcl_ft_absmax} points at six training lengths and after tuning.
+(i) Section~\ref{sec:selection}, model selection. Max validation accuracy (the benchmark's rule) picks checkpoints past the held-out peak; under it V-REx, GroupDRO and CORAL are \num{dg_long_val_range} points above ERM at 15k steps and $\le$ \num{dg_short_val_absmax} at shorter lengths. Min validation loss is used from Section~\ref{sec:pdcl} on (SeqCNN on the rounds; with frozen ESM-2 or another grouping it is the worse rule).
 
-\emph{The dual variables show why} (Section~\ref{sec:why}). Replay overfits its 200 stored examples and loses \num{er_ft_range} points to no memory at all. PDCL's constraints are nearly satisfied without help, so its duals stay near zero and the memory goes almost unused.
+(ii) Section~\ref{sec:pdcl}, design rounds. $|\Delta(\text{PDCL}-\text{FT})|\le$ \num{pdcl_ft_absmax} at 6 lengths and after tuning; ER is \num{er_ft_range} below FT; mean $\lambda_k\approx$ \num{dual_PDCL_RS_3000} (Section~\ref{sec:why}).
 
-\emph{Where there is more to do, PDCL is safe but not strong} (Section~\ref{sec:scope}). On regroupings of the data that forget more, it is almost never below fine-tuning. But it never beats tuned or larger replay, its memory allocation and sample selection are nulls, and on 16-task streams it trails replay for reasons we could not find.
-
-\emph{The benchmark's model selection hides overfitting} (Section~\ref{sec:selection}). We present this first because every comparison above depends on it. Held-out accuracy decays while validation accuracy stays flat. As a result V-REx, GroupDRO and CORAL beat joint ERM by \num{dg_long_val_range} points at $15{,}000$ steps but by at most \num{dg_short_val_absmax} at shorter lengths. Selecting by validation loss removes this for the benchmark's model, and we use it throughout. With a pretrained encoder or another grouping, held-out accuracy does not decay and validation loss is the worse rule.
+(iii) Section~\ref{sec:scope}, regrouped streams with more forgetting. PDCL below FT in 2/177 settings; PDCL $\le$ tuned or larger replay; dual-based memory allocation and sample selection: no measurable effect; 16 tasks: PDCL below replay, cause not found.
 
 \section{Primal-dual continual learning}
 \label{sec:method}
 
-\citet{elenter2023primal} cast continual learning as constrained learning. When round $t$ arrives, the learner minimizes the loss on round $t$ subject to the loss on each earlier round staying below a tolerance:
+\citet{elenter2023primal} cast continual learning as constrained learning. At round $t$:
 \begin{equation}
 \min_{\theta}\ \mathbb{E}_{\mathcal{D}_t}\big[\ell(f_\theta(x),y)\big]
 \quad\text{s.t.}\quad
 \mathbb{E}_{\mathcal{D}_k}\big[\ell(f_\theta(x),y)\big]\le\epsilon_k,\qquad k=1,\dots,t-1 .
 \label{eq:problem}
 \end{equation}
-Earlier rounds are available only through a memory $\mathcal{B}=\bigcup_{k<t}\mathcal{B}_k$ of stored examples. With dual variables $\lambda_k\ge 0$ the empirical Lagrangian is
+Earlier rounds are available only through a memory $\mathcal{B}=\bigcup_{k<t}\mathcal{B}_k$. With $\lambda_k\ge 0$ the empirical Lagrangian is
 \begin{equation}
 \hat{L}(\theta,\lambda)=\hat{\ell}_t(\theta)+\sum_{k<t}\lambda_k\big(\hat{\ell}_k(\theta)-\epsilon_k\big),
 \label{eq:lagrangian}
 \end{equation}
-where $\hat{\ell}_t$ is the loss on a minibatch of the current round and $\hat{\ell}_k$ the loss on a minibatch from $\mathcal{B}_k$. Training alternates a gradient step on $\theta$ with projected dual ascent,
+$\hat{\ell}_t$: loss on a minibatch of round $t$; $\hat{\ell}_k$: loss on a minibatch from $\mathcal{B}_k$. Updates alternate a gradient step on $\theta$ with
 \begin{equation}
 \lambda_k\leftarrow\big[\lambda_k+\eta_d\,(\hat{\ell}_k(\theta)-\epsilon_k)\big]_+ .
 \label{eq:dual}
 \end{equation}
-Experience replay \citep[ER;][]{chaudhry2019tiny} is the case $\lambda_k=1$ without dual updates, and fine-tuning is $\lambda_k=0$. A dual variable grows while its round's memory loss exceeds $\epsilon_k$ and decays to zero once the constraint holds, so $\lambda_k$ is the weight PDCL gives to replaying round $k$. The duals also divide the memory: round $k$ receives
+Special cases: ER \citep{chaudhry2019tiny}, $\lambda_k\equiv1$ and no dual update; FT, $\lambda_k\equiv0$. $\lambda_k$ grows while $\hat{\ell}_k>\epsilon_k$ and decays to 0 otherwise. Memory division: round $k$ gets
 $n_k=|\mathcal{B}|\big(\tfrac12\,\lambda_k/\lVert\lambda\rVert_1+\tfrac{1}{2t}\big)$ examples.
 
-We keep these equations and fix three details they leave open. Following Appendix~A.10 of \citet{elenter2023primal}, $\epsilon_k$ is $1.1$ times the mean training loss on round $k$ over the last 200 steps of its phase. The round that just ended gets the mean of the other duals when the memory is divided. The memory holds at most $|\mathcal{B}|=200$ examples. A round's share is a reservoir sample of that round, and it can shrink but not grow.
+Details not fixed by the equations. $\epsilon_k$: $1.1\,\times$ mean training loss on round $k$ over the last 200 steps of its phase (Appendix~A.10 of \citealp{elenter2023primal}). Round $t-1$, which has no dual yet: mean of the other duals when the memory is divided. $|\mathcal{B}|\le200$; a round's share is a reservoir sample of that round, can shrink, cannot grow.
 
 \section{Experimental setup}
 \label{sec:setup}
 
 \paragraph{Data.}
-The public Antibody DomainBed release \citep{tagasovska2024antibody} holds $10{,}606$ antibody--antigen examples after removing incomplete and duplicate rows, in four environments of $1{,}301$, $3{,}873$, $1{,}744$ and $3{,}688$ examples. The environments were generated to emulate successive design rounds, not recorded from one campaign, and we call them rounds for brevity. All four are labelled with pyRosetta. The benchmark's fifth environment, a new antigen labelled with FoldX, is not in this release. The label is the sign of the $\Delta\Delta G$ estimate, a computed proxy for binding, and the binder rate per environment is $0.39$ to $0.59$. Predicting the majority class of the training rounds scores $45\%$ on a held-out round. Inputs are the heavy chain, light chain and antigen sequences.
+Public Antibody DomainBed release \citep{tagasovska2024antibody}: $10{,}606$ antibody--antigen examples after removal of incomplete and duplicate rows; 4 environments ($1{,}301$ / $3{,}873$ / $1{,}744$ / $3{,}688$ examples). The environments were generated to emulate successive design rounds, not recorded from one campaign (``rounds'' below, for brevity). All 4 are labelled with pyRosetta; the benchmark's 5th environment (new antigen, FoldX labels) is not in the release. Label: sign of the $\Delta\Delta G$ estimate, a computed proxy for binding; binder rate per environment $0.39$--$0.59$; majority class of the training rounds: $45\%$ on a held-out round. Inputs: heavy chain, light chain, antigen sequences.
 
 \paragraph{Protocols.}
-\emph{Leave-one-round-out}, the benchmark protocol, trains on three environments, tests on every example of the fourth, and averages over the four choices. Sequential methods see the three training rounds in index order for equal numbers of steps. The \emph{four-round stream} trains on all four in order and measures retention: final accuracy on the validation split of every round, and forgetting, the drop in a round's validation accuracy from its best value at the end of any phase to the end of training \citep{elenter2023primal}.
+\emph{Leave-one-round-out} (benchmark protocol): train on 3 environments, test on all examples of the 4th, average over the 4 choices; sequential methods see the 3 training rounds in index order, equal steps each. \emph{Four-round stream}: train on all 4 in order; report final accuracy on the validation split of every round, and forgetting = drop of a round's validation accuracy from its best end-of-phase value to the end of training \citep{elenter2023primal}.
 
 \paragraph{Methods.}
-The three sequential methods, fine-tuning (no memory), ER and PDCL, share one implementation and differ only in the weights $\lambda_k$. Joint ERM, trained on all rounds at once, shows what the data support when nothing must be forgotten. For the study of model selection we also train five of the benchmark's domain generalization methods jointly: IRM \citep{arjovsky2019invariant}, V-REx \citep{krueger2021out}, GroupDRO \citep{sagawa2020distributionally}, CORAL \citep{sun2016deep} and SD \citep{pezeshki2021gradient}.
+Sequential: FT (no memory), ER, PDCL; one implementation, differing only in $\lambda_k$. Joint: ERM on all rounds at once (reference with nothing to forget). For Section~\ref{sec:selection} also five of the benchmark's domain generalization methods, trained jointly: IRM \citep{arjovsky2019invariant}, V-REx \citep{krueger2021out}, GroupDRO \citep{sagawa2020distributionally}, CORAL \citep{sun2016deep} and SD \citep{pezeshki2021gradient}.
 
 \paragraph{Training.}
-All methods use the benchmark's SeqCNN, Adam at learning rate $5\times10^{-5}$ without weight decay, minibatches of 32 examples per round (including each replayed round) and dual step size $\eta_d=0.01$, the repository defaults. Each is trained for $750$, $1{,}500$, $3{,}000$, $6{,}000$, $15{,}000$ and $30{,}000$ total steps ($15{,}000$ is the benchmark's length) with ten seeds, five at $30{,}000$ steps and for the variants of Section~\ref{sec:tuning} other than the learning rate. A seed fixes the data split, initialization and sampling order, so methods are compared seed by seed.
+SeqCNN of the benchmark; Adam, learning rate $5\times10^{-5}$, no weight decay; minibatch 32 per round (incl.\ each replayed round); $\eta_d=0.01$ (repository defaults). Lengths: 750, 1.5k, 3k, 6k, 15k, 30k total steps (15k = benchmark's length). 10 seeds; 5 at 30k and for the variants of Section~\ref{sec:tuning} other than the learning rate. A seed fixes data split, initialization and sampling order $\Rightarrow$ paired comparisons.
 
 \paragraph{Model selection.}
-Each training environment is split 80/20, and a run is evaluated at 30 evenly spaced checkpoints (15 at the shortest length). The benchmark's rule, training-domain validation \citep{gulrajani2021search}, reports the checkpoint with the highest validation accuracy averaged over the training environments. We compare it with the checkpoint of lowest validation loss on the same splits and with the last one. Sequential methods choose only among checkpoints of the final phase, so a reported model has seen every round. Results are means $\pm$ standard error over seeds, with differences computed per seed.
+80/20 split of each training environment; 30 evenly spaced checkpoints per run (15 at 750 steps). Rules: (a) max validation accuracy averaged over the training environments (training-domain validation, \citealp{gulrajani2021search}; the benchmark's rule); (b) min validation loss on the same splits; (c) last checkpoint. Sequential methods: final-phase checkpoints only (a reported model has then seen every round). All numbers: mean $\pm$ SE over seeds, differences taken per seed.
 
 \section{Validation accuracy misses overfitting}
 \label{sec:selection}
 
-Every comparison in this paper depends on which checkpoint is reported, so we look at that first. Figure~\ref{fig:trajectory} follows joint ERM over $15{,}000$ steps. Training accuracy climbs to \num{erm_train_end}\%. Held-out accuracy peaks at \num{erm_peak_test}\% at step \num{erm_peak_step} and falls to \num{erm_test_end}\%, while validation accuracy on the training rounds stays between \num{erm_val_lo}\% and \num{erm_val_hi}\% from that step on. A rule that maximizes it chooses on a flat curve and on average picks step \num{erm_step_val_15000}, well past the peak.
-
-Validation loss is not flat. It reaches \num{erm_vloss_min} at step \num{erm_vloss_min_step} and rises to \num{erm_vloss_end}, as the network grows confident on validation examples it gets wrong. Its minimum falls at step \num{erm_step_vloss_15000} on average. The best held-out checkpoint, which no fair rule can see, is at step \num{erm_step_oracle_15000}.
+Figure~\ref{fig:trajectory}: joint ERM, 15k steps. Accuracy at the end: training \num{erm_train_end}\%, held-out \num{erm_test_end}\% (peak \num{erm_peak_test}\% at step \num{erm_peak_step}), validation on the training rounds within \num{erm_val_lo}--\num{erm_val_hi}\% from step \num{erm_peak_step} on. Mean step selected by (a), i.e.\ on a flat curve: \num{erm_step_val_15000}. Validation loss: min \num{erm_vloss_min} at step \num{erm_vloss_min_step}, \num{erm_vloss_end} at the end (growing confidence on misclassified validation examples). Mean selected step under (b): \num{erm_step_vloss_15000}; best held-out checkpoint (oracle): \num{erm_step_oracle_15000}.
 
 \begin{figure}[t]
 \centering
@@ -93,11 +89,9 @@ Validation loss is not flat. It reaches \num{erm_vloss_min} at step \num{erm_vlo
 \label{fig:trajectory}
 \end{figure}
 
-\paragraph{The reported number depends on training length.}
-Selected by validation accuracy, joint ERM scores \num{acc_ERM_val_3000}\% after $3{,}000$ steps and \num{acc_ERM_val_15000}\% after $15{,}000$ (Figure~\ref{fig:selection}a). Selected by validation loss it scores \num{erm_vloss_range}\% at every length from $1{,}500$ steps up. Switching rules gains \num{d_rule_15000} points at $15{,}000$ steps and \num{d_rule_3000} at $3{,}000$.
+\paragraph{Dependence on training length} (Fig.~\ref{fig:selection}a). ERM under (a): \num{acc_ERM_val_3000}\% at 3k, \num{acc_ERM_val_15000}\% at 15k. Under (b): \num{erm_vloss_range}\% for all lengths $\ge$ 1.5k. $\Delta(\text{(b)}-\text{(a)})$ = \num{d_rule_15000} at 15k, \num{d_rule_3000} at 3k.
 
-\paragraph{So do method rankings.}
-At $15{,}000$ steps under the benchmark's rule, V-REx, GroupDRO and CORAL beat ERM by \num{d_VREx_ERM_val_15000}, \num{d_GroupDRO_ERM_val_15000} and \num{d_CORAL_ERM_val_15000} points (Figure~\ref{fig:selection}b, Table~\ref{tab:joint}), three to four standard errors. These are not gains in generalization. At the four shorter lengths the same methods and SD are within \num{dg_short_val_absmax} points of ERM, and under validation-loss selection at $15{,}000$ steps within \num{dg_long_vloss_absmax}. Their penalties slow the decay that the rule fails to catch, which early stopping does for free.
+\paragraph{Method rankings} (Figure~\ref{fig:selection}b, Table~\ref{tab:joint}). 15k steps, rule (a): $\Delta$ to ERM = \num{d_VREx_ERM_val_15000} (V-REx), \num{d_GroupDRO_ERM_val_15000} (GroupDRO), \num{d_CORAL_ERM_val_15000} (CORAL), i.e.\ 3--4 SE. Four shorter lengths: these methods and SD within \num{dg_short_val_absmax} of ERM. 15k, rule (b): within \num{dg_long_vloss_absmax}. The penalties slow the decay that (a) misses; early stopping has the same effect.
 
 \begin{figure}[t]
 \centering
@@ -114,26 +108,25 @@ At $15{,}000$ steps under the benchmark's rule, V-REx, GroupDRO and CORAL beat E
 \input{generated/tab_joint.tex}
 \end{table}
 
-\paragraph{Learning rate and length are one knob.}
-Lowering the learning rate to $1.5\times10^{-5}$ at $15{,}000$ steps raises ERM by \num{low_gain_val_ERM} points under the standard rule, back to its short-run accuracy, and would pass for an improved method. Under validation-loss selection the change is worth \num{low_gain_ERM}. From here on every method is selected by validation loss and reported at all six lengths.
+\paragraph{Learning rate.}
+$1.5\times10^{-5}$ at 15k: ERM \num{low_gain_val_ERM} under (a), back to its short-run accuracy; \num{low_gain_ERM} under (b). Below: rule (b), all six lengths.
 
-\paragraph{The fix is specific to this model and these rounds.}
-We checked the rule in two other settings, with predictions fixed in advance. With a frozen ESM-2 650M encoder \citep{lin2023evolutionary} and an MLP head on the same rounds, validation loss climbs from $0.56$ to $1.29$ but held-out accuracy does not fall (it ends $0.07$ points below its peak), so stopping at the loss minimum costs $0.76\pm0.24$ points against validation-accuracy selection. With the SeqCNN and the rounds replaced by four groups of antigens, held-out accuracy stays near chance and validation loss again selects worse ($-2.10\pm0.47$). What carries over is the weaker lesson: no rule on the training rounds reliably tracks held-out accuracy, so results should be reported with their training length.
+\paragraph{Other settings} (predictions fixed in advance). Frozen ESM-2 650M \citep{lin2023evolutionary} + MLP head, same rounds: validation loss $0.56\to1.29$, held-out accuracy ends $0.07$ below its peak; $\Delta(\text{(b)}-\text{(a)})=-0.76\pm0.24$. SeqCNN, rounds replaced by 4 groups of antigens: held-out accuracy near chance; $\Delta(\text{(b)}-\text{(a)})=-2.10\pm0.47$. Hence (b) is not a general recommendation. No rule on the training rounds tracked held-out accuracy in all three settings; results should be reported with their training length.
 
-\section{On the design rounds, PDCL equals fine-tuning}
+\section{Design rounds: PDCL equals fine-tuning}
 \label{sec:pdcl}
 
-\subsection{Held-out accuracy is the same}
+\subsection{Held-out accuracy}
 
-PDCL and fine-tuning are indistinguishable (Figure~\ref{fig:budget}, Table~\ref{tab:seq}). Their paired difference is \num{d_PDCL_RS_Finetune_vloss_1500} at $1{,}500$ steps, \num{d_PDCL_RS_Finetune_vloss_3000} at $3{,}000$ and \num{d_PDCL_RS_Finetune_vloss_15000} at $15{,}000$, and never larger than \num{pdcl_ft_absmax} in magnitude.
+Figure~\ref{fig:budget}, Table~\ref{tab:seq}. $\Delta(\text{PDCL}-\text{FT})$: \num{d_PDCL_RS_Finetune_vloss_1500} (1.5k), \num{d_PDCL_RS_Finetune_vloss_3000} (3k), \num{d_PDCL_RS_Finetune_vloss_15000} (15k); $|\Delta|\le$ \num{pdcl_ft_absmax} at all six lengths.
 
-Ranking metrics agree. In a rerun that saved held-out predictions, AUROC at $3{,}000$ steps is $0.734$ for joint ERM, $0.728$ for fine-tuning, $0.726$ for PDCL and $0.702$ for ER. PDCL's deficit to fine-tuning is real but only a fifth of a point ($-0.0017\pm0.0007$). At $15{,}000$ steps fine-tuning and PDCL are level ($0.677$ and $0.676$), well below joint ERM ($0.735$). Balanced accuracy and MCC are level at both lengths.
+Ranking metrics (rerun with saved held-out predictions). AUROC, 3k: ERM $0.734$, FT $0.728$, PDCL $0.726$, ER $0.702$; $\Delta(\text{PDCL}-\text{FT})=-0.0017\pm0.0007$. 15k: FT $0.677$, PDCL $0.676$, ERM $0.735$. Balanced accuracy, MCC: level at both lengths.
 
-Nor do these results depend on the order of the rounds: over all six orders of the three training rounds at $3{,}000$ steps, PDCL minus fine-tuning runs from $-0.13$ to $+0.30$ points and is never really negative, while ER is $1.2$ to $1.9$ points below fine-tuning in every order.
+Round order (all 6 orders of the 3 training rounds, 3k): $\Delta(\text{PDCL}-\text{FT})\in[-0.13,+0.30]$; $\Delta(\text{ER}-\text{FT})\in[-1.9,-1.2]$.
 
-Replay is worse than no memory: ER is \num{er_ft_range} points below fine-tuning at the four lengths up to $6{,}000$ steps. PDCL is \num{pdcl_er_range} points above ER there, so dual weighting recovers what replay loses and no more. At $15{,}000$ and $30{,}000$ steps every sequential method has overfit and the differences close.
+ER vs.\ no memory: ER is \num{er_ft_range} points below FT for lengths $\le$ 6k; PDCL is \num{pdcl_er_range} above ER there. 15k, 30k: all sequential methods overfit, differences close.
 
-Sequential training costs \num{ft_erm_range} points against joint ERM up to $6{,}000$ steps and \num{ft_erm_long_range} at the two longest lengths. Validation loss rescues joint ERM from long training by picking an early checkpoint. It cannot rescue a sequential model, because its early rounds were overfit before the final phase began.
+Sequential vs.\ joint: FT is \num{ft_erm_range} below ERM for lengths $\le$ 6k, \num{ft_erm_long_range} at 15k and 30k. (Rule (b) picks an early checkpoint for ERM; for a sequential model the early rounds are overfit before the last phase starts.)
 
 \begin{figure}[t]
 \centering
@@ -150,14 +143,14 @@ Sequential training costs \num{ft_erm_range} points against joint ERM up to $6{,
 \input{generated/tab_seq.tex}
 \end{table}
 
-\subsection{Why the memory does not help}
+\subsection{Loss on the memory and dual variables}
 \label{sec:why}
 
-ER drives the loss on its stored examples far below the loss on fresh data (Figure~\ref{fig:mechanism}a): \num{mem_ER_3000} at $3{,}000$ steps, against about $0.6$ on the validation splits. Each earlier round holds about 100 stored examples and contributes 32 of them to every step, so a stored example recurs every three steps while a current example is seen once in 40 to 120. The network memorizes the memory, and held-out accuracy drops. Replaying fewer examples does not prevent this. With the per-step budget of fine-tuning (16 current examples and 8 per earlier round), ER still memorizes its stored examples (loss $0.07$) and is $2.8\pm0.5$ points below fine-tuning at $3{,}000$ steps. The matched budget removes the loss only at $15{,}000$ steps, where ER's loss is smaller.
+Loss on the stored examples at the end of training (Figure~\ref{fig:mechanism}a), 3k steps: ER \num{mem_ER_3000}; validation splits $\approx0.6$. $\sim$100 stored examples per earlier round, 32 per step $\Rightarrow$ a stored example recurs every $\sim$3 steps, a current example once per 40--120. Fewer replayed examples: with FT's per-step budget (16 current + 8 per earlier round) the ER memory loss is $0.07$ and $\Delta(\text{ER}-\text{FT})=-2.8\pm0.5$ at 3k; at 15k, where ER's deficit is smaller, the matched budget removes it.
 
-PDCL holds the same loss at its constraint level: \num{mem_PDCL_RS_3000} against $\epsilon_k=$ \num{eps_PDCL_RS_3000} at $3{,}000$ steps, \num{mem_ratio_3000} times ER's value, with dual variables averaging \num{dual_PDCL_RS_3000} against ER's fixed weight of 1. Fine-tuning forgets only a few points here (Section~\ref{sec:retention}), so its model already nearly satisfies the constraints. The duals stay small, the replay term nearly vanishes from Eq.~\eqref{eq:lagrangian}, and PDCL follows fine-tuning. Eq.~\eqref{eq:dual} is doing what it should.
+PDCL, 3k: memory loss \num{mem_PDCL_RS_3000} vs.\ $\epsilon_k=$ \num{eps_PDCL_RS_3000} (\num{mem_ratio_3000} $\times$ ER's value); mean $\lambda_k$ = \num{dual_PDCL_RS_3000} (ER: $\lambda_k\equiv1$). FT forgets 3--4 points on these rounds (Section~\ref{sec:retention}), so its iterate is already near-feasible for \eqref{eq:problem}; $\lambda_k$ stays $\approx0$, the replay term in \eqref{eq:lagrangian} is $\approx0$ and PDCL tracks FT.
 
-At long training lengths the mechanism changes but the outcome does not. The network fits \num{train_PDCL_RS_15000}\% of the current round's training split at \num{val_PDCL_RS_15000}\% validation accuracy (Figure~\ref{fig:mechanism}b), so $\epsilon_k$ is small (\num{eps_PDCL_RS_15000}), the constraints bind and the duals grow (\num{dual_PDCL_RS_15000}). PDCL then keeps a low loss on a few dozen memorized examples, which says little about unseen sequences from that round.
+PDCL, 15k (Figure~\ref{fig:mechanism}b): \num{train_PDCL_RS_15000}\% training / \num{val_PDCL_RS_15000}\% validation accuracy on the current round $\Rightarrow$ $\epsilon_k=$ \num{eps_PDCL_RS_15000}; constraints bind, mean $\lambda_k$ = \num{dual_PDCL_RS_15000}. The protected quantity is then the loss on a few dozen memorized examples.
 
 \begin{figure}[t]
 \centering
@@ -166,17 +159,17 @@ At long training lengths the mechanism changes but the outcome does not. The net
 \label{fig:mechanism}
 \end{figure}
 
-\subsection{Tuning does not separate them}
+\subsection{Tuning}
 \label{sec:tuning}
 
-A lower learning rate undoes overfitting (Section~\ref{sec:selection}), so the fairest long-run comparison uses it. At $15{,}000$ steps and $1.5\times10^{-5}$ (Figure~\ref{fig:tuning}a, \num{low_n} seeds), fine-tuning gains \num{low_gain_Finetune} points and PDCL \num{low_gain_PDCL_RS}, ending at \num{low_Finetune}\% and \num{low_PDCL_RS}\%, a difference of \num{low_PDCL_RS_Finetune}. ER gains less and stays below fine-tuning (\num{low_ER_Finetune}). The ordering is that of the short runs. We chose the rate on seeds 0--4 and it held on seeds 5--9.
+Learning rate $1.5\times10^{-5}$ at 15k (Figure~\ref{fig:tuning}a, \num{low_n} seeds; rate chosen on seeds 0--4, confirmed on 5--9): FT \num{low_gain_Finetune}, PDCL \num{low_gain_PDCL_RS}; final \num{low_Finetune}\% and \num{low_PDCL_RS}\%, $\Delta(\text{PDCL}-\text{FT})$ = \num{low_PDCL_RS_Finetune}; $\Delta(\text{ER}-\text{FT})$ = \num{low_ER_Finetune}. Same ordering as the short runs.
 
-No PDCL-specific setting changes this (seeds 0--4, $15{,}000$ steps, differences to the default). A dual step size ten times smaller or larger gives \num{var_PDCL_RS_dlr0p001} and \num{var_PDCL_RS_dlr0p1}. A looser constraint, with $\epsilon_k$ at twice the training loss, gives \num{var_PDCL_RS_plr5em05_es2}, and a fixed $\epsilon=0.05$ gives \num{var_PDCL_RS_eps0p05}. Memories of $1{,}000$ and $3{,}000$ examples give \num{var_PDCL_RS_buf1000} and \num{var_PDCL_RS_buf3000} for PDCL and \num{var_ER_buf1000} and \num{var_ER_buf3000} for ER. At $3{,}000$ steps a lower or higher learning rate lowers every sequential method.
+PDCL-specific settings (seeds 0--4, 15k, $\Delta$ to the default). $\eta_d\times0.1$: \num{var_PDCL_RS_dlr0p001}; $\eta_d\times10$: \num{var_PDCL_RS_dlr0p1}; $\epsilon_k=2\,\times$ training loss: \num{var_PDCL_RS_plr5em05_es2}; fixed $\epsilon=0.05$: \num{var_PDCL_RS_eps0p05}; $|\mathcal{B}|=1{,}000$: \num{var_PDCL_RS_buf1000} (PDCL), \num{var_ER_buf1000} (ER); $|\mathcal{B}|=3{,}000$: \num{var_PDCL_RS_buf3000} (PDCL), \num{var_ER_buf3000} (ER). 3k steps: a lower and a higher learning rate both reduce every sequential method.
 
-\subsection{There is little forgetting to repair}
+\subsection{Retention}
 \label{sec:retention}
 
-Continual learning optimizes retention, which Table~\ref{tab:stream} and Figure~\ref{fig:tuning}b report for the four-round stream. Fine-tuning forgets \num{stream_forgetting_Finetune_4000} points (2.5 to 4.1 over all 24 orders of the rounds) at $1{,}000$ steps per round and \num{stream_forgetting_Finetune_20000} at $5{,}000$: the whole budget a memory method can win back. ER wins back part of it at the short length (fine-tuning forgets \num{stream_forget_Finetune_ER_4000} points more) and none at the long one (\num{stream_forget_Finetune_ER_20000}). PDCL sits between the two at the short length and is inseparable from either at the long one. Final accuracy over the four rounds is \num{stream_seq_final_range}\% for every sequential method, against \num{stream_final_val_ERM_4000}\% and \num{stream_final_val_ERM_20000}\% for joint ERM.
+Four-round stream (Table~\ref{tab:stream}, Figure~\ref{fig:tuning}b). FT forgetting: \num{stream_forgetting_Finetune_4000} points at 1k steps per round ($2.5$--$4.1$ over all 24 round orders), \num{stream_forgetting_Finetune_20000} at 5k. This bounds what a memory can recover. Forgetting, FT minus ER: \num{stream_forget_Finetune_ER_4000} at 1k per round, \num{stream_forget_Finetune_ER_20000} at 5k. PDCL: between FT and ER at 1k, not separable from either at 5k. Final accuracy over the 4 rounds: \num{stream_seq_final_range}\% (sequential methods); \num{stream_final_val_ERM_4000}\% and \num{stream_final_val_ERM_20000}\% (ERM).
 
 \begin{figure}[t]
 \centering
@@ -193,16 +186,15 @@ Continual learning optimizes retention, which Table~\ref{tab:stream} and Figure~
 \input{generated/tab_stream.tex}
 \end{table}
 
-\section{Where there is more to do, PDCL is safe but not strong}
+\section{Regrouped streams with more forgetting}
 \label{sec:scope}
 
-The rounds give PDCL little to protect. To see what it does when there is more, we regroup the same $10{,}606$ examples into streams whose earlier tasks are costly to retain, keeping data, model and defaults fixed. We measure retention, final accuracy over every task of the stream (Section~\ref{sec:retention}), with $1{,}000$ steps per task and a memory of 200 unless stated. Each comparison is a per-seed difference, such as PDCL minus fine-tuning on the same seed (same data split and initialization), averaged over ten seeds. Numbers are $\pm$ one standard error, and we call a difference real only beyond two. Every design and prediction was fixed before its runs.
+Same $10{,}606$ examples, model and defaults; regrouped into streams with costlier retention. Metric: retention = final accuracy over every task of the stream (Section~\ref{sec:retention}); 1k steps per task, $|\mathcal{B}|=200$ unless stated. $\Delta$: per-seed difference (same split and initialization), mean $\pm$ 1 SE over 10 seeds; ``real'' = beyond 2 SE. Designs and predictions were fixed before the runs.
 
 \paragraph{Streams.}
-\emph{Label skew} (\texttt{skew:$q$}) sends a fraction $q$ of the binders to the even tasks and $1-q$ to the odd ones. Its \emph{swing}, the highest minus the lowest task binder rate, is $2q-1$ (the rounds: $0.20$). \emph{New antigens} (\texttt{aglen}, \texttt{target}) share no antigen between tasks at similar binder rates. \emph{Seed antibodies} (\texttt{seed}) share no seed antibody between tasks.
+\emph{Label skew} (\texttt{skew:$q$}): fraction $q$ of the binders to the even tasks, $1-q$ to the odd ones; \emph{swing} = highest $-$ lowest task binder rate = $2q-1$ (rounds: $0.20$). \emph{New antigens} (\texttt{aglen}, \texttt{target}): no antigen shared between tasks, similar binder rates. \emph{Seed antibodies} (\texttt{seed}): no seed antibody shared between tasks.
 
-\paragraph{The rounds sit at the easy end.}
-Fine-tuning's forgetting rises steeply with the swing (Figure~\ref{fig:dial}a), but a memory of 200 pays only from a swing of $0.70$, for replay and PDCL alike (Figure~\ref{fig:dial}b): $+3.3\pm0.7$ and $+2.5\pm0.4$ points over fine-tuning there, $+8.9\pm0.5$ and $+7.4\pm0.4$ at $0.90$. New antigens alone forget little ($3.2$ and $3.4$ points). The one natural grouping that forgets is by seed antibody: fine-tuning forgets $9.8\pm0.5$ points and ends $4.7\pm0.5$ below joint training.
+\paragraph{Forgetting vs.\ swing} (Figure~\ref{fig:dial}). FT forgetting rises steeply with the swing (a). A memory of 200 gains from swing $0.70$ on (b): $\Delta(\text{ER}-\text{FT})=+3.3\pm0.7$, $\Delta(\text{PDCL}-\text{FT})=+2.5\pm0.4$ at $0.70$; $+8.9\pm0.5$, $+7.4\pm0.4$ at $0.90$. New antigens alone: FT forgets $3.2$ and $3.4$ points. By seed antibody, the one natural grouping that forgets: FT forgets $9.8\pm0.5$ and ends $4.7\pm0.5$ below joint training.
 
 \begin{figure}[t]
 \centering
@@ -211,14 +203,13 @@ Fine-tuning's forgetting rises steeply with the swing (Figure~\ref{fig:dial}a), 
 \label{fig:dial}
 \end{figure}
 
-\paragraph{PDCL's merit is restraint.}
-At its defaults PDCL is really below fine-tuning in 2 of 177 settings and really above it in 103, with a median difference of $+0.78$ points (Appendix~\ref{app:safety}). With no effect, chance alone would put about six below. The settings share seeds and baselines, so this count is a rough guide and should not be read as a test. Replay is not that safe. With 200 stored examples it memorises them and loses $2$ to $2.5$ points on new-antigen streams, where PDCL's duals fall to $0.003$. No fixed weight is safe everywhere either (Figure~\ref{fig:replay}a,b). Large weights are needed under strong skew and hurt on new antigens, and each of six weights from $0.01$ to $3$ is $2.3$ to $5.6$ points below PDCL on some stream.
+\paragraph{PDCL vs.\ FT, 177 settings} (Appendix~\ref{app:safety}). Default PDCL: really below FT in 2, really above in 103; median $\Delta=+0.78$. Expected below under no effect: $\approx6$ (the settings share seeds and baselines: a rough guide, not a test). ER, $|\mathcal{B}|=200$, new-antigen streams: $2$ to $2.5$ points below FT (memorized memory); PDCL's $\lambda_k$ there: $0.003$. Fixed replay weights (Figure~\ref{fig:replay}a,b): large weights are needed under strong skew and hurt on new antigens; each of 6 weights in $[0.01,3]$ is $2.3$--$5.6$ below PDCL on some stream.
 
-\paragraph{It does not repair what replay repairs.}
-The same caution caps PDCL's gains. Replay with a weight tuned on held-out seeds beats it by $1.9\pm0.4$ points on \texttt{skew:0.95} and ties it elsewhere. More memory helps replay far more (Figure~\ref{fig:replay}c). Storing every example, replay gains $3.9\pm0.5$ on the rounds, reaching joint training ($70.4\%$ against $70.1\%$), while PDCL ends $1.9\pm0.4$ below it. On the seed-antibody stream, tuned replay then closes the whole gap to joint training and PDCL closes $85\%$ of it. 
+\paragraph{PDCL vs.\ tuned and larger replay.}
+Replay weight tuned on held-out seeds: $\Delta(\text{replay}-\text{PDCL})=+1.9\pm0.4$ on \texttt{skew:0.95}, ties elsewhere. Memory size (Figure~\ref{fig:replay}c): with every example stored, replay gains $3.9\pm0.5$ on the rounds ($70.4\%$ vs.\ $70.1\%$ joint) and PDCL ends $1.9\pm0.4$ below replay; on \texttt{seed}, tuned replay closes $100\%$ of the gap to joint training, PDCL $85\%$.
 
-\paragraph{Its other two mechanisms do nothing measurable.}
-Dividing the memory by the duals (Section~\ref{sec:method}) is a null against a uniform division in all 8 cells tested, and in all 16 cells of the longer streams below, although the largest dual there takes 30 to 70\% of the memory. Choosing which examples to store by sample-level duals, the paper's other proposal, is a null in 13 of 16 cells and slightly negative on average. The implementation is not at fault. On sequential MNIST our PDCL reaches $60.4\pm1.9\%$, against the $57.8\%$ reported.
+\paragraph{Memory allocation, sample selection.}
+Division of the memory by the duals (Section~\ref{sec:method}) vs.\ uniform: null in 8/8 cells, and in 16/16 cells of the longer streams below (largest dual: 30--70\% of the memory there). Storage by sample-level duals, the other proposal of \citet{elenter2023primal}: null in 13/16 cells, slightly negative on average. Check of the implementation on sequential MNIST: $60.4\pm1.9\%$ (reported: $57.8\%$).
 
 \begin{figure}[t]
 \centering
@@ -227,10 +218,9 @@ Dividing the memory by the duals (Section~\ref{sec:method}) is a null against a 
 \label{fig:replay}
 \end{figure}
 
-\paragraph{On long streams PDCL trails replay, for a reason we did not find.}
-Cutting the seed-antibody stream (antibodies assigned at random) into 2 to 16 tasks raises fine-tuning's forgetting from $10.9\pm0.5$ to $17.8\pm0.5$ points and its gap to joint training from $2.2\pm0.2$ to $5.4\pm0.5$ (Figure~\ref{fig:length}a). Both methods help at every length, but at 16 tasks PDCL trails replay by $0.65\pm0.21$ points at memory 200 and $0.65\pm0.27$ at memory $1{,}000$, averaged over three repeats of ten seeds (Figure~\ref{fig:length}b shows one; single repeats range from $0.3$ to $0.95$). Smaller tasks are fitted tightly, so the stored examples are memorised (loss $0.54\to0.04$) while their tasks' validation loss rises ($0.67\to1.78$).
+\paragraph{Long streams} (Figure~\ref{fig:length}). \texttt{seed} stream with antibodies assigned at random, cut into 2--16 tasks: FT forgetting $10.9\pm0.5\to17.8\pm0.5$, gap to joint training $2.2\pm0.2\to5.4\pm0.5$ (a). Both memory methods are above FT at every length; at 16 tasks $\Delta(\text{PDCL}-\text{replay})=-0.65\pm0.21$ ($|\mathcal{B}|=200$), $-0.65\pm0.27$ ($|\mathcal{B}|=1{,}000$), mean of 3 repeats of 10 seeds (b shows one; single repeats: $0.3$--$0.95$). Small tasks are fitted tightly: memory loss $0.54\to0.04$, validation loss of the same tasks $0.67\to1.78$.
 
-We tested three explanations, and all failed. Measuring the constraints on held-out examples instead of the memory closes none of the gap ($-0.09\pm0.41$), and even the validation set, which no deployable method can use, only brings PDCL level with replay. PDCL is not merely replay at its small mean dual of $0.06$ either: at 16 tasks the replay weight hardly matters (it is worth $2.5$ points at 4 tasks and nothing at 16), and every weight from $0.01$ to $3$ does at least as well as PDCL (Figure~\ref{fig:length}c). Finally, PDCL's duals favour recent tasks, ending near $0.001$ on the first half of the stream and at $0.1$ to $0.3$ on the last few. Holding them all at their mean cuts forgetting of the early tasks by $1.3\pm0.6$ points but leaves final accuracy unchanged ($+0.44\pm0.28$).
+Three explanations tested, none confirmed. (1) Constraints measured on held-out examples instead of the memory: closes $-0.09\pm0.41$ of the gap; with the validation set (not available to a deployable method) PDCL only reaches replay. (2) PDCL as replay at its mean dual $0.06$: at 16 tasks the replay weight hardly matters ($2.5$ points at 4 tasks, 0 at 16) and every weight in $[0.01,3]$ is $\ge$ PDCL (c). (3) Duals favour recent tasks ($\approx0.001$ on the first half of the stream, $0.1$--$0.3$ on the last few). With all duals held at their mean: forgetting of the early tasks $-1.3\pm0.6$, final accuracy $+0.44\pm0.28$ (unchanged).
 
 \begin{figure}[t]
 \centering
@@ -239,23 +229,25 @@ We tested three explanations, and all failed. Measuring the constraints on held-
 \label{fig:length}
 \end{figure}
 
-\paragraph{A pretrained encoder does not change the picture.}
-We searched for a stronger model than the SeqCNN and found none: on leave-one-round-out accuracy a frozen ESM-2 650M with an MLP head reaches $65.3\pm0.2\%$ and a fine-tuned ESM-2 8M $64.9\pm0.3\%$, against $66.5\%$. With the frozen ESM-2 650M, fine-tuning forgets $2.7\pm0.5$ points on the rounds, and neither memory method beats it (replay $-0.39\pm0.41$, PDCL $+0.16\pm0.12$). On \texttt{target} both gain about $2.1$ points. PDCL's duals stay between $0.003$ and $0.016$, and replay again memorises its stored examples.
+\paragraph{Pretrained encoder.}
+No model stronger than the SeqCNN was found. Leave-one-round-out accuracy: $65.3\pm0.2\%$ (frozen ESM-2 650M + MLP head), $64.9\pm0.3\%$ (fine-tuned ESM-2 8M), $66.5\%$ (SeqCNN). Frozen ESM-2 650M on the rounds: FT forgets $2.7\pm0.5$; $\Delta(\text{replay}-\text{FT})=-0.39\pm0.41$, $\Delta(\text{PDCL}-\text{FT})=+0.16\pm0.12$. On \texttt{target}: both $\approx+2.1$; PDCL duals $0.003$--$0.016$; replay memorizes its stored examples again.
 
-\paragraph{Retention is not generalization.}
-On the paper's metric, accuracy on a held-out task, the rounds show the pattern of Section~\ref{sec:pdcl}, but on the regrouped streams most of these differences vanish or reverse.
+\paragraph{Held-out metric.}
+Accuracy on a held-out task (the metric of Section~\ref{sec:pdcl}): the rounds show the pattern of Section~\ref{sec:pdcl}; on the regrouped streams most of these differences vanish or reverse.
 
 \section{Discussion and limitations}
 
-PDCL pays off when earlier tasks are costly to retain. On the design rounds they are cheap: fine-tuning keeps all but three or four points on earlier rounds. A method that spends effort in proportion to the cost of retention therefore spends almost none, while fixed-weight replay spends it regardless and overfits a small memory. Where retention is costly (Section~\ref{sec:scope}), the same caution keeps PDCL safe and leaves the repair to replay.
+\paragraph{Summary.}
+Design rounds: FT keeps all but 3--4 points on earlier rounds; PDCL's replay weight follows the constraint violation, hence $\approx0$, hence PDCL $\approx$ FT; ER replays regardless and overfits $|\mathcal{B}|=200$. Streams with costly retention (Section~\ref{sec:scope}): PDCL rarely below FT, tuned or larger replay above PDCL.
 
-Two consequences follow for this benchmark. When all past rounds can be stored, as here, joint retraining with early stopping is the method to beat, and a continual method needs a cost or privacy argument to justify itself. And comparisons selected by validation accuracy should be read against training length, since a regularizer can look better only because it slows overfitting.
+\paragraph{For the benchmark.}
+(1) All past rounds can be stored here $\Rightarrow$ baseline to beat: joint retraining + early stopping; a continual method then needs a cost or privacy argument. (2) Comparisons under max validation accuracy: read against training length (a regularizer can gain only by slower overfitting).
 
-Several things limit these conclusions. Most runs use the SeqCNN; the best pretrained encoder we found leaves the conclusions unchanged (Section~\ref{sec:scope}), but a larger fine-tuned protein language model may behave differently. We ran five of the benchmark's domain generalization methods, at default hyperparameters. We adopted validation-loss selection after seeing held-out accuracy decay. It uses no test data, but it was the worse rule in the two other settings we checked (Section~\ref{sec:selection}). We therefore offer it as a diagnosis of the SeqCNN on these rounds and do not recommend it in general. The labels are computed proxies, and we do not report calibration. Validation splits share seed antibodies with training, and accuracy is about 8 points lower on seed antibodies never trained on. The streams of Section~\ref{sec:scope} are regroupings of one dataset, not new campaigns, and measure retention rather than generalization. Training is not bit-reproducible on our GPUs. Rerunning a configuration moves a seed's final accuracy by up to a point. The standard errors include this, but single differences near two standard errors are unstable between repeats.
+\paragraph{Limitations.}
+Model: SeqCNN in most runs; the best pretrained encoder found (Section~\ref{sec:scope}) leaves the conclusions unchanged; larger fine-tuned protein language models: untested. Domain generalization methods: 5, default hyperparameters. Rule (b): adopted after seeing held-out accuracy decay; uses no test data; worse rule in the 2 other settings (Section~\ref{sec:selection}), i.e.\ a diagnosis of the SeqCNN on these rounds. Labels: computed proxies; calibration not reported. Validation splits share seed antibodies with training; accuracy on seed antibodies never trained on: $\approx8$ points lower. Streams of Section~\ref{sec:scope}: regroupings of one dataset, retention only. Reproducibility: training is not bit-reproducible on our GPUs; a rerun moves a seed's final accuracy by up to 1 point (inside the SE, but single differences near 2 SE are unstable between repeats).
 
-\section{Conclusion}
-
-On Antibody DomainBed, PDCL matches sequential fine-tuning at every training length and after tuning, because its dual variables correctly report that the design rounds need little protection. Seeing this required selecting checkpoints by validation loss rather than validation accuracy, a change large enough to reorder methods on this model, though not one that carries over to a pretrained encoder. Where the data do forget, PDCL's merit is restraint: it rarely costs accuracy and needs no tuning, but tuned or larger replay repairs more. Code and all results are available.
+\paragraph{Code and results.}
+\url{https://github.com/IslamTayeb/PDCL-antibody-domainbed}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
@@ -264,7 +256,7 @@ On Antibody DomainBed, PDCL matches sequential fine-tuning at every training len
 \section{PDCL against fine-tuning in every setting}
 \label{app:safety}
 
-Figure~\ref{fig:safety} shows, for each of the 177 settings in which default PDCL was compared with fine-tuning (streams, memory sizes, training lengths, stream lengths, dual step sizes, constraint levels and mixing weights), the paired mean difference in final accuracy divided by its standard error. With no effect these ratios would follow the dashed curve, Student's $t$ with nine degrees of freedom. The observed mass is shifted to the right and its left tail is thinner than the curve's: two settings fall below $-2$, against about six expected.
+Figure~\ref{fig:safety}: for each of the 177 settings with default PDCL vs.\ FT (streams, memory sizes, training lengths, stream lengths, dual step sizes, constraint levels, mixing weights), paired mean $\Delta$ in final accuracy / its SE. Dashed: Student's $t$, 9 d.o.f.\ (no effect). Observed: shifted right, thinner left tail; 2 settings below $-2$ ($\approx6$ expected).
 
 \begin{figure}[h]
 \centering
