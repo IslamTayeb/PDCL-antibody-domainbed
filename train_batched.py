@@ -27,6 +27,7 @@ from pathlib import Path
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 import numpy as np
+import pandas as pd
 import torch
 import torch.nn.functional as F
 
@@ -41,7 +42,34 @@ PARAMS = ('emb_ab', 'emb_ag', 'c1w', 'c1b', 'c2w', 'c2b', 'fw', 'fb', 'cw', 'cb'
 # --------------------------------------------------------------------------
 # data
 # --------------------------------------------------------------------------
-def load_data(data_dir, device):
+def task_order(data_dir, tasks, labels):
+    """Regroup the examples into four tasks: (row order, task sizes).
+
+    'antigens': HIV-1, then the SARS-CoV-2 antigens in three groups of similar sequence.
+    'labels':   four tasks whose binder rates alternate between 90% and 10%.
+    """
+    df = pd.concat([env.df for env in train.AbRosetta(data_dir)], ignore_index=True)
+    if tasks == 'antigens':
+        task = np.zeros(len(df), dtype=int)
+        sars = df[df['target'] != 'HIV1']
+        counts = sars['ag'].value_counts().sort_index()        # sorted by sequence
+        group = 1 + np.minimum(2, (3 * (counts.cumsum() - counts / 2) / len(sars)).astype(int))
+        task[sars.index] = sars['ag'].map(group).values
+    elif tasks == 'labels':
+        rng = np.random.RandomState(0)
+        task = np.zeros(len(df), dtype=int)
+        for positive, shares in ((True, (.45, .05, .45, .05)), (False, (.05, .45, .05, .45))):
+            rows = rng.permutation(np.flatnonzero(labels == positive))
+            cuts = (np.cumsum(shares)[:-1] * len(rows)).astype(int)
+            for k, part in enumerate(np.split(rows, cuts)):
+                task[part] = k
+    else:
+        raise ValueError(tasks)
+    order = np.argsort(task, kind='stable')
+    return order, np.bincount(task, minlength=4).tolist()
+
+
+def load_data(data_dir, device, tasks='rounds'):
     """Tokens and labels of the whole dataset, on the device, in env order."""
     cache = Path(data_dir) / 'abrosetta_tokens.pt'
     if cache.exists():
@@ -61,6 +89,11 @@ def load_data(data_dir, device):
             sizes.append(len(env))
         d = {'tok': torch.cat(toks), 'y': torch.cat(ys), 'sizes': sizes}
         torch.save(d, cache)
+    if tasks != 'rounds':
+        order, sizes = task_order(data_dir, tasks, d['y'].argmax(1).numpy() == 1)
+        d = {'tok': d['tok'][order], 'y': d['y'][order], 'sizes': sizes}
+        print('tasks:', tasks, 'sizes', sizes, 'binder rate',
+              [round(float(c.argmax(1).float().mean()), 2) for c in d['y'].split(sizes)], flush=True)
     sizes = d['sizes']
     tok = d['tok'].to(device)
     data = {
@@ -596,6 +629,8 @@ def main():
     p.add_argument('--checkpoint_freq', type=int, default=None)
     p.add_argument('--hparams', default=None)
     p.add_argument('--tag', default=None)
+    p.add_argument('--tasks', default='rounds', choices=['rounds', 'antigens', 'labels'],
+                   help='how the examples are grouped into the four tasks')
     p.add_argument('--max_models', type=int, default=96, help='runs trained together')
     p.add_argument('--dry_run', action='store_true')
     args = p.parse_args()
@@ -624,7 +659,7 @@ def main():
     device = 'cuda'
     code_hash = hashlib.sha256(b''.join(Path(f.__file__).read_bytes() for f in (algorithms, train))
                                + Path(__file__).read_bytes()).hexdigest()[:12]
-    data = load_data(args.data_dir, device)
+    data = load_data(args.data_dir, device, args.tasks)
     for i, chunk in enumerate(chunks):
         start = time.time()
         print(f"batch {i + 1}/{len(chunks)}: {len(chunk)} runs {chunk[0].group}", flush=True)
